@@ -412,10 +412,91 @@
       color: var(--text-sub);
       line-height: 1.45;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
       margin-bottom: 10px;
+    }
+
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .alert-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .alert-item b {
+      color: var(--accent-cyan);
+      font-size: 10px;
+      margin-right: 6px;
+    }
+
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .region-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+    }
+
+    .region-card:active {
+      border-color: var(--accent-cyan);
+    }
+
+    .region-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .region-focus {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .region-tip {
+      font-size: 10px;
+      color: var(--accent-cyan);
+    }
+
+    .source-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      line-height: 1.4;
+    }
+
+    .read-badge {
+      font-size: 10px;
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
     }
 
     .case-footer {
@@ -860,6 +941,7 @@
   </style>
 </head>
 <body>
+  <script src="data.js"></script>
   <div id="app">
     <header>
       <div class="top-bar">
@@ -888,18 +970,30 @@
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-num" id="statCases">16</div>
+            <div class="stat-num" id="statCases">18</div>
             <div class="stat-label" data-i18n="stat_cases">全球深度案例</div>
           </div>
           <div class="stat-box">
-            <div class="stat-num" id="statMedia">12</div>
+            <div class="stat-num" id="statMedia">14</div>
             <div class="stat-label" data-i18n="stat_media">高清防诈海报</div>
           </div>
           <div class="stat-box">
-            <div class="stat-num">36</div>
-            <div class="stat-label" data-i18n="stat_langs">支持语言</div>
+            <div class="stat-num" id="statHotlines">30</div>
+            <div class="stat-label">全球求助热线</div>
           </div>
         </div>
+
+        <div class="section-header">
+          <div class="section-title">🗞️ 全球官方动态快报</div>
+          <span class="section-badge">FTC · NASC · UK · SPF</span>
+        </div>
+        <div class="alert-list" id="alertList"></div>
+
+        <div class="section-header">
+          <div class="section-title">🌐 全球区域情报台</div>
+          <span class="section-badge">6 Desks</span>
+        </div>
+        <div class="region-grid" id="regionGrid"></div>
 
         <div class="section-header">
           <div class="section-title" data-i18n="rank_title">📊 全球官方诈骗损失参考排行</div>
@@ -909,7 +1003,7 @@
 
         <div class="section-header">
           <div class="section-title" data-i18n="cases_title">🚨 全球诈骗案例深度拆解</div>
-          <span class="section-badge" id="caseCountBadge">16</span>
+          <span class="section-badge" id="caseCountBadge">18</span>
         </div>
         <div class="chips" id="caseChips"></div>
         <div class="case-list" id="caseList"></div>
@@ -1172,16 +1266,15 @@
       }
     };
 
-    const RANKING_DATA = [
-      { rank: "#1", flag: "🇺🇸", country: "USA (美国)", amount: "$12.5B", meta: "FTC 2024 Report · USD" },
-      { rank: "#2", flag: "🇦🇺", country: "Australia (澳洲)", amount: "A$2.03B", meta: "NASC / Scamwatch · AUD" },
-      { rank: "#3", flag: "🇬🇧", country: "UK (英国)", amount: "£1.17B", meta: "UK Finance Report · GBP" },
-      { rank: "#4", flag: "🇸🇬", country: "Singapore (新加坡)", amount: "S$1.1B", meta: "SPF Annual Stats · SGD" },
-      { rank: "#5", flag: "🇲🇾", country: "Malaysia (马来西亚)", amount: "RM1.57B", meta: "PDRM CCID · MYR" },
-      { rank: "#6", flag: "🇯🇵", country: "Japan (日本)", amount: "¥72.1B", meta: "NPA Japan · JPY" },
-      { rank: "#7", flag: "🇰🇷", country: "South Korea (韩国)", amount: "₩854B", meta: "KNPA Report · KRW" },
-      { rank: "#8", flag: "🇨🇦", country: "Canada (加拿大)", amount: "C$638M", meta: "CAFC Report · CAD" }
-    ];
+    const RANKING_DATA = window.SI_RANKING;
+    const CASES_DATA = window.SI_CASES;
+    const MEDIA_DATA = window.SI_MEDIA;
+    const GUIDES_DATA = window.SI_GUIDES;
+    const HOTLINES = window.SI_HOTLINES;
+    const SAMPLE_TEXTS = window.SI_SAMPLES;
+    const RISK_RULES = window.SI_RISK_RULES;
+    const ALERTS_DATA = window.SI_ALERTS;
+    const REGIONS_DATA = window.SI_REGIONS;
 
     const GRADIENTS = [
       "linear-gradient(135deg,#0B1B3A 0%,#123C6B 45%,#00B4D8 100%)",
@@ -1198,414 +1291,6 @@
       if (!obj) return "";
       return obj[lang] || obj["zh-CN"] || obj["en"] || Object.values(obj)[0] || "";
     }
-
-    const CASES_DATA = [
-      {
-        id: 1, continent: "Asia-Pacific", category: "AI Deepfake", region: "Hong Kong / Global", risk: "CRITICAL", date: "2026-11",
-        title: {
-          "zh-CN": "跨国企业遭遇多人 AI 实时换脸视频会议，损失 2500 万美元",
-          "en": "Multinational Firm Loses $25M in Multi-Person AI Deepfake Video Conference"
-        },
-        summary: {
-          "zh-CN": "诈骗团伙利用公开视频克隆 CFO 及多名高管面容与声音，在实时视频会议中下达保密跨境转账指令。",
-          "en": "Fraudsters cloned the CFO and executives from public videos to authorize secret wire transfers during a live video call."
-        },
-        script: {
-          "zh-CN": "典型话术：“这是一项高度机密的跨境并购项目，目前董事会所有成员都在会议室，请你立即按邮件指示将资金转入指定托管账户，切勿向其他部门泄露。”",
-          "en": "Typical Script: 'This is a strictly confidential M&A deal. All board members are on this call—wire the funds immediately and do not discuss with other departments.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：受害企业财务人员先收到一封伪造的英国总部 CFO 邮件，随后被拉入一场多人视频会议。画面中的高管外貌、微表情和口音均与真人高度一致，但实际上全部由深度伪造（Deepfake）技术实时驱动。\n\n核心防范对策：\n1. 大额资金转账必须建立“带外独立验证机制”（通过通讯录原有号码回拨确认）；\n2. 在视频会议中可要求对方做出侧脸遮挡等动作测试实时渲染破绽；\n3. 任何以“高度保密”为由绕过财务审批流程的指令一律视为高危。",
-          "en": "Full Breakdown: A finance employee received a spoofed email from the UK CFO and joined a multi-person video call. Every executive on screen was a real-time AI deepfake.\n\nDefense Strategy: Enforce out-of-band callback verification using pre-saved phone numbers and multi-signature approvals for all wire transfers."
-        }
-      },
-      {
-        id: 2, continent: "Southeast Asia", category: "Crypto / Investment", region: "Malaysia / Singapore / Global", risk: "CRITICAL", date: "2026-11",
-        title: {
-          "zh-CN": "新型“杀猪盘”结合 Web3 流动性挖矿智能合约恶意授权盗币",
-          "en": "Pig Butchering 2.0: Malicious Web3 Liquidity Mining Smart Contract Drain"
-        },
-        summary: {
-          "zh-CN": "在社交平台建立长期情感或商业信任后，诱导连接去中心化钱包并签署无限额 USDT 授权。",
-          "en": "After building trust on social apps, scammers lure victims into signing unlimited USDT token approvals on fake DeFi DApps."
-        },
-        script: {
-          "zh-CN": "典型话术：“不用把钱转给任何人，资金就放在你自己的加密钱包里！只要在钱包浏览器打开这个官方节点链接质押，每天自动产生 1.8% 无风险收益。”",
-          "en": "Typical Script: 'You never send money to anyone—keep USDT in your own wallet! Just connect to this mining pool link to earn 1.8% daily yield.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：升级版骗局利用受害者“币在自己钱包就安全”的误区，诱导在钱包内置浏览器打开钓鱼 DApp 并点击 Approve。一旦签署，黑客可在数秒内转空钱包内全部 USDT。\n\n核心防范对策：\n1. 绝不在陌生链接签署任何合约授权；\n2. 定期使用 Revoke.cash 等安全工具检查并取消多余授权；\n3. 任何承诺“零风险固定日息”的加密项目均为陷阱。",
-          "en": "Full Breakdown: Scammers trick victims into signing unlimited token approvals, draining wallets instantly.\n\nDefense Strategy: Never sign approvals on unknown DApps and regularly revoke token allowances."
-        }
-      },
-      {
-        id: 3, continent: "North America", category: "Phishing SMS", region: "USA / Canada", risk: "HIGH", date: "2026-10",
-        title: {
-          "zh-CN": "北美高发：伪装 USPS 快递与 E-ZPass 高速欠费的苹果钱包盗刷链",
-          "en": "North America Surge: Fake USPS & E-ZPass Toll Smishing Harvesting Apple Pay"
-        },
-        summary: {
-          "zh-CN": "发送 $0.35 快递改址费或高速欠费短信，同步窃取信用卡与手机钱包绑定验证码。",
-          "en": "Fake delivery or road toll texts ask for $0.35 to steal card details and provision stolen cards onto scammers' mobile wallets."
-        },
-        script: {
-          "zh-CN": "典型话术：“【USPS】您的包裹因地址不详无法派送，请在 12 小时内点击链接核对地址并支付 $0.35 仓储费，否则包裹将被退回。”",
-          "en": "Typical Script: '[USPS] Your package delivery failed due to incomplete address. Confirm within 12h and pay $0.35 redelivery fee.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：诈骗分子利用极小金额降低戒心。当受害者在仿冒网页输入卡号、CVV 和 OTP 时，后台脚本同步在诈骗团伙设备上添加 Apple Pay / Google Pay，随后立即盗刷。\n\n核心防范对策：\n1. 快递与高速机构不会通过随机域名短信索要银行卡信息；\n2. 若验证码显示“正在绑定 Apple Pay”，切勿输入任何网页。",
-          "en": "Full Breakdown: Phishing kits relay card info and OTPs into mobile wallet provisioning flows.\n\nDefense Strategy: Never click links in unexpected delivery or toll texts; check tracking only on official sites."
-        }
-      },
-      {
-        id: 4, continent: "Southeast Asia", category: "Malware APK", region: "Malaysia / Indonesia / Thailand", risk: "CRITICAL", date: "2026-10",
-        title: {
-          "zh-CN": "东南亚高发：诱导安装恶意 APK，凌晨远程操控网银转空存款",
-          "en": "SEA Alert: Malicious APK Sideloading Hijacking Mobile Banking Overnight"
-        },
-        summary: {
-          "zh-CN": "冒充宠物店、家政服务、电子请柬或政府补贴，诱导用户下载安装第三方 APK 木马。",
-          "en": "Posing as wedding invites, pet shops, or government aid, scammers trick users into installing spyware APKs."
-        },
-        script: {
-          "zh-CN": "典型话术：“您好，这是我们家政服务的价目表与预约 App，苹果商店正在维护，请直接点击这个安装包下载查看。”",
-          "en": "Typical Script: 'Here is our cleaning service catalog app. Please download and install this APK file directly to view prices.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：一旦用户允许安装未知来源应用并授予无障碍与读取短信权限，木马即可在后台读取银行密码、拦截验证码，并在凌晨自动发起转账。\n\n核心防范对策：\n1. 绝不通过即时通讯下载任何 .apk；\n2. 仅通过官方应用商店下载应用。",
-          "en": "Full Breakdown: Trojan APKs with Accessibility and SMS permissions intercept bank OTPs and automate transfers.\n\nDefense Strategy: Never install APK files from messaging apps; use official app stores only."
-        }
-      },
-      {
-        id: 5, continent: "Europe", category: "Impersonation", region: "UK / Germany / France", risk: "HIGH", date: "2026-09",
-        title: {
-          "zh-CN": "欧洲高发：“安全账户”冒充银行反诈中心来电诱骗转移全部积蓄",
-          "en": "Europe Surge: Spoofed Bank Fraud Dept Calls Urging Transfer to 'Safe Account'"
-        },
-        summary: {
-          "zh-CN": "利用改号软件显示银行官方客服号码，谎称账户正遭黑客攻击，要求将资金转入“受保护账户”。",
-          "en": "Caller ID spoofing mimics official bank numbers, claiming hackers are draining funds and urging transfer to a 'safe account'."
-        },
-        script: {
-          "zh-CN": "典型话术：“我是银行反诈安全部门专员，监测到您的账户正在境外发生大额盗刷。为保护资金安全，请立即将存款转入临时安全账户。”",
-          "en": "Typical Script: 'We detected unauthorized overseas transfers. Move your balance immediately to our protected safe account.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：诈骗分子甚至能准确报出姓名、住址和近期消费记录，制造紧迫感，并警告“不要告诉柜员真实用途”。\n\n核心防范对策：\n1. 银行与警方永远不会设立“安全账户”要求客户转账；\n2. 挂断后用卡背面官方电话主动回拨核实。",
-          "en": "Full Breakdown: Scammers spoof bank numbers and use leaked personal data to sound credible.\n\nDefense Strategy: Banks never ask you to transfer funds to a safe account. Hang up and call the number on your card."
-        }
-      },
-      {
-        id: 6, continent: "Asia-Pacific", category: "Job Scam", region: "Japan / South Korea / China", risk: "HIGH", date: "2026-09",
-        title: {
-          "zh-CN": "东亚高发：短视频点赞、酒店刷好评与“复合连单”垫资兼职骗局",
-          "en": "East Asia Alert: Video Like & Hotel Review Prepaid 'Combo Task' Job Scam"
-        },
-        summary: {
-          "zh-CN": "先发小额红包建立信任，随后拉入群聊诱导垫付“商家冲量任务”，以操作失误冻结提现。",
-          "en": "Micro-payouts build trust before victims are pushed into prepaid merchant tasks where withdrawals are frozen."
-        },
-        script: {
-          "zh-CN": "典型话术：“只需关注指定博主并截图即可每单赚取 15 元，日结无门槛！想赚大钱可以进 VIP 群接商家垫付福利单。”",
-          "en": "Typical Script: 'Earn $5 per screenshot liking videos! Join our VIP group for merchant prepaid tasks with instant commission.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：群内“兼职人员”多为托儿，不断晒虚假高额收益。一旦投入大额本金，平台立刻修改数据要求再补资金解冻。\n\n核心防范对策：凡是要求求职者先掏腰包垫付资金做任务的兼职，100% 是诈骗。",
-          "en": "Full Breakdown: Fake group members post fabricated payouts to pressure escalating prepaid tasks.\n\nDefense Strategy: Legitimate jobs pay you; they never ask you to deposit money to unlock wages."
-        }
-      },
-      {
-        id: 7, continent: "Global", category: "Romance Scam", region: "Global / Cross-Border", risk: "HIGH", date: "2026-08",
-        title: {
-          "zh-CN": "跨国社交“军官/工程师/海员”突发危机与包裹清关连环情感诈骗",
-          "en": "Cross-Border 'Overseas Engineer / Peacekeeper' Emergency & Customs Scam"
-        },
-        summary: {
-          "zh-CN": "在交友软件塑造完美伴侣人设，数周后声称寄出贵重退休金包裹被海关扣留，索要巨额清关费。",
-          "en": "Scammers build romantic rapport online before claiming a valuable parcel is stuck at customs requiring urgent fees."
-        },
-        script: {
-          "zh-CN": "典型话术：“亲爱的，我把毕生积蓄装在外交邮包里寄给你保管，但包裹在转运港被扣，需要你先帮我垫付清关费。”",
-          "en": "Typical Script: 'My love, I shipped my life savings to you, but customs held it—please pay the clearance fee.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：诈骗分子窃取网红照片，拒绝实时视频，随后同伙冒充物流公司索要费用。\n\n核心防范对策：从未线下见过面的网恋对象一旦涉及金钱、代收包裹或投资，立即停止转账并拉黑。",
-          "en": "Full Breakdown: Stolen photos and fake courier sites extract repeated payments.\n\nDefense Strategy: Never send money or pay customs fees for someone you have never met in person."
-        }
-      },
-      {
-        id: 8, continent: "North America", category: "Tech Support", region: "USA / UK / Australia", risk: "MEDIUM", date: "2026-08",
-        title: {
-          "zh-CN": "全屏弹窗伪装“Windows/Apple 系统严重中毒”，诱骗远程控制与购买礼品卡",
-          "en": "Full-Screen Browser Popup Spoofing Microsoft/Apple Security Warning"
-        },
-        summary: {
-          "zh-CN": "网页恶意弹窗锁定浏览器并播放警报声，诱导拨打虚假客服电话并安装远程控制软件。",
-          "en": "Malicious full-screen browser lockups play loud alarms, urging victims to call fake tech support and grant remote access."
-        },
-        script: {
-          "zh-CN": "典型话术：“警告！您的电脑已感染木马，银行密码正在外泄，请勿关机，立即拨打官方技术支持热线解除锁定。”",
-          "en": "Typical Script: 'CRITICAL ALERT: Your PC is infected. Do not shut down—call Support immediately.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：这只是利用浏览器全屏 API 的普通网页，并非真正系统蓝屏。假客服会诱导安装 AnyDesk / TeamViewer。\n\n核心防范对策：按 Esc 退出全屏，或强制关闭浏览器；微软和苹果绝不会在网页弹窗留电话号码。",
-          "en": "Full Breakdown: Scammers abuse browser fullscreen mode to mimic OS lockups.\n\nDefense Strategy: Press Esc or force-quit your browser. Tech giants never display support numbers in popups."
-        }
-      },
-      {
-        id: 9, continent: "Global", category: "Crypto / Investment", region: "Global / Telegram / X", risk: "HIGH", date: "2026-07",
-        title: {
-          "zh-CN": "社交媒体劫持蓝标认证账号发布虚假“代币空投 / 翻倍回馈”钓鱼",
-          "en": "Hijacked Verified Social Accounts Promoting Fake Crypto Airdrops"
-        },
-        summary: {
-          "zh-CN": "黑客盗取知名科技博主或项目方认证账号，发布限时 2 小时虚假空投链接窃取钱包签名。",
-          "en": "Attackers compromise verified accounts to post urgent 2-hour airdrop links leading to wallet-draining contracts."
-        },
-        script: {
-          "zh-CN": "典型话术：“为庆祝主网上线，官方开启 2 小时限时创世空投！前 5000 名连接钱包用户可立即领取价值 $3000 代币。”",
-          "en": "Typical Script: 'Genesis Airdrop is LIVE for 2 hours! Connect your wallet now to claim $3,000 in tokens.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：盗号后关闭评论区，链接要求签署 Permit 离线签名即可转走资产。\n\n核心防范对策：\n1. 关闭评论区的空投推文高度可疑；\n2. 空投交互使用隔离小号钱包，绝不连接主钱包。",
-          "en": "Full Breakdown: Compromised verified profiles disable replies and link to drainers.\n\nDefense Strategy: Use a burner wallet for airdrops and cross-check official channels."
-        }
-      },
-      {
-        id: 10, continent: "Europe", category: "Phishing SMS", region: "EU / UK / Global", risk: "MEDIUM", date: "2026-07",
-        title: {
-          "zh-CN": "冒充 Netflix / Spotify / iCloud 订阅扣费失败诱导更新支付方式",
-          "en": "Spoofed Netflix, Spotify & iCloud Billing Failure Phishing Emails"
-        },
-        summary: {
-          "zh-CN": "发送逼真的流媒体会员过期提醒邮件，诱导登录高仿页面窃取账号密码与信用卡。",
-          "en": "Pixel-perfect streaming subscription suspension emails harvest login credentials and credit card details."
-        },
-        script: {
-          "zh-CN": "典型话术：“您的会员自动续费失败，账户将在 24 小时内暂停服务。请点击下方按钮更新您的付款信息。”",
-          "en": "Typical Script: 'Your automatic payment failed. Update your billing details within 24 hours.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：发件人域名常含拼写替换。盗取的密码还会被用于撞库攻击邮箱和金融账户。\n\n核心防范对策：不要点邮件内“更新付款”，自行打开官方 App 查看订阅状态。",
-          "en": "Full Breakdown: Lookalike domains harvest credentials for credential-stuffing.\n\nDefense Strategy: Open the official app directly instead of clicking billing links."
-        }
-      },
-      {
-        id: 11, continent: "Asia-Pacific", category: "Impersonation", region: "Global Overseas Students", risk: "CRITICAL", date: "2026-06",
-        title: {
-          "zh-CN": "针对海外留学生与华侨的“冒充使领馆/出入境/国际刑警”洗钱恐吓骗局",
-          "en": "Targeting Overseas Students: Fake Embassy & Interpol Money Laundering Scam"
-        },
-        summary: {
-          "zh-CN": "谎称当事人名下电话卡或护照涉及跨国洗钱大案，要求24小时视频监控并缴纳“取保候审保证金”。",
-          "en": "Fraudsters accuse students of cross-border money laundering, demanding 24/7 video surveillance and 'bail deposits'."
-        },
-        script: {
-          "zh-CN": "典型话术：“这里是驻外使领馆，我们收到国内警方协查通报，你名下护照涉及跨国洗钱案，立即转接专案组做笔录。”",
-          "en": "Typical Script: 'This is the Consulate. Your passport is linked to an international money laundering case—stay on the line.'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：利用留学生害怕影响学业与签证的心理，伪造逮捕令网页，诱骗筹集“资金清白证明保证金”，甚至拍摄虚假绑架视频向父母勒索。\n\n核心防范对策：使领馆与公检法绝不会通过电话办案，更不会要求转账证明清白。",
-          "en": "Full Breakdown: Fake arrest warrants isolate students psychologically and extort bail funds.\n\nDefense Strategy: Embassies and police never investigate over messaging apps or demand bail transfers."
-        }
-      },
-      {
-        id: 12, continent: "Global", category: "AI Deepfake", region: "Global / WhatsApp / WeChat", risk: "HIGH", date: "2026-06",
-        title: {
-          "zh-CN": "仅需 5 秒社交平台语音即可克隆亲友声音，实施“突发车祸/急需手术费”诈骗",
-          "en": "5-Second Voice Cloning Used in 'Emergency Hospital / Accident' Family Scams"
-        },
-        summary: {
-          "zh-CN": "提取朋友圈或短视频中的几秒原声，AI 合成哭泣求助语音，诱导家中长辈紧急转账。",
-          "en": "AI synthesizes distressed family voices from short social media clips to panic elderly relatives into wiring cash."
-        },
-        script: {
-          "zh-CN": "典型话术：“爸/妈，我出事了，手机摔坏了这是借朋友的号，我现在在医院急需交押金做手术，快转钱到这个账户！”",
-          "en": "Typical Script: 'Mom/Dad, I was in an accident and broke my phone—please wire hospital deposit now!'"
-        },
-        detail: {
-          "zh-CN": "作案全流程剖析：现代语音克隆模型仅需 3-5 秒清晰音频即可高度还原音色，并故意加入背景噪音掩盖瑕疵。骗子专门挑选子女上课、出差或夜间休息时段联系父母。\n\n核心防范对策：\n1. 家庭内部提前约定“安全暗号”；\n2. 遇到陌生号码发来亲人语音求救，第一时间拨打亲人原有手机号确认。",
-          "en": "Full Breakdown: Voice synthesis clones timbre from brief public videos, adding noise to mask artifacts.\n\nDefense Strategy: Establish a family safe word and always call your relative's original phone number directly."
-        }
-      },
-      {
-        id: 13, continent: "Southeast Asia", category: "Impersonation", region: "Malaysia / Singapore / HK", risk: "HIGH", date: "2026-05",
-        title: {
-          "zh-CN": "冒充警察 / 海关 / 法院：要求下载“远程办案软件”并转账到所谓“监管账户”",
-          "en": "Fake Police / Customs / Court Scam Demanding Remote App and 'Escrow' Transfers"
-        },
-        summary: {
-          "zh-CN": "通过改号来电指控受害人涉及包裹藏毒或洗钱，要求保持通话并按指示转账“配合调查”。",
-          "en": "Spoofed authority calls accuse victims of parcel drugs or money laundering, then coach transfers under investigation pretext."
-        },
-        script: {
-          "zh-CN": "典型话术：“你有一个国际包裹被查获夹带违禁品，现在必须配合专案组转账至监管账户进行资金清查，否则立刻逮捕。”",
-          "en": "Typical Script: 'A parcel under your name contained contraband. Transfer funds to the escrow account now or face arrest.'"
-        },
-        detail: {
-          "zh-CN": "核心防范对策：真正执法机关不会要求下载远程控制软件，也不会要求向个人账户转账。立即挂断，拨打当地官方报警电话核实。",
-          "en": "Defense Strategy: Real authorities never demand remote-control apps or personal-account transfers. Hang up and call official emergency numbers."
-        }
-      },
-      {
-        id: 14, continent: "Global", category: "Phishing SMS", region: "Global Banks / Tax", risk: "HIGH", date: "2026-05",
-        title: {
-          "zh-CN": "冒充税务局 / 社保 / 公积金“退税到账”钓鱼短信与仿冒官网",
-          "en": "Fake Tax Refund / Social Security SMS Leading to Lookalike Government Sites"
-        },
-        summary: {
-          "zh-CN": "以退税、补发补贴为诱饵，引导填写身份证、银行卡与短信验证码。",
-          "en": "Fake refund or subsidy texts harvest national IDs, bank details, and OTPs via lookalike portals."
-        },
-        script: {
-          "zh-CN": "典型话术：“【国家税务总局】您有一笔未领取退税，请于 48 小时内点击链接完成实名核验，逾期作废。”",
-          "en": "Typical Script: '[Tax Authority] You have an unclaimed refund. Verify within 48 hours or it will expire.'"
-        },
-        detail: {
-          "zh-CN": "核心防范对策：政府退税不会通过随机短信链接领取。请通过官方 App 或已收藏的官网入口登录查询。",
-          "en": "Defense Strategy: Governments do not issue refunds via random SMS links. Use official apps or bookmarked portals only."
-        }
-      },
-      {
-        id: 15, continent: "Asia-Pacific", category: "Job Scam", region: "China / SEA Online", risk: "MEDIUM", date: "2026-04",
-        title: {
-          "zh-CN": "虚假跨境电商客服招聘：先交“保证金 / 培训费 / 设备费”再失联",
-          "en": "Fake Cross-Border E-commerce Job Ads Demanding Deposits and Training Fees"
-        },
-        summary: {
-          "zh-CN": "在社交平台投放高薪远程客服招聘，面试后要求缴纳设备押金或系统开通费。",
-          "en": "High-pay remote CSR ads lure applicants into paying equipment deposits or system activation fees."
-        },
-        script: {
-          "zh-CN": "典型话术：“月薪 1.8 万起，在家接单。入职需支付 998 元正版系统激活费，三天试用期满全额退还。”",
-          "en": "Typical Script: 'Earn $2,500+/mo from home. Pay $99 system activation fee—fully refundable after the trial.'"
-        },
-        detail: {
-          "zh-CN": "核心防范对策：正规雇主不会在入职前收取任何费用。凡“先交钱再上班”均为诈骗。",
-          "en": "Defense Strategy: Legitimate employers never charge upfront fees. Any 'pay to start work' offer is a scam."
-        }
-      },
-      {
-        id: 16, continent: "Global", category: "Crypto / Investment", region: "Global Investment Apps", risk: "CRITICAL", date: "2026-04",
-        title: {
-          "zh-CN": "仿冒知名券商 / 加密交易所 App：诱骗入金后无法出金并要求“解冻税”",
-          "en": "Clone Broker / Exchange Apps Trap Deposits Then Demand Fake 'Unfreeze Tax'"
-        },
-        summary: {
-          "zh-CN": "通过钓鱼广告下载山寨 App，账面虚增盈利诱导追加资金，提现时索要高额税费。",
-          "en": "Sideloaded clone apps show fake profits, then block withdrawals until victims pay fabricated taxes."
-        },
-        script: {
-          "zh-CN": "典型话术：“您的账户已盈利 326%，但触发风控冻结。请先缴纳 18% 资本利得税即可立即提现到银行卡。”",
-          "en": "Typical Script: 'Your account is up 326% but frozen by risk control. Pay 18% capital gains tax to unlock withdrawal.'"
-        },
-        detail: {
-          "zh-CN": "核心防范对策：只从官方应用商店下载券商/交易所 App；任何“先交税才能提现”都是骗局。",
-          "en": "Defense Strategy: Download brokers only from official stores. Any 'pay tax to withdraw' demand is a scam."
-        }
-      }
-    ];
-
-    const MEDIA_DATA = [
-      { id: 1, cat: "AI Deepfake", title: { "zh-CN": "警惕 AI 换脸视频会议转账", "en": "Beware AI Deepfake Wire Transfers" }, tip: { "zh-CN": "大额转账必须二次确认", "en": "Always verify large transfers" } },
-      { id: 2, cat: "Crypto", title: { "zh-CN": "不要签署陌生钱包授权", "en": "Never Sign Unknown Approvals" }, tip: { "zh-CN": "日息承诺=陷阱", "en": "Fixed daily yield = trap" } },
-      { id: 3, cat: "SMS", title: { "zh-CN": "快递欠费短信别点链接", "en": "Ignore Delivery Fee Texts" }, tip: { "zh-CN": "官网查询包裹", "en": "Track only on official sites" } },
-      { id: 4, cat: "APK", title: { "zh-CN": "勿安装聊天传来的 APK", "en": "No APKs from Chat Apps" }, tip: { "zh-CN": "只用官方商店", "en": "Official stores only" } },
-      { id: 5, cat: "Bank", title: { "zh-CN": "银行不会要你转“安全账户”", "en": "No Bank 'Safe Account'" }, tip: { "zh-CN": "挂断后回拨官网电话", "en": "Hang up & call card number" } },
-      { id: 6, cat: "Job", title: { "zh-CN": "兼职垫资 100% 是诈骗", "en": "Prepaid Job Tasks = Scam" }, tip: { "zh-CN": "正规工作先发工资", "en": "Real jobs pay you first" } },
-      { id: 7, cat: "Romance", title: { "zh-CN": "网恋涉及金钱立即止损", "en": "Stop Romance Money Requests" }, tip: { "zh-CN": "未见过面不转账", "en": "No meet = no money" } },
-      { id: 8, cat: "Tech", title: { "zh-CN": "弹窗报警是假的，按 Esc", "en": "Popup Alarms Are Fake" }, tip: { "zh-CN": "强制退出浏览器", "en": "Force-quit the browser" } },
-      { id: 9, cat: "Airdrop", title: { "zh-CN": "蓝标空投也可能是盗号", "en": "Verified ≠ Safe Airdrop" }, tip: { "zh-CN": "用小号钱包交互", "en": "Use a burner wallet" } },
-      { id: 10, cat: "Family", title: { "zh-CN": "亲人求救先打原号码核实", "en": "Call Family Back First" }, tip: { "zh-CN": "约定家庭安全暗号", "en": "Set a family safe word" } },
-      { id: 11, cat: "Embassy", title: { "zh-CN": "使领馆不会电话办案", "en": "Embassies Don't Call Cases" }, tip: { "zh-CN": "拒绝视频监控与保证金", "en": "Refuse bail & surveillance" } },
-      { id: 12, cat: "Tax", title: { "zh-CN": "退税短信链接不要点", "en": "Ignore Tax Refund SMS" }, tip: { "zh-CN": "走官方渠道查询", "en": "Use official portals" } }
-    ];
-
-    const GUIDES_DATA = [
-      {
-        id: 1, icon: "🔐", color: "linear-gradient(135deg,#0E7490,#67E8F9)",
-        badge: { "zh-CN": "资金安全", "en": "Money Safety" },
-        title: { "zh-CN": "大额转账“带外验证”操作手册", "en": "Out-of-Band Verification Playbook" },
-        summary: { "zh-CN": "如何用通讯录回拨、双人审批和延迟转账挡住 AI 换脸与邮件伪造。", "en": "Callback lists, dual approval, and delay windows against deepfake and spoofed emails." },
-        body: {
-          "zh-CN": "1. 财务通讯录只保存官方座机/手机，不使用邮件签名里的新号码。\n2. 超过阈值的转账必须由第二人独立确认。\n3. 任何“保密并购/紧急董事会”指令，默认高风险。",
-          "en": "1. Save official numbers only—never new numbers from email signatures.\n2. Dual approval for transfers above threshold.\n3. Treat confidential M&A urgency as high risk by default."
-        }
-      },
-      {
-        id: 2, icon: "📱", color: "linear-gradient(135deg,#9A3412,#FBBF24)",
-        badge: { "zh-CN": "手机防护", "en": "Phone Hygiene" },
-        title: { "zh-CN": "Android / iOS 防木马清单", "en": "Android / iOS Anti-Trojan Checklist" },
-        summary: { "zh-CN": "关闭未知来源安装、审查无障碍权限、警惕短信 OTP 转发。", "en": "Block sideloading, audit Accessibility permissions, and protect SMS OTPs." },
-        body: {
-          "zh-CN": "1. 关闭“允许安装未知应用”。\n2. 定期检查无障碍、短信、通知读取权限。\n3. 银行 OTP 绝不输入陌生网页。",
-          "en": "1. Disable unknown app installs.\n2. Audit Accessibility/SMS/notification access.\n3. Never type bank OTPs into unknown sites."
-        }
-      },
-      {
-        id: 3, icon: "🧬", color: "linear-gradient(135deg,#6D28D9,#C4B5FD)",
-        badge: { "zh-CN": "AI 时代", "en": "AI Era" },
-        title: { "zh-CN": "家庭语音克隆防骗约定", "en": "Family Voice-Clone Defense Pact" },
-        summary: { "zh-CN": "安全暗号、视频二次确认、延迟转账三件套。", "en": "Safe word, second-channel video check, and delayed transfers." },
-        body: {
-          "zh-CN": "1. 约定只有家人知道的暗号问题。\n2. 陌生号码“亲人求救”先打回原号。\n3. 紧急转账至少冷静 10 分钟并告知另一位家人。",
-          "en": "1. Agree on a private family challenge question.\n2. Call the original number back first.\n3. Delay urgent wires 10 minutes and tell another relative."
-        }
-      },
-      {
-        id: 4, icon: "🪙", color: "linear-gradient(135deg,#065F46,#34D399)",
-        badge: { "zh-CN": "加密资产", "en": "Crypto Safety" },
-        title: { "zh-CN": "钱包授权与假空投自查", "en": "Wallet Approvals & Fake Airdrop Check" },
-        summary: { "zh-CN": "识别无限授权、Permit 签名与盗号蓝标空投。", "en": "Spot unlimited approvals, Permit signatures, and hijacked verified drops." },
-        body: {
-          "zh-CN": "1. 拒绝陌生 DApp 的无限额 Approve。\n2. 空投用隔离钱包。\n3. 定期撤销无用授权。",
-          "en": "1. Reject unlimited Approves on unknown DApps.\n2. Use a burner wallet for airdrops.\n3. Revoke unused allowances regularly."
-        }
-      },
-      {
-        id: 5, icon: "☎️", color: "linear-gradient(135deg,#9F1239,#FB7185)",
-        badge: { "zh-CN": "求助流程", "en": "Report Flow" },
-        title: { "zh-CN": "被骗后 30 分钟紧急处置", "en": "First 30 Minutes After Being Scammed" },
-        summary: { "zh-CN": "冻结账户、保留证据、联系银行与执法机构。", "en": "Freeze accounts, preserve evidence, contact bank and authorities." },
-        body: {
-          "zh-CN": "1. 立刻联系银行/交易所冻结。\n2. 截图聊天、转账凭证、对方账号。\n3. 向当地反诈中心/警方报案，并提醒亲友提防连环诈骗。",
-          "en": "1. Freeze bank/exchange access immediately.\n2. Screenshot chats, receipts, and destination accounts.\n3. Report to local anti-fraud / police and warn family."
-        }
-      }
-    ];
-
-    const HOTLINES = [
-      { flag: "🇨🇳", name: "中国 · 国家反诈中心", phone: "96110", note: "App / Hotline" },
-      { flag: "🇺🇸", name: "USA · FTC ReportFraud", phone: "reportfraud.ftc.gov", note: "FTC" },
-      { flag: "🇬🇧", name: "UK · Action Fraud", phone: "0300 123 2040", note: "Action Fraud" },
-      { flag: "🇦🇺", name: "Australia · Scamwatch", phone: "scamwatch.gov.au", note: "ACCC" },
-      { flag: "🇸🇬", name: "Singapore · ScamShield / Police", phone: "999 / 1800-733-0000", note: "SPF" },
-      { flag: "🇲🇾", name: "Malaysia · PDRM CCID", phone: "999 / 03-2610 1559", note: "CCID" },
-      { flag: "🇯🇵", name: "Japan · Police Consultation", phone: "#9110", note: "NPA" },
-      { flag: "🇰🇷", name: "Korea · Cyber Bureau", phone: "182", note: "KNPA" },
-      { flag: "🇨🇦", name: "Canada · CAFC", phone: "1-888-495-8501", note: "CAFC" },
-      { flag: "🇭🇰", name: "Hong Kong · Anti-Scam", phone: "18222", note: "Police" }
-    ];
-
-    const SAMPLE_TEXTS = [
-      { label: "USPS $0.35", text: "[USPS] Your package could not be delivered. Pay $0.35 storage fee within 12 hours: http://usps-redelivery-fee.xyz/pay" },
-      { label: "Safe Account", text: "我是银行反诈中心，你的账户正在被盗刷，请马上把钱转到安全账户。" },
-      { label: "Crypto Yield", text: "不用转账给任何人！连接钱包质押即可日赚 1.8% 无风险收益：https://mining-pool-official.tk" },
-      { label: "Family Voice", text: "妈，我出事了，手机坏了借朋友号打的，医院要押金，快转这个账户！" }
-    ];
-
-    const RISK_RULES = [
-      { re: /(safe account|安全账户|监管账户|保证金|取保候审)/i, w: 35, tip: "Authority / safe-account transfer language" },
-      { re: /(usps|dhl|fedex|parcel|包裹|快递|ezpass|toll).{0,40}(http|pay|点击|链接)/i, w: 30, tip: "Delivery / toll fee phishing pattern" },
-      { re: /(apk|安装包|未知来源|accessibility|无障碍)/i, w: 35, tip: "Malicious APK / Accessibility lure" },
-      { re: /(approve|授权|质押|日息|日赚|airdrop|空投|connect wallet|连接钱包)/i, w: 30, tip: "Crypto drain / fake yield signals" },
-      { re: /(医院|手术|车祸|借朋友|押金|wire|urgent).{0,30}(转|account|账户)/i, w: 28, tip: "Family emergency money request" },
-      { re: /(netflix|spotify|icloud|退税|refund).{0,40}(http|update|更新|点击)/i, w: 25, tip: "Billing / tax phishing" },
-      { re: /(gift.?card|礼品卡|itunes|steam card)/i, w: 25, tip: "Gift-card payment demand" },
-      { re: /(anydesk|teamviewer|remote|远程)/i, w: 30, tip: "Remote-access tooling request" },
-      { re: /https?:\/\/[^\s]+/i, w: 8, tip: "Contains external URL" }
-    ];
-
     let currentLang = localStorage.getItem("si_lang") || "zh-CN";
     let caseFilter = "all";
     let mediaFilter = "all";
@@ -1633,6 +1318,22 @@
         (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
       document.getElementById("tickerText").textContent = dict.ticker || UI_I18N.en.ticker;
       renderAll();
+    }
+
+    function renderAlerts() {
+      document.getElementById("alertList").innerHTML = ALERTS_DATA.map(a => `
+        <div class="alert-item"><b>${a.tag}</b>${tField(a.text, currentLang)}</div>
+      `).join("");
+    }
+
+    function renderRegions() {
+      document.getElementById("regionGrid").innerHTML = REGIONS_DATA.map(r => `
+        <div class="region-card" data-region-filter="${r.id === "na" ? "North America" : r.id === "eu" ? "Europe" : r.id === "sea" ? "Southeast Asia" : r.id === "ea" ? "Asia-Pacific" : r.id === "oc" ? "Oceania" : "Global"}">
+          <div class="region-top"><span>${r.flag}</span><span>${tField(r.name, currentLang)}</span></div>
+          <div class="region-focus">${tField(r.focus, currentLang)}</div>
+          <div class="region-tip">${tField(r.tip, currentLang)}</div>
+        </div>
+      `).join("");
     }
 
     function renderRanking() {
@@ -1676,6 +1377,8 @@
       const list = filteredCases();
       document.getElementById("caseCountBadge").textContent = String(list.length);
       document.getElementById("statCases").textContent = String(CASES_DATA.length);
+      document.getElementById("statMedia").textContent = String(MEDIA_DATA.length);
+      document.getElementById("statHotlines").textContent = String(HOTLINES.length);
       const root = document.getElementById("caseList");
       if (!list.length) {
         root.innerHTML = `<div class="empty-state">No matching cases</div>`;
@@ -1698,6 +1401,7 @@
             <p class="case-desc">${tField(c.summary, currentLang)}</p>
             <div class="case-footer">
               <span>${c.region}</span>
+              <span class="read-badge">${c.readMin || 2} min</span>
               <span>${c.date}</span>
             </div>
           </div>
@@ -1780,6 +1484,8 @@
     }
 
     function renderAll() {
+      renderAlerts();
+      renderRegions();
       renderRanking();
       renderCaseChips();
       renderCases();
@@ -1801,6 +1507,7 @@
     function openCase(id) {
       const c = CASES_DATA.find(x => x.id === id);
       if (!c) return;
+      const srcLabel = currentLang.startsWith("zh") ? "数据/来源参考" : "Source / reference";
       document.getElementById("detailTitle").textContent = tField(c.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]}">
@@ -1813,11 +1520,13 @@
           <span class="meta-pill">${c.risk}</span>
           <span class="meta-pill">${c.continent}</span>
           <span class="meta-pill">${c.category}</span>
+          <span class="read-badge">${c.readMin || 2} min read</span>
         </div>
         <div class="detail-content">
           <p>${tField(c.summary, currentLang)}</p>
           <div class="script-box">${tField(c.script, currentLang)}</div>
           ${tField(c.detail, currentLang).split("\n").filter(Boolean).map(p => `<p>${p}</p>`).join("")}
+          <div class="source-note">${srcLabel}: ${c.source || "public advisories"}</div>
         </div>
       `;
       openModal("detailModal");
@@ -1943,6 +1652,15 @@
       caseFilter = btn.dataset.caseFilter;
       renderCaseChips();
       renderCases();
+    });
+
+    document.getElementById("regionGrid").addEventListener("click", e => {
+      const card = e.target.closest("[data-region-filter]");
+      if (!card) return;
+      caseFilter = card.dataset.regionFilter;
+      renderCaseChips();
+      renderCases();
+      document.getElementById("caseList").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     document.getElementById("mediaChips").addEventListener("click", e => {
