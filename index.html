@@ -367,7 +367,38 @@
       padding: 14px;
       background-size: cover;
       background-position: center;
+      position: relative;
     }
+
+    .case-img-wrap .case-visual img,
+    .detail-visual img,
+    .media-thumb img,
+    .guide-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .case-img-wrap .case-visual .shade,
+    .detail-visual .shade,
+    .media-thumb .shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7,11,20,0.15) 0%, rgba(7,11,20,0.82) 100%);
+      z-index: 1;
+    }
+
+    .case-img-wrap .case-visual > div:not(.shade),
+    .detail-visual > div:not(.shade) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hotline-card { cursor: pointer; }
+    .hotline-card:active { border-color: var(--accent-cyan); }
 
     .case-tag {
       position: absolute;
@@ -857,6 +888,8 @@
       display: flex;
       align-items: flex-end;
       padding: 16px;
+      position: relative;
+      overflow: hidden;
     }
 
     .detail-meta {
@@ -942,6 +975,7 @@
 </head>
 <body>
   <script src="data.js"></script>
+  <script src="expand.js"></script>
   <div id="app">
     <header>
       <div class="top-bar">
@@ -1337,8 +1371,8 @@
     }
 
     function renderRanking() {
-      document.getElementById("rankingList").innerHTML = RANKING_DATA.map(r => `
-        <div class="rank-card">
+      document.getElementById("rankingList").innerHTML = RANKING_DATA.map((r, i) => `
+        <div class="rank-card" data-rank-idx="${i}" style="cursor:pointer">
           <div class="rank-top">
             <span class="rank-num">${r.rank}</span>
             <span style="font-size:16px">${r.flag}</span>
@@ -1348,6 +1382,27 @@
           <div class="rank-meta">${r.meta}</div>
         </div>
       `).join("");
+    }
+
+    function openRanking(idx) {
+      const r = RANKING_DATA[idx];
+      if (!r) return;
+      document.getElementById("detailTitle").textContent = r.country + " · " + r.amount;
+      document.getElementById("detailBody").innerHTML = `
+        <div class="detail-visual" style="background:linear-gradient(135deg,#0E1525,#3B82F6)">
+          <div>
+            <div style="font-size:36px">${r.flag}</div>
+            <div class="poster-headline">${r.rank} ${r.country}</div>
+            <div class="poster-sub">${r.meta}</div>
+          </div>
+        </div>
+        <div class="detail-content">
+          <p><strong>${r.amount}</strong> · ${r.meta}</p>
+          <p>${currentLang.startsWith("zh")
+            ? "以上为公开官方/行业报告口径的参考损失，统计范围与币种因国家而异，真实未举报损失通常更高。点击全球案例区可阅读该地区相关骗局拆解。"
+            : "Reported official/industry figures. Scope and currency differ by country; true unreported losses are usually higher. Browse case breakdowns for related regional threats."}</p>
+        </div>`;
+      openModal("detailModal");
     }
 
     function filteredCases() {
@@ -1388,6 +1443,8 @@
         <article class="case-card" data-case-id="${c.id}">
           <div class="case-img-wrap">
             <div class="case-visual" style="background:${GRADIENTS[i % GRADIENTS.length]}">
+              ${c.img ? `<img src="${c.img}" alt="${c.category}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+              <div class="shade"></div>
               <div>
                 <div class="poster-headline" style="font-size:15px">${c.category}</div>
                 <div class="poster-sub">${c.region}</div>
@@ -1430,8 +1487,10 @@
       document.getElementById("statMedia").textContent = String(MEDIA_DATA.length);
       document.getElementById("mediaGrid").innerHTML = list.map((m, i) => `
         <div class="media-card">
-          <div class="media-thumb" data-media-id="${m.id}">
-            <div class="poster-visual" style="background:${GRADIENTS[i % GRADIENTS.length]}">
+          <div class="media-thumb" data-media-id="${m.id}" style="position:relative;background:${GRADIENTS[i % GRADIENTS.length]}">
+            ${m.img ? `<img src="${m.img}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+            <div class="shade"></div>
+            <div class="poster-visual" style="position:relative;z-index:2;height:100%;justify-content:flex-end">
               <div class="poster-headline">${tField(m.title, currentLang)}</div>
               <div class="poster-sub">${tField(m.tip, currentLang)}</div>
             </div>
@@ -1448,7 +1507,10 @@
     function renderGuides() {
       document.getElementById("guideList").innerHTML = GUIDES_DATA.map(g => `
         <article class="guide-card" data-guide-id="${g.id}">
-          <div class="guide-thumb" style="background:${g.color}">${g.icon}</div>
+          <div class="guide-thumb" style="background:${g.color};position:relative;overflow:hidden">
+            ${g.img ? `<img src="${g.img}" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55" />` : ""}
+            <span style="position:relative;z-index:1">${g.icon}</span>
+          </div>
           <div>
             <span class="guide-badge">${tField(g.badge, currentLang)}</span>
             <div class="guide-title">${tField(g.title, currentLang)}</div>
@@ -1457,13 +1519,13 @@
         </article>
       `).join("");
 
-      document.getElementById("hotlineList").innerHTML = HOTLINES.map(h => `
-        <div class="hotline-card">
+      document.getElementById("hotlineList").innerHTML = HOTLINES.map((h, i) => `
+        <div class="hotline-card" data-hotline-idx="${i}">
           <div class="hotline-info">
             <strong>${h.flag} ${h.name}</strong>
             <span>${h.note}</span>
           </div>
-          <a class="hotline-num" href="${h.phone.includes('.') ? 'https://' + h.phone : 'tel:' + h.phone.replace(/\s/g,'')}">${h.phone}</a>
+          <a class="hotline-num" href="${h.phone.includes('.') ? 'https://' + h.phone : 'tel:' + h.phone.replace(/\s/g,'')}" onclick="event.stopPropagation()">${h.phone}</a>
         </div>
       `).join("");
     }
@@ -1510,7 +1572,9 @@
       const srcLabel = currentLang.startsWith("zh") ? "数据/来源参考" : "Source / reference";
       document.getElementById("detailTitle").textContent = tField(c.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
-        <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]}">
+        <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};position:relative;overflow:hidden">
+          ${c.img ? `<img src="${c.img}" alt="" referrerpolicy="no-referrer" />` : ""}
+          <div class="shade"></div>
           <div>
             <div class="poster-headline" style="font-size:18px">${c.category}</div>
             <div class="poster-sub">${c.region} · ${c.date}</div>
@@ -1532,12 +1596,59 @@
       openModal("detailModal");
     }
 
+    function openHotline(idx) {
+      const h = HOTLINES[idx];
+      if (!h) return;
+      document.getElementById("detailTitle").textContent = h.name;
+      const href = h.phone.includes(".") ? ("https://" + h.phone) : ("tel:" + h.phone.replace(/\s/g, ""));
+      document.getElementById("detailBody").innerHTML = `
+        <div class="detail-visual" style="background:linear-gradient(135deg,#0E7490,#3B82F6)">
+          <div>
+            <div style="font-size:40px;margin-bottom:8px">${h.flag}</div>
+            <div class="poster-headline" style="font-size:18px">${h.note}</div>
+            <div class="poster-sub">${h.phone}</div>
+          </div>
+        </div>
+        <div class="detail-content">
+          <p>${tField(h.tip || { "zh-CN": "官方求助渠道", en: "Official help channel" }, currentLang)}</p>
+          <p>${currentLang.startsWith("zh")
+            ? "使用建议：先冻结银行卡/钱包，保留聊天与转账证据，再联系本页官方号码或网站。警惕任何声称“付费即可追回赃款”的二次诈骗。"
+            : "Tip: freeze cards/wallets first, keep evidence, then contact this official number/site. Beware paid 'recovery' follow-up scams."}</p>
+          <a class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${href}">${h.phone}</a>
+        </div>
+      `;
+      openModal("detailModal");
+    }
+
+    function openRegionBrief(filterKey) {
+      const map = { "North America": "na", Europe: "eu", "Southeast Asia": "sea", "Asia-Pacific": "ea", Oceania: "oc", Global: "me" };
+      const r = REGIONS_DATA.find(x => x.id === map[filterKey]) || REGIONS_DATA[0];
+      if (!r) return;
+      document.getElementById("detailTitle").textContent = tField(r.name, currentLang);
+      document.getElementById("detailBody").innerHTML = `
+        <div class="detail-visual" style="background:linear-gradient(135deg,#131C31,#0E7490)">
+          <div>
+            <div style="font-size:40px;margin-bottom:8px">${r.flag}</div>
+            <div class="poster-headline" style="font-size:18px">${tField(r.focus, currentLang)}</div>
+            <div class="poster-sub">${tField(r.tip, currentLang)}</div>
+          </div>
+        </div>
+        <div class="detail-content">
+          <p>${tField(r.brief || r.focus, currentLang)}</p>
+          <p>${currentLang.startsWith("zh") ? "点击下方可筛选该区域相关案例。" : "Use the filter below to browse related cases."}</p>
+        </div>
+      `;
+      openModal("detailModal");
+    }
+
     function openGuide(id) {
       const g = GUIDES_DATA.find(x => x.id === id);
       if (!g) return;
       document.getElementById("detailTitle").textContent = tField(g.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
-        <div class="detail-visual" style="background:${g.color}">
+        <div class="detail-visual" style="background:${g.color};position:relative;overflow:hidden">
+          ${g.img ? `<img src="${g.img}" alt="" referrerpolicy="no-referrer" />` : ""}
+          <div class="shade"></div>
           <div>
             <div style="font-size:40px;margin-bottom:8px">${g.icon}</div>
             <div class="poster-headline" style="font-size:18px">${tField(g.badge, currentLang)}</div>
@@ -1557,14 +1668,21 @@
       const dict = ui();
       document.getElementById("detailTitle").textContent = tField(m.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
-        <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};height:320px">
+        <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};height:320px;position:relative;overflow:hidden">
+          ${m.img ? `<img src="${m.img}" alt="" referrerpolicy="no-referrer" />` : ""}
+          <div class="shade"></div>
           <div>
             <div class="poster-headline">${tField(m.title, currentLang)}</div>
             <div class="poster-sub">${tField(m.tip, currentLang)}</div>
             <div class="poster-sub" style="margin-top:16px">ScamIntel Global · Public Awareness</div>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px">${dict.saved_toast}</p>
+        <div class="detail-content">
+          <p>${currentLang.startsWith("zh")
+            ? "这是可分享的防诈宣传要点海报。建议保存后发到家庭群/社区群。核心提醒：" + tField(m.tip, currentLang)
+            : "Shareable awareness poster. Core tip: " + tField(m.tip, currentLang)}</p>
+        </div>
+        <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${dict.saved_toast}</p>
         <button class="btn-primary" type="button" onclick="showToast(ui().saved_toast)">${dict.download}</button>
       `;
       openModal("detailModal");
@@ -1658,9 +1776,20 @@
       const card = e.target.closest("[data-region-filter]");
       if (!card) return;
       caseFilter = card.dataset.regionFilter;
+      openRegionBrief(caseFilter);
       renderCaseChips();
       renderCases();
       document.getElementById("caseList").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("hotlineList").addEventListener("click", e => {
+      const card = e.target.closest("[data-hotline-idx]");
+      if (card) openHotline(Number(card.dataset.hotlineIdx));
+    });
+
+    document.getElementById("rankingList").addEventListener("click", e => {
+      const card = e.target.closest("[data-rank-idx]");
+      if (card) openRanking(Number(card.dataset.rankIdx));
     });
 
     document.getElementById("mediaChips").addEventListener("click", e => {
