@@ -42,16 +42,20 @@
       background-color: #020408;
       color: var(--text-main);
       height: 100%;
+      max-height: 100%;
       overflow: hidden;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: stretch; /* must stretch — center broke #app height and killed scrolling */
     }
 
     #app {
       width: 100%;
       max-width: 430px;
       height: 100%;
+      max-height: 100dvh;
+      max-height: 100%;
+      min-height: 0;
       background: var(--bg-primary);
       position: relative;
       display: flex;
@@ -158,10 +162,14 @@
     }
 
     main {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0; /* required for flex child overflow scroll */
+      overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       padding: 14px 16px calc(var(--safe-bottom) + 86px);
+      touch-action: pan-y;
     }
 
     main::-webkit-scrollbar { display: none; }
@@ -1180,6 +1188,7 @@
     }
 
     nav.bottom-nav {
+      flex-shrink: 0;
       position: absolute;
       bottom: 0;
       left: 0;
