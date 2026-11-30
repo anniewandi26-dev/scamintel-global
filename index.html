@@ -2690,9 +2690,10 @@
     }
 
     // --- Full-site content localization (posters / cases / guides follow IP language) ---
-    const TX_CACHE_KEY = "si_tx_cache_v3";
+    const TX_CACHE_KEY = "si_tx_cache_v4";
     let txCache = {};
     try { txCache = JSON.parse(localStorage.getItem(TX_CACHE_KEY) || "{}") || {}; } catch (e) { txCache = {}; }
+    try { localStorage.removeItem("si_tx_cache_v3"); } catch (e) { /* ignore */ }
     let txSaveTimer = 0;
     function txSave() {
       clearTimeout(txSaveTimer);
@@ -2780,6 +2781,7 @@
       // Chunk long bodies so URL APIs stay under limits
       const parts = raw.length > 900 ? raw.split(/\n+/).filter(Boolean) : [raw];
       const translatedParts = [];
+      let allOk = true;
       for (let i = 0; i < parts.length; i++) {
         let piece = parts[i];
         let done = false;
@@ -2787,16 +2789,22 @@
           try {
             const timed = Promise.race([
               endpoints[e](piece),
-              new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))
+              new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
             ]);
-            piece = await timed;
-            done = true;
+            const got = await timed;
+            if (got != null && String(got).trim()) {
+              piece = got;
+              done = true;
+            }
           } catch (err) { /* next endpoint */ }
         }
+        if (!done) allOk = false;
         translatedParts.push(piece);
       }
       const out = translatedParts.join("\n");
-      return txSet(lang, raw, out);
+      // Never cache failed/identical fallback as a "translation" for non-en targets
+      if (allOk && out && out !== raw) return txSet(lang, raw, out);
+      return out;
     }
     async function mapPool(items, limit, worker) {
       const ret = new Array(items.length);
@@ -2913,7 +2921,7 @@
 
       if (!jobs.length) return;
 
-      await mapPool(jobs, 4, async function (job) {
+      await mapPool(jobs, 3, async function (job) {
         if (token !== localizeToken) return;
         if (job.list) {
           const out = [];
@@ -2925,7 +2933,9 @@
         }
         const translated = await translateText(job.src, job.lang, job.sl);
         if (job.seed) return;
-        if (job.fieldObj) job.fieldObj[job.lang] = translated;
+        if (job.fieldObj && translated && translated !== job.src) {
+          job.fieldObj[job.lang] = translated;
+        }
       });
     }
 
