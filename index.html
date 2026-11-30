@@ -1482,7 +1482,7 @@
       const maxUsd = Math.max(...RANKING_DATA.map(r => r.usd || 1));
       const list = rankExpanded ? RANKING_DATA : RANKING_DATA.slice(0, 8);
       const zh = currentLang.startsWith("zh");
-      const liveLabel = zh ? "官方报告口径 · 动态对照" : "Official reports · live compare";
+      const liveLabel = zh ? "统一美金约算 · 官方报告口径" : "All figures in USD · official reports";
       const moreLabel = rankExpanded
         ? (zh ? "收起列表" : "Show less")
         : (zh ? `展开全部 ${RANKING_DATA.length} 个国家/地区` : `Show all ${RANKING_DATA.length} countries`);
