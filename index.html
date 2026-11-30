@@ -1835,11 +1835,11 @@
       overflow: hidden;
       z-index: 2;
       box-shadow:
-        0 0 0 1px rgba(57, 255, 120, 0.45),
-        0 0 48px rgba(57, 255, 120, 0.35),
-        0 0 80px rgba(0, 200, 90, 0.18),
+        0 0 0 1px rgba(57, 255, 120, 0.35),
+        0 0 36px rgba(0, 180, 255, 0.22),
+        0 0 64px rgba(57, 255, 120, 0.16),
         0 12px 36px rgba(0, 0, 0, 0.45);
-      background: radial-gradient(circle at 35% 30%, #062816, #010805 72%);
+      background: radial-gradient(circle at 35% 28%, #1a5f9a, #041018 72%);
     }
 
     .intro-globe-canvas canvas {
@@ -3935,7 +3935,7 @@
       if (!overlay || !enterBtn) return;
 
       // Same session: skip replay after first entry
-      if (sessionStorage.getItem("si_intro_done_v5") === "1") {
+      if (sessionStorage.getItem("si_intro_done_v6") === "1") {
         overlay.classList.add("hidden-boot");
         return;
       }
@@ -3973,42 +3973,44 @@
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-        camera.position.set(0, 0.08, 2.85);
+        camera.position.set(0, 0.06, 2.78);
 
         const earthGroup = new THREE.Group();
-        earthGroup.rotation.z = -0.18;
+        // Axial tilt + Asia-facing start so continents read immediately
+        earthGroup.rotation.z = -0.41;
+        earthGroup.rotation.y = 2.55;
         scene.add(earthGroup);
 
-        const ambient = new THREE.AmbientLight(0x7dff9a, 1.15);
-        const key = new THREE.DirectionalLight(0xe8ffe8, 1.55);
-        key.position.set(3.8, 2.4, 3.6);
-        const fill = new THREE.DirectionalLight(0x39ff78, 0.85);
-        fill.position.set(-2.6, -0.6, 2.2);
-        const rim = new THREE.DirectionalLight(0x66ff99, 0.55);
-        rim.position.set(-3, -1, -2);
+        // Natural daylight so land/ocean stay recognizable
+        const ambient = new THREE.AmbientLight(0xffffff, 0.95);
+        const key = new THREE.DirectionalLight(0xffffff, 1.85);
+        key.position.set(4.5, 2.6, 3.2);
+        const fill = new THREE.DirectionalLight(0xa8d8ff, 0.55);
+        fill.position.set(-3.2, -0.4, 2.4);
+        const rim = new THREE.DirectionalLight(0x39ff78, 0.35);
+        rim.position.set(-2.8, 1.2, -2.4);
         scene.add(ambient, key, fill, rim);
 
-        // Dark core so green grid reads clearly
-        const geo = new THREE.SphereGeometry(1, 64, 64);
+        const geo = new THREE.SphereGeometry(1, 96, 96);
         const earthMat = new THREE.MeshStandardMaterial({
-          color: 0x061a0e,
-          emissive: 0x0a3d1c,
-          emissiveIntensity: 0.55,
-          roughness: 0.72,
-          metalness: 0.12
+          color: 0x2f6ea3,
+          roughness: 0.78,
+          metalness: 0.04,
+          emissive: 0x061018,
+          emissiveIntensity: 0.12
         });
         const earth = new THREE.Mesh(geo, earthMat);
         earthGroup.add(earth);
 
-        // Bright green latitude / longitude wire grid
+        // Thin green intel grid over real Earth (accent only)
         function buildLatLonGrid(radius, latStep, lonStep) {
           const positions = [];
           const toRad = Math.PI / 180;
           for (let lat = -90 + latStep; lat < 90; lat += latStep) {
             const phi = (90 - lat) * toRad;
-            for (let i = 0; i < 96; i++) {
-              const t0 = (i / 96) * Math.PI * 2;
-              const t1 = ((i + 1) / 96) * Math.PI * 2;
+            for (let i = 0; i < 120; i++) {
+              const t0 = (i / 120) * Math.PI * 2;
+              const t1 = ((i + 1) / 120) * Math.PI * 2;
               positions.push(
                 radius * Math.sin(phi) * Math.cos(t0),
                 radius * Math.cos(phi),
@@ -4021,9 +4023,9 @@
           }
           for (let lon = 0; lon < 360; lon += lonStep) {
             const theta = lon * toRad;
-            for (let i = 0; i < 64; i++) {
-              const p0 = (i / 64) * Math.PI;
-              const p1 = ((i + 1) / 64) * Math.PI;
+            for (let i = 0; i < 80; i++) {
+              const p0 = (i / 80) * Math.PI;
+              const p1 = ((i + 1) / 80) * Math.PI;
               positions.push(
                 radius * Math.sin(p0) * Math.cos(theta),
                 radius * Math.cos(p0),
@@ -4039,54 +4041,70 @@
           return g;
         }
 
-        const gridGeo = buildLatLonGrid(1.012, 15, 15);
+        const gridGeo = buildLatLonGrid(1.008, 20, 20);
         const gridMat = new THREE.LineBasicMaterial({
-          color: 0x39ff78,
+          color: 0x4dff88,
           transparent: true,
-          opacity: 0.95
+          opacity: 0.42,
+          depthWrite: false
         });
         const grid = new THREE.LineSegments(gridGeo, gridMat);
         earthGroup.add(grid);
 
-        // Secondary denser wireframe glow (lighter green)
-        const wireGeo = new THREE.SphereGeometry(1.018, 28, 20);
-        const wireMat = new THREE.MeshBasicMaterial({
-          color: 0x7dff9a,
-          wireframe: true,
-          transparent: true,
-          opacity: 0.28
-        });
-        const wire = new THREE.Mesh(wireGeo, wireMat);
-        earthGroup.add(wire);
-
+        // Soft Earth atmosphere + thin green outer rim
         const atmo = new THREE.Mesh(
-          new THREE.SphereGeometry(1.06, 48, 48),
+          new THREE.SphereGeometry(1.045, 64, 64),
           new THREE.MeshBasicMaterial({
-            color: 0x39ff78,
+            color: 0x6ec8ff,
             transparent: true,
-            opacity: 0.16,
-            side: THREE.BackSide
+            opacity: 0.14,
+            side: THREE.BackSide,
+            depthWrite: false
           })
         );
         earthGroup.add(atmo);
 
-        // Optional: keep faint land texture under the grid for depth
-        const texUrl = "https://cdn.jsdelivr.net/npm/three-globe@2.31.1/example/img/earth-blue-marble.jpg";
+        const greenRim = new THREE.Mesh(
+          new THREE.SphereGeometry(1.07, 48, 48),
+          new THREE.MeshBasicMaterial({
+            color: 0x39ff78,
+            transparent: true,
+            opacity: 0.1,
+            side: THREE.BackSide,
+            depthWrite: false
+          })
+        );
+        earthGroup.add(greenRim);
+
+        const base = "https://cdn.jsdelivr.net/npm/three-globe@2.31.1/example/img/";
         const loader = new THREE.TextureLoader();
         loader.setCrossOrigin("anonymous");
+        const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
         loader.load(
-          texUrl,
+          base + "earth-blue-marble.jpg",
           function (tex) {
             if (tex.colorSpace !== undefined && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            tex.anisotropy = maxAniso;
             earthMat.map = tex;
-            earthMat.color.set(0x88ffaa);
-            earthMat.emissive.set(0x145c2e);
-            earthMat.emissiveIntensity = 0.75;
+            earthMat.color.set(0xffffff);
+            earthMat.emissiveIntensity = 0.08;
             earthMat.needsUpdate = true;
           },
           undefined,
-          function () { /* keep solid-color sphere */ }
+          function () { /* keep ocean-blue sphere */ }
+        );
+
+        loader.load(
+          base + "earth-topology.png",
+          function (bump) {
+            bump.anisotropy = maxAniso;
+            earthMat.bumpMap = bump;
+            earthMat.bumpScale = 0.045;
+            earthMat.needsUpdate = true;
+          },
+          undefined,
+          function () { /* optional relief */ }
         );
 
         let running = true;
@@ -4094,7 +4112,7 @@
         function tick() {
           if (!running) return;
           raf = requestAnimationFrame(tick);
-          earthGroup.rotation.y += 0.0065;
+          earthGroup.rotation.y += 0.0055;
           renderer.render(scene, camera);
         }
         tick();
@@ -4109,11 +4127,12 @@
               earthMat.dispose();
               gridGeo.dispose();
               gridMat.dispose();
-              wireGeo.dispose();
-              wireMat.dispose();
               atmo.geometry.dispose();
               atmo.material.dispose();
+              greenRim.geometry.dispose();
+              greenRim.material.dispose();
               if (earthMat.map) earthMat.map.dispose();
+              if (earthMat.bumpMap) earthMat.bumpMap.dispose();
               renderer.dispose();
               if (renderer.domElement && renderer.domElement.parentNode) {
                 renderer.domElement.parentNode.removeChild(renderer.domElement);
@@ -4128,7 +4147,7 @@
 
       function finishIntro() {
         destroyGlobe();
-        sessionStorage.setItem("si_intro_done_v5", "1");
+        sessionStorage.setItem("si_intro_done_v6", "1");
         overlay.classList.add("fade-out");
         setTimeout(() => {
           overlay.classList.add("hidden-boot");
