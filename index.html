@@ -1933,7 +1933,109 @@
       if (!obj) return "";
       return obj[lang] || obj["zh-CN"] || obj["en"] || Object.values(obj)[0] || "";
     }
-    let currentLang = localStorage.getItem("si_lang") || "zh-CN";
+    let currentLang = localStorage.getItem("si_lang") || "en";
+
+    // Country / territory → UI language (IP geolocation)
+    const COUNTRY_TO_LANG = {
+      CN: "zh-CN", SG: "zh-CN",
+      TW: "zh-TW", HK: "zh-TW", MO: "zh-TW",
+      US: "en", GB: "en", AU: "en", NZ: "en", IE: "en", CA: "en", IN: "hi", PH: "tl", ZA: "en", NG: "en",
+      JP: "ja", KR: "ko",
+      ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", VE: "es", EC: "es", UY: "es", PY: "es", BO: "es", CR: "es", PA: "es", GT: "es", DO: "es",
+      FR: "fr", BE: "fr", LU: "fr", MC: "fr",
+      DE: "de", AT: "de", LI: "de",
+      CH: "de",
+      RU: "ru", BY: "ru", KZ: "ru",
+      SA: "ar", AE: "ar", EG: "ar", IQ: "ar", JO: "ar", KW: "ar", QA: "ar", BH: "ar", OM: "ar", MA: "ar", DZ: "ar", TN: "ar", LB: "ar",
+      BR: "pt", PT: "pt", AO: "pt", MZ: "pt",
+      IT: "it", SM: "it", VA: "it",
+      NL: "nl", SR: "nl",
+      TR: "tr",
+      VN: "vi",
+      TH: "th",
+      ID: "id",
+      MY: "ms", BN: "ms",
+      BD: "bn",
+      PK: "ur",
+      IR: "fa", AF: "fa",
+      PL: "pl",
+      UA: "uk",
+      SE: "sv",
+      NO: "no",
+      DK: "da",
+      FI: "fi",
+      GR: "el", CY: "el",
+      IL: "he",
+      CZ: "cs",
+      RO: "ro", MD: "ro",
+      HU: "hu",
+      KE: "sw", TZ: "sw", UG: "sw",
+      MM: "my"
+    };
+
+    function browserLangFallback() {
+      const nav = (navigator.language || navigator.userLanguage || "en").replace("_", "-");
+      if (LANGUAGES.some(l => l.code === nav)) return nav;
+      const short = nav.slice(0, 2).toLowerCase();
+      if (short === "zh") {
+        const low = nav.toLowerCase();
+        if (low.includes("tw") || low.includes("hk") || low.includes("mo") || low.includes("hant")) return "zh-TW";
+        return "zh-CN";
+      }
+      const hit = LANGUAGES.find(l => l.code === short || l.code.startsWith(short + "-"));
+      return hit ? hit.code : "en";
+    }
+
+    function langFromCountry(cc) {
+      if (!cc) return "";
+      const code = COUNTRY_TO_LANG[String(cc).toUpperCase()];
+      if (code && LANGUAGES.some(l => l.code === code)) return code;
+      return "";
+    }
+
+    async function detectLangByIP() {
+      // Manual language choice wins until cleared
+      if (localStorage.getItem("si_lang_manual") === "1") {
+        const saved = localStorage.getItem("si_lang");
+        if (saved && LANGUAGES.some(l => l.code === saved)) return saved;
+      }
+
+      const controllers = [
+        async () => {
+          const r = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+          if (!r.ok) throw new Error("ipapi");
+          const j = await r.json();
+          return langFromCountry(j.country_code);
+        },
+        async () => {
+          const r = await fetch("https://ipwho.is/", { cache: "no-store" });
+          if (!r.ok) throw new Error("ipwho");
+          const j = await r.json();
+          return langFromCountry(j.country_code || j.country);
+        },
+        async () => {
+          const r = await fetch("https://get.geojs.io/v1/ip/country.json", { cache: "no-store" });
+          if (!r.ok) throw new Error("geojs");
+          const j = await r.json();
+          return langFromCountry(j.country || j.country_code);
+        }
+      ];
+
+      for (const fn of controllers) {
+        try {
+          const timed = Promise.race([
+            fn(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500))
+          ]);
+          const lang = await timed;
+          if (lang) {
+            localStorage.setItem("si_lang_ip", lang);
+            return lang;
+          }
+        } catch (e) { /* try next */ }
+      }
+      return browserLangFallback();
+    }
     let caseFilter = "all";
     let mediaFilter = "all";
     let hotlineRegion = "all";
@@ -2786,12 +2888,11 @@
       if (!btn) return;
       currentLang = btn.dataset.lang;
       localStorage.setItem("si_lang", currentLang);
-      // Fallback UI strings for langs without full pack
-      if (!UI_I18N[currentLang]) {
-        // keep English chrome for unsupported packs
-      }
+      localStorage.setItem("si_lang_manual", "1"); // 手动选择后不再被 IP 覆盖
       closeModal("langModal");
       applyI18n();
+      const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
+      showToast(native);
     });
 
     document.getElementById("caseChips").addEventListener("click", e => {
@@ -2890,9 +2991,22 @@
       renderMedia();
     });
 
-    // Boot
-    if (!UI_I18N[currentLang]) currentLang = "en";
-    applyI18n();
+    // Boot: language follows IP geolocation (manual pick overrides)
+    (async function bootLang() {
+      try {
+        currentLang = await detectLangByIP();
+      } catch (e) {
+        currentLang = localStorage.getItem("si_lang") || browserLangFallback();
+      }
+      if (!LANGUAGES.some(l => l.code === currentLang)) currentLang = "en";
+      localStorage.setItem("si_lang", currentLang);
+      applyI18n();
+      if (localStorage.getItem("si_lang_manual") !== "1" && localStorage.getItem("si_lang_ip_toast") !== currentLang) {
+        localStorage.setItem("si_lang_ip_toast", currentLang);
+        const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
+        showToast((currentLang.startsWith("zh") ? "已按地区显示：" : "Language by location: ") + native);
+      }
+    })();
   </script>
 </body>
 </html>
