@@ -946,29 +946,44 @@
     }
 
     .lang-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      display: flex;
+      flex-direction: column;
       gap: 8px;
       margin-top: 12px;
     }
 
     .lang-option {
-      padding: 10px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      font-size: 13px;
+      width: 100%;
+      padding: 14px 16px;
+      background: #1A2438;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #F8FAFC;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      text-align: left;
+    }
+
+    .lang-option span:last-child {
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 500;
     }
 
     .lang-option.selected {
       border-color: var(--accent-cyan);
-      background: rgba(0, 240, 255, 0.12);
+      background: rgba(0, 240, 255, 0.16);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.35);
+    }
+
+    .lang-option.selected span:last-child {
       color: var(--accent-cyan);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .detail-visual {
@@ -1667,7 +1682,7 @@
       document.getElementById("langGrid").innerHTML = LANGUAGES.map(l => `
         <button class="lang-option ${l.code === currentLang ? "selected" : ""}" data-lang="${l.code}" type="button">
           <span>${l.native}</span>
-          <span>${l.code === currentLang ? "✓" : ""}</span>
+          <span>${l.code === currentLang ? "✓ " + l.code : l.code}</span>
         </button>
       `).join("");
     }
