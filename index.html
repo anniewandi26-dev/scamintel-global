@@ -2945,7 +2945,6 @@
     const COUNTRY_TO_LANG = {
       CN: "zh-CN",
       TW: "zh-TW", HK: "zh-TW", MO: "zh-TW",
-      // Singapore / diaspora hubs: English UI by default (content still localizes)
       SG: "en",
       US: "en", GB: "en", AU: "en", NZ: "en", IE: "en", CA: "en", ZA: "en", NG: "en", KE: "sw", TZ: "sw", UG: "sw",
       IN: "hi", PH: "tl",
@@ -2962,7 +2961,7 @@
       VN: "vi",
       TH: "th",
       ID: "id",
-      MY: "ms", BN: "ms",
+      MY: "zh-CN", BN: "ms",
       BD: "bn",
       PK: "ur",
       IR: "fa", AF: "fa",
@@ -2980,28 +2979,51 @@
       MM: "my"
     };
 
-    function browserLangFallback() {
-      const nav = (navigator.language || navigator.userLanguage || "en").replace("_", "-");
+    function normalizeBrowserTag(raw) {
+      const nav = String(raw || "en").replace("_", "-");
       if (LANGUAGES.some(l => l.code === nav)) return nav;
-      const short = nav.slice(0, 2).toLowerCase();
+      const low = nav.toLowerCase();
+      const short = low.slice(0, 2);
       if (short === "zh") {
-        const low = nav.toLowerCase();
         if (low.includes("tw") || low.includes("hk") || low.includes("mo") || low.includes("hant")) return "zh-TW";
-        return "zh-CN";
+        return "zh-CN"; // zh-Hans / zh-CN / zh
       }
       const hit = LANGUAGES.find(l => l.code === short || l.code.startsWith(short + "-"));
-      return hit ? hit.code : "en";
+      return hit ? hit.code : "";
+    }
+
+    function browserLangFallback() {
+      const list = [];
+      try {
+        (navigator.languages || []).forEach(function (x) { if (x) list.push(x); });
+      } catch (e) { /* ignore */ }
+      const primary = navigator.language || navigator.userLanguage;
+      if (primary) list.unshift(primary);
+      // Prefer any Chinese preference in the full list (common for MY/SG users on en-US Windows)
+      for (let i = 0; i < list.length; i++) {
+        const n = normalizeBrowserTag(list[i]);
+        if (n && n.startsWith("zh")) return n;
+      }
+      for (let i = 0; i < list.length; i++) {
+        const n = normalizeBrowserTag(list[i]);
+        if (n) return n;
+      }
+      return "en";
     }
 
     function langFromCountry(cc) {
       if (!cc) return "";
       const up = String(cc).toUpperCase();
-      // MY / SG: many users are Chinese-speaking — prefer browser Chinese when present
-      if (up === "MY" || up === "SG") {
+      // Malaysia / Singapore: Chinese diaspora + this site's Chinese-first audience
+      if (up === "MY") {
         const nav = browserLangFallback();
         if (nav && nav.startsWith("zh")) return nav;
-        if (up === "SG") return "en";
-        return "ms";
+        return "zh-CN"; // default Simplified Chinese (not Malay)
+      }
+      if (up === "SG") {
+        const nav = browserLangFallback();
+        if (nav && nav.startsWith("zh")) return nav;
+        return "en";
       }
       const code = COUNTRY_TO_LANG[up];
       if (code && LANGUAGES.some(l => l.code === code)) return code;
@@ -4538,8 +4560,14 @@
 
     // Boot: every fresh visit follows IP (manual pick is session-only)
     (async function bootLang() {
-      // Drop legacy sticky manual so old visits don't ignore IP forever
-      try { localStorage.removeItem("si_lang_manual"); } catch (e) { /* ignore */ }
+      // Drop legacy sticky manual / wrong MY→ms cache so IP mapping updates apply
+      try {
+        localStorage.removeItem("si_lang_manual");
+        if (localStorage.getItem("si_lang") === "ms" && (localStorage.getItem("si_ip_cc") || "") === "MY") {
+          localStorage.removeItem("si_lang");
+          localStorage.removeItem("si_lang_ip");
+        }
+      } catch (e) { /* ignore */ }
 
       let fromIp = false;
       let cc = "";
