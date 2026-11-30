@@ -553,10 +553,16 @@
     }
   });
 
-  function H(flag, name, phone, note) {
+  function H(flag, name, phone, note, extra) {
+    extra = extra || {};
     return {
       flag: flag, name: name, phone: phone, note: note,
-      tip: {
+      region: extra.region || "",
+      channel: extra.channel || "",
+      when: extra.when || null,
+      prepare: extra.prepare || null,
+      hours: extra.hours || "",
+      tip: extra.tip || {
         "zh-CN": name + " 官方反诈/报警求助渠道。遇诈骗先冻结账户，再通过官方入口报案。不要向陌生来电者转账或提供验证码。",
         en: name + " official anti-fraud/police channel. Freeze accounts first, then report via this official contact. Never transfer money or share OTPs with cold callers."
       }
@@ -564,10 +570,39 @@
   }
 
   window.SI_HOTLINES = [
-    H("🇨🇳","China · National Anti-Fraud","96110","App/Hotline"), H("🇭🇰","Hong Kong · Anti-Scam","18222","Police"),
-    H("🇲🇴","Macao · Judiciary Police","993","PJ"), H("🇹🇼","Taiwan · 165","165","165"),
-    H("🇺🇸","USA · FTC ReportFraud","reportfraud.ftc.gov","FTC"), H("🇺🇸","USA · FBI IC3","ic3.gov","FBI"),
-    H("🇨🇦","Canada · CAFC","1-888-495-8501","CAFC"), H("🇲🇽","Mexico · Condusef","condusef.gob.mx","Condusef"),
+    H("🇨🇳","China · National Anti-Fraud","96110","App/Hotline", {
+      region: "asia", channel: "App/Phone", hours: "24/7",
+      when: T("电信网络诈骗报案、国家反诈中心 App 预警", "Telecom/cyber fraud reports & National Anti-Fraud App alerts"),
+      prepare: T("转账时间、收款账户、聊天记录、诈骗类型", "Transfer time, payee account, chats, scam type")
+    }),
+    H("🇭🇰","Hong Kong · Anti-Scam","18222","Police", {
+      region: "asia", channel: "Phone", hours: "24/7",
+      when: T("怀疑受骗、投资/恋爱/假冒官员诈骗", "Suspected scams incl. investment, romance, fake officials")
+    }),
+    H("🇲🇴","Macao · Judiciary Police","993","PJ", { region: "asia", channel: "Phone" }),
+    H("🇹🇼","Taiwan · 165","165","165", {
+      region: "asia", channel: "Phone/App", hours: "24/7",
+      when: T("诈骗咨询与报案指引", "Fraud advice and reporting guidance")
+    }),
+    H("🇺🇸","USA · FTC ReportFraud","reportfraud.ftc.gov","FTC", {
+      region: "americas", channel: "Web",
+      when: T("消费欺诈、冒充、投资骗局在线举报", "Consumer fraud, imposters, investment scams online report"),
+      prepare: T("损失金额、支付方式、对方联系方式截图", "Loss amount, payment method, contact screenshots")
+    }),
+    H("🇺🇸","USA · FBI IC3","ic3.gov","FBI", {
+      region: "americas", channel: "Web",
+      when: T("网络犯罪、黑客、商务邮件欺诈(BEC)", "Cybercrime, hacking, BEC")
+    }),
+    H("🇺🇸","USA · IdentityTheft.gov","identitytheft.gov","FTC ID Theft", {
+      region: "americas", channel: "Web",
+      when: T("身份被盗用：办卡、报税、账户被开", "Identity theft: new accounts, tax, account takeover"),
+      prepare: T("信用报告异常、可疑信件、泄露的证件信息", "Credit-report alerts, odd mail, exposed ID details")
+    }),
+    H("🇨🇦","Canada · CAFC","1-888-495-8501","CAFC", {
+      region: "americas", channel: "Phone/Web", hours: "Business hours",
+      when: T("加拿大反诈中心咨询与举报", "Canadian Anti-Fraud Centre tips & reports")
+    }),
+    H("🇲🇽","Mexico · Condusef","condusef.gob.mx","Condusef", { region: "americas", channel: "Web" }),
     H("🇬🇹","Guatemala · Police","110","PNC"), H("🇭🇳","Honduras · Police","911","Police"),
     H("🇸🇻","El Salvador · Police","911","PNC"), H("🇳🇮","Nicaragua · Police","118","Police"),
     H("🇨🇷","Costa Rica · 911","911","911"), H("🇵🇦","Panama · Police","104","Police"),
@@ -635,6 +670,47 @@
     H("🇰🇬","Kyrgyzstan · Police","102","Police"), H("🇹🇯","Tajikistan · Police","102","Police"),
     H("🇹🇲","Turkmenistan · Police","102","Police"), H("🇦🇿","Azerbaijan · Police","102","Police"),
     H("🇦🇲","Armenia · Police","102","Police"), H("🇬🇪","Georgia · Police","112","Police"),
-    H("🇪🇺","EU · Consumer Protection","europa.eu","EU CPC")
+    H("🇪🇺","EU · Consumer Protection","europa.eu","EU CPC", { region: "europe", channel: "Web" }),
+    H("🌐","Global · Bank freeze first","Call number on your card","Bank Fraud Desk", {
+      region: "global", channel: "Phone",
+      when: T("任何已转账/已授权支付：先打卡背官方电话止付", "Any sent/authorized payment: call the number on your card to freeze"),
+      prepare: T("卡号后四位、交易时间金额、收款方名称", "Last 4 digits, time/amount, payee name"),
+      tip: T(
+        "多数银行有 24 小时欺诈热线。先止付/拒付，再向警方或反诈中心报案。不要拨打短信/弹窗里的电话。",
+        "Most banks have 24h fraud desks. Freeze/dispute first, then report to police/anti-fraud. Never dial numbers from SMS/popups."
+      )
+    }),
+    H("🌐","Global · No paid recovery","Ignore fee demands","Anti-Recovery Scam", {
+      region: "global", channel: "Tip",
+      when: T("已报案后有人声称能追回赃款", "After reporting, someone claims they can recover funds"),
+      tip: T(
+        "全球高发二次诈骗：假律师/特工/链上追回团队要求先付手续费。警方与正规机构不会先收费追赃。直接挂断并拉黑。",
+        "Common second-wave scam: fake lawyers/agents/on-chain teams demand upfront recovery fees. Real police never charge to recover funds. Hang up and block."
+      )
+    })
   ];
+
+  // Auto-tag region/channel for remaining rows
+  (window.SI_HOTLINES || []).forEach(function (h) {
+    if (!h.region) {
+      var n = h.name || "";
+      if (/China|Hong Kong|Macao|Taiwan|Japan|Korea|Mongolia|India|Pakistan|Bangladesh|Sri Lanka|Nepal|Bhutan|Maldives|Afghanistan|Singapore|Malaysia|Thailand|Indonesia|Philippines|Vietnam|Cambodia|Laos|Myanmar|Brunei|Timor|UAE|Saudi|Qatar|Kuwait|Bahrain|Oman|Jordan|Lebanon|Israel|Palestine|Iraq|Iran|Turkiye|Kazakhstan|Uzbekistan|Kyrgyz|Tajik|Turkmen|Azerbaijan|Armenia|Georgia/i.test(n)) h.region = "asia";
+      else if (/USA|Canada|Mexico|Guatemala|Honduras|Salvador|Nicaragua|Costa Rica|Panama|Cuba|Dominican|Jamaica|Trinidad|Barbados|Bahamas|Brazil|Argentina|Chile|Peru|Colombia|Venezuela|Ecuador|Bolivia|Paraguay|Uruguay|Guyana|Suriname/i.test(n)) h.region = "americas";
+      else if (/UK|Ireland|France|Germany|Spain|Portugal|Italy|Switzerland|Austria|Belgium|Netherlands|Luxembourg|Denmark|Sweden|Norway|Finland|Iceland|Poland|Czech|Slovakia|Hungary|Romania|Bulgaria|Greece|Cyprus|Malta|Slovenia|Croatia|Serbia|Bosnia|Albania|Macedonia|Ukraine|Moldova|Belarus|Russia|Estonia|Latvia|Lithuania|EU/i.test(n)) h.region = "europe";
+      else if (/Australia|New Zealand|Fiji|Papua/i.test(n)) h.region = "oceania";
+      else if (/Egypt|Morocco|Algeria|Tunisia|Libya|Sudan|Ethiopia|Kenya|Tanzania|Uganda|Rwanda|Nigeria|Ghana|Cote|Senegal|Cameroon|South Africa|Namibia|Botswana|Zimbabwe|Zambia|Mozambique|Angola|Congo/i.test(n)) h.region = "africa";
+      else h.region = "global";
+    }
+    if (!h.channel) {
+      if (/\./.test(h.phone)) h.channel = "Web";
+      else if (/app/i.test(h.note || "")) h.channel = "App/Phone";
+      else h.channel = "Phone";
+    }
+    if (!h.when) {
+      h.when = T("本地紧急报警或官方反诈咨询/报案", "Local emergency police or official anti-fraud reporting");
+    }
+    if (!h.prepare) {
+      h.prepare = T("聊天截图、转账凭证、对方账号/链接、损失金额与时间", "Chat screenshots, payment proof, counterparty account/URL, loss amount & time");
+    }
+  });
 })();
