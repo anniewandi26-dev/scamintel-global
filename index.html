@@ -2943,14 +2943,16 @@
 
     // Country / territory → UI language (IP geolocation)
     const COUNTRY_TO_LANG = {
-      CN: "zh-CN", SG: "zh-CN",
+      CN: "zh-CN",
       TW: "zh-TW", HK: "zh-TW", MO: "zh-TW",
-      US: "en", GB: "en", AU: "en", NZ: "en", IE: "en", CA: "en", IN: "hi", PH: "tl", ZA: "en", NG: "en",
+      // Singapore / diaspora hubs: English UI by default (content still localizes)
+      SG: "en",
+      US: "en", GB: "en", AU: "en", NZ: "en", IE: "en", CA: "en", ZA: "en", NG: "en", KE: "sw", TZ: "sw", UG: "sw",
+      IN: "hi", PH: "tl",
       JP: "ja", KR: "ko",
       ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", VE: "es", EC: "es", UY: "es", PY: "es", BO: "es", CR: "es", PA: "es", GT: "es", DO: "es",
       FR: "fr", BE: "fr", LU: "fr", MC: "fr",
-      DE: "de", AT: "de", LI: "de",
-      CH: "de",
+      DE: "de", AT: "de", LI: "de", CH: "de",
       RU: "ru", BY: "ru", KZ: "ru",
       SA: "ar", AE: "ar", EG: "ar", IQ: "ar", JO: "ar", KW: "ar", QA: "ar", BH: "ar", OM: "ar", MA: "ar", DZ: "ar", TN: "ar", LB: "ar",
       BR: "pt", PT: "pt", AO: "pt", MZ: "pt",
@@ -2975,7 +2977,6 @@
       CZ: "cs",
       RO: "ro", MD: "ro",
       HU: "hu",
-      KE: "sw", TZ: "sw", UG: "sw",
       MM: "my"
     };
 
@@ -2999,49 +3000,89 @@
       return "";
     }
 
-    async function detectLangByIP() {
-      // Manual language choice wins until cleared
-      if (localStorage.getItem("si_lang_manual") === "1") {
-        const saved = localStorage.getItem("si_lang");
-        if (saved && LANGUAGES.some(l => l.code === saved)) return saved;
-      }
-
-      const controllers = [
+    async function detectCountryCode() {
+      const parsers = [
+        async () => {
+          const r = await fetch("https://www.cloudflare.com/cdn-cgi/trace", { cache: "no-store" });
+          if (!r.ok) throw new Error("cf");
+          const t = await r.text();
+          const m = t.match(/(?:^|\n)loc=([A-Z]{2})/i);
+          if (!m) throw new Error("cf-loc");
+          return m[1].toUpperCase();
+        },
         async () => {
           const r = await fetch("https://ipapi.co/json/", { cache: "no-store" });
           if (!r.ok) throw new Error("ipapi");
           const j = await r.json();
-          return langFromCountry(j.country_code);
+          if (!j.country_code) throw new Error("ipapi-cc");
+          return String(j.country_code).toUpperCase();
         },
         async () => {
           const r = await fetch("https://ipwho.is/", { cache: "no-store" });
           if (!r.ok) throw new Error("ipwho");
           const j = await r.json();
-          return langFromCountry(j.country_code || j.country);
+          const cc = j.country_code || j.country;
+          if (!cc || String(cc).length !== 2) throw new Error("ipwho-cc");
+          return String(cc).toUpperCase();
         },
         async () => {
           const r = await fetch("https://get.geojs.io/v1/ip/country.json", { cache: "no-store" });
           if (!r.ok) throw new Error("geojs");
           const j = await r.json();
-          return langFromCountry(j.country || j.country_code);
+          const cc = j.country || j.country_code;
+          if (!cc) throw new Error("geojs-cc");
+          return String(cc).toUpperCase();
+        },
+        async () => {
+          const r = await fetch("https://ipinfo.io/json", { cache: "no-store" });
+          if (!r.ok) throw new Error("ipinfo");
+          const j = await r.json();
+          if (!j.country) throw new Error("ipinfo-cc");
+          return String(j.country).toUpperCase();
         }
       ];
 
-      for (const fn of controllers) {
-        try {
-          // Safari-safe timeout (AbortSignal.timeout not everywhere)
-          const timed = Promise.race([
+      // Race providers in parallel; first valid country wins
+      return await new Promise((resolve, reject) => {
+        let pending = parsers.length;
+        let settled = false;
+        const fail = () => {
+          pending -= 1;
+          if (!settled && pending <= 0) reject(new Error("geo-fail"));
+        };
+        parsers.forEach((fn) => {
+          Promise.race([
             fn(),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
-          ]);
-          const lang = await timed;
-          if (lang) {
-            localStorage.setItem("si_lang_ip", lang);
-            return lang;
-          }
-        } catch (e) { /* try next */ }
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4500))
+          ]).then((cc) => {
+            if (!settled && cc && /^[A-Z]{2}$/.test(cc)) {
+              settled = true;
+              resolve(cc);
+            } else fail();
+          }).catch(fail);
+        });
+      });
+    }
+
+    async function detectLangByIP(forceIp) {
+      // Manual pick only sticks for THIS browser session — new visit follows IP again
+      try { localStorage.removeItem("si_lang_manual"); } catch (e) { /* ignore */ }
+      if (!forceIp && sessionStorage.getItem("si_lang_manual") === "1") {
+        const saved = localStorage.getItem("si_lang");
+        if (saved && LANGUAGES.some(l => l.code === saved)) return saved;
       }
-      return browserLangFallback();
+
+      try {
+        const cc = await detectCountryCode();
+        localStorage.setItem("si_ip_cc", cc);
+        const lang = langFromCountry(cc) || browserLangFallback();
+        localStorage.setItem("si_lang_ip", lang);
+        return lang;
+      } catch (e) {
+        const cached = localStorage.getItem("si_lang_ip");
+        if (cached && LANGUAGES.some(l => l.code === cached)) return cached;
+        return browserLangFallback();
+      }
     }
     let caseFilter = "all";
     let mediaFilter = "all";
@@ -3184,23 +3225,23 @@
       if (!LANGUAGES.some(l => l.code === code)) code = "en";
       currentLang = code;
       localStorage.setItem("si_lang", currentLang);
-      if (manual) localStorage.setItem("si_lang_manual", "1");
-      else {
-        localStorage.removeItem("si_lang_manual");
+      try { localStorage.removeItem("si_lang_manual"); } catch (e) { /* ignore */ }
+      if (manual) {
+        sessionStorage.setItem("si_lang_manual", "1");
+      } else {
+        sessionStorage.removeItem("si_lang_manual");
         localStorage.setItem("si_lang_ip", currentLang);
       }
       closeModal("detailModal");
       closeModal("langModal");
       applyI18n();
       const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-      showToast(native);
+      const cc = localStorage.getItem("si_ip_cc");
+      showToast(manual ? native : ((cc ? (cc + " · ") : "") + native));
       try {
         await localizeSiteContent(currentLang, { deep: false });
         if (currentLang === code) applyI18n();
-        // Deep fields (long briefs/poster bodies) in background
-        localizeSiteContent(currentLang, { deep: true }).then(() => {
-          if (currentLang === code) { /* detail reopen uses fresh fields */ }
-        });
+        localizeSiteContent(currentLang, { deep: true });
       } catch (e) { /* keep EN/ZH source text */ }
     }
 
@@ -4078,15 +4119,16 @@
     });
 
     document.getElementById("followIpLangBtn").addEventListener("click", async () => {
+      sessionStorage.removeItem("si_lang_manual");
       localStorage.removeItem("si_lang_manual");
       localStorage.removeItem("si_lang_ip_toast");
       closeModal("langModal");
       showToast(ui().lang_auto_ip || "IP");
       try {
-        const lang = await detectLangByIP();
-        switchLanguage(lang, false);
+        const lang = await detectLangByIP(true);
+        await switchLanguage(lang, false);
       } catch (err) {
-        switchLanguage(browserLangFallback(), false);
+        await switchLanguage(browserLangFallback(), false);
       }
     });
 
@@ -4486,12 +4528,23 @@
       enterBtn.addEventListener("click", startTenSecondLoading);
     })();
 
-    // Boot: whole site language follows IP (manual pick overrides); localize posters/cases too
+    // Boot: every fresh visit follows IP (manual pick is session-only)
     (async function bootLang() {
+      // Drop legacy sticky manual so old visits don't ignore IP forever
+      try { localStorage.removeItem("si_lang_manual"); } catch (e) { /* ignore */ }
+
+      let fromIp = false;
+      let cc = "";
       try {
-        currentLang = await detectLangByIP();
+        if (sessionStorage.getItem("si_lang_manual") === "1") {
+          currentLang = localStorage.getItem("si_lang") || browserLangFallback();
+        } else {
+          currentLang = await detectLangByIP(true);
+          fromIp = true;
+          cc = localStorage.getItem("si_ip_cc") || "";
+        }
       } catch (e) {
-        currentLang = localStorage.getItem("si_lang") || browserLangFallback();
+        currentLang = localStorage.getItem("si_lang_ip") || browserLangFallback();
       }
       if (!LANGUAGES.some(l => l.code === currentLang)) currentLang = "en";
       localStorage.setItem("si_lang", currentLang);
@@ -4501,10 +4554,10 @@
         applyI18n();
         localizeSiteContent(currentLang, { deep: true });
       } catch (e) { /* keep source language text */ }
-      if (localStorage.getItem("si_lang_manual") !== "1" && localStorage.getItem("si_lang_ip_toast") !== currentLang) {
-        localStorage.setItem("si_lang_ip_toast", currentLang);
+      if (fromIp) {
         const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-        showToast(tPair("已按地区显示：", "Language by location: ") + native);
+        const prefix = tPair("已按地区显示：", "Language by location: ");
+        showToast(prefix + (cc ? cc + " · " : "") + native);
       }
     })();
   </script>
