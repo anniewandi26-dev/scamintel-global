@@ -1085,6 +1085,73 @@
 
     .toast.show { display: block; }
 
+    .load-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(7, 11, 20, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .load-overlay.show { display: flex; }
+
+    .load-spinner {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 240, 255, 0.2);
+      border-top-color: var(--accent-cyan);
+      animation: spinLoad 0.8s linear infinite;
+    }
+
+    .load-overlay.error .load-spinner { display: none; }
+
+    .load-msg {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .load-overlay.error .load-msg { color: #F87171; }
+
+    .load-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      max-width: 260px;
+      line-height: 1.5;
+    }
+
+    .load-dismiss {
+      margin-top: 8px;
+      padding: 10px 22px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .load-overlay.error .load-dismiss { display: inline-block; }
+
+    @keyframes spinLoad {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-download.is-loading,
+    .btn-primary.is-loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -1261,6 +1328,12 @@
     </div>
 
     <div class="toast" id="toast"></div>
+    <div class="load-overlay" id="loadOverlay" aria-live="assertive">
+      <div class="load-spinner" id="loadSpinner"></div>
+      <div class="load-msg" id="loadMsg">Loading...</div>
+      <div class="load-sub" id="loadSub"></div>
+      <button class="load-dismiss" id="loadDismiss" type="button">OK</button>
+    </div>
   </div>
 
   <script>
@@ -1309,6 +1382,10 @@
         all: "全部",
         download: "查看并保存海报",
         saved_toast: "已打开高清海报，长按图片即可保存分享",
+        loading: "加载中...",
+        load_error: "加载错误",
+        load_error_sub: "海报资源加载失败，请稍后重试。",
+        load_ok: "知道了",
         ticker: "🚨 全球反诈预警：AI实时换脸、Web3虚假授权、伪基站快递短信正在多国高发"
       },
       "en": {
@@ -1334,6 +1411,10 @@
         all: "All",
         download: "View & Save Poster",
         saved_toast: "Poster opened — long press image to save",
+        loading: "Loading...",
+        load_error: "Loading error",
+        load_error_sub: "Failed to load the poster. Please try again later.",
+        load_ok: "OK",
         ticker: "🚨 Global alert: AI deepfake calls, Web3 fake approvals, and delivery smishing are surging"
       },
       "zh-TW": {
@@ -1470,6 +1551,43 @@
 
     function ui() {
       return UI_I18N[currentLang] || UI_I18N.en;
+    }
+
+    let loadTimer = null;
+
+    function hideLoadOverlay() {
+      const overlay = document.getElementById("loadOverlay");
+      if (!overlay) return;
+      overlay.classList.remove("show", "error");
+      if (loadTimer) {
+        clearTimeout(loadTimer);
+        loadTimer = null;
+      }
+    }
+
+    function runPosterLoadFail(triggerBtn) {
+      const dict = ui();
+      const overlay = document.getElementById("loadOverlay");
+      const msg = document.getElementById("loadMsg");
+      const sub = document.getElementById("loadSub");
+      const dismiss = document.getElementById("loadDismiss");
+      if (!overlay) return;
+
+      if (triggerBtn) triggerBtn.classList.add("is-loading");
+      overlay.classList.remove("error");
+      overlay.classList.add("show");
+      msg.textContent = dict.loading || "Loading...";
+      sub.textContent = "";
+      dismiss.textContent = dict.load_ok || "OK";
+
+      if (loadTimer) clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => {
+        overlay.classList.add("error");
+        msg.textContent = dict.load_error || "加载错误";
+        sub.textContent = dict.load_error_sub || "";
+        if (triggerBtn) triggerBtn.classList.remove("is-loading");
+        loadTimer = null;
+      }, 3000);
     }
 
     function showToast(msg) {
@@ -1941,11 +2059,14 @@
             ? "这是可分享的防诈宣传要点海报。建议保存后发到家庭群/社区群。核心提醒：" + tField(m.tip, currentLang)
             : "Shareable awareness poster. Core tip: " + tField(m.tip, currentLang)}</p>`}
         </div>
-        <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${dict.saved_toast}</p>
-        <button class="btn-primary" type="button" onclick="showToast(ui().saved_toast)">${dict.download}</button>
+        <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${zh ? "点击下方按钮可尝试下载高清海报" : "Tap below to download the HD poster"}</p>
+        <button class="btn-primary" type="button" id="posterSaveBtn" data-poster-save="1">${dict.download}</button>
       `;
       openModal("detailModal");
-      showToast(dict.saved_toast);
+      const saveBtn = document.getElementById("posterSaveBtn");
+      if (saveBtn) {
+        saveBtn.onclick = () => runPosterLoadFail(saveBtn);
+      }
     }
 
     function runScan() {
@@ -2065,8 +2186,20 @@
     });
 
     document.getElementById("mediaGrid").addEventListener("click", e => {
-      const btn = e.target.closest("[data-media-id]");
-      if (btn) openMedia(Number(btn.dataset.mediaId));
+      const saveBtn = e.target.closest(".btn-download[data-media-id]");
+      if (saveBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        runPosterLoadFail(saveBtn);
+        return;
+      }
+      const card = e.target.closest("[data-media-id]");
+      if (card) openMedia(Number(card.dataset.mediaId));
+    });
+
+    document.getElementById("loadDismiss").addEventListener("click", hideLoadOverlay);
+    document.getElementById("loadOverlay").addEventListener("click", e => {
+      if (e.target.id === "loadOverlay" && e.currentTarget.classList.contains("error")) hideLoadOverlay();
     });
 
     document.getElementById("guideList").addEventListener("click", e => {
