@@ -1186,9 +1186,33 @@
       animation: slideUp 0.24s ease;
     }
 
+    #langModal {
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #langModal .modal-sheet {
+      width: min(86%, 320px);
+      max-height: 58%;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 10px 12px 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
     @keyframes slideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
+    }
+
+    #langModal .modal-sheet {
+      animation: langPop 0.2s ease;
+    }
+
+    @keyframes langPop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .sheet-handle {
@@ -1199,6 +1223,13 @@
       margin: 0 auto 12px;
     }
 
+    #langModal .sheet-handle {
+      width: 28px;
+      height: 3px;
+      margin-bottom: 8px;
+      background: rgba(0, 240, 255, 0.45);
+    }
+
     .sheet-top {
       display: flex;
       justify-content: space-between;
@@ -1207,6 +1238,13 @@
     }
 
     .sheet-top h3 { font-size: 16px; }
+
+    #langModal .sheet-top h3 {
+      font-size: 13px;
+      color: #00F0FF;
+      font-weight: 800;
+    }
+
     .sheet-close {
       background: rgba(255,255,255,0.08);
       border: none;
@@ -1218,11 +1256,24 @@
       font-size: 14px;
     }
 
+    #langModal .sheet-close {
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      color: #00F0FF;
+      background: rgba(0, 240, 255, 0.12);
+    }
+
     .lang-grid {
       display: flex;
       flex-direction: column;
       gap: 8px;
       margin-top: 12px;
+    }
+
+    #langModal .lang-grid {
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .lang-option {
@@ -1241,10 +1292,26 @@
       text-align: left;
     }
 
+    #langModal .lang-option {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #00F0FF !important;
+      border-color: rgba(0, 240, 255, 0.28);
+      background: rgba(0, 240, 255, 0.06);
+    }
+
     .lang-option span:last-child {
       color: #94A3B8;
       font-size: 12px;
       font-weight: 500;
+    }
+
+    #langModal .lang-option span:last-child {
+      color: #67E8F9 !important;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .lang-option.selected {
@@ -1254,9 +1321,20 @@
       box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.35);
     }
 
+    #langModal .lang-option.selected {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: #00F0FF;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
     .lang-option.selected span:last-child {
       color: var(--accent-cyan);
       font-weight: 700;
+    }
+
+    #langModal .lang-option.selected span:last-child {
+      color: #00F0FF !important;
     }
 
     .detail-visual {
