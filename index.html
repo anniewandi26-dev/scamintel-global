@@ -2961,7 +2961,7 @@
       VN: "vi",
       TH: "th",
       ID: "id",
-      MY: "zh-CN", BN: "ms",
+      MY: "ms", BN: "ms",
       BD: "bn",
       PK: "ur",
       IR: "fa", AF: "fa",
@@ -2994,16 +2994,14 @@
 
     function browserLangFallback() {
       const list = [];
-      try {
-        (navigator.languages || []).forEach(function (x) { if (x) list.push(x); });
-      } catch (e) { /* ignore */ }
       const primary = navigator.language || navigator.userLanguage;
-      if (primary) list.unshift(primary);
-      // Prefer any Chinese preference in the full list (common for MY/SG users on en-US Windows)
-      for (let i = 0; i < list.length; i++) {
-        const n = normalizeBrowserTag(list[i]);
-        if (n && n.startsWith("zh")) return n;
-      }
+      if (primary) list.push(primary);
+      try {
+        (navigator.languages || []).forEach(function (x) {
+          if (x && list.indexOf(x) < 0) list.push(x);
+        });
+      } catch (e) { /* ignore */ }
+      // Respect order: first browser preference wins (do NOT jump to Chinese just because it appears later)
       for (let i = 0; i < list.length; i++) {
         const n = normalizeBrowserTag(list[i]);
         if (n) return n;
@@ -3014,11 +3012,14 @@
     function langFromCountry(cc) {
       if (!cc) return "";
       const up = String(cc).toUpperCase();
-      // Malaysia / Singapore: Chinese diaspora + this site's Chinese-first audience
+      // MY: official language is Malay. Prefer the user's browser language when clear
+      // (many MY users run en-US / zh-CN browsers — don't force 华语 for the whole country).
       if (up === "MY") {
         const nav = browserLangFallback();
-        if (nav && nav.startsWith("zh")) return nav;
-        return "zh-CN"; // default Simplified Chinese (not Malay)
+        if (nav && nav !== "en") return nav; // ms / zh-CN / ta etc. from browser
+        // en-US browser in MY → English (common); pure fallback → Malay
+        if (nav === "en") return "en";
+        return "ms";
       }
       if (up === "SG") {
         const nav = browserLangFallback();
@@ -4560,10 +4561,10 @@
 
     // Boot: every fresh visit follows IP (manual pick is session-only)
     (async function bootLang() {
-      // Drop legacy sticky manual / wrong MY→ms cache so IP mapping updates apply
+      // Drop legacy sticky manual / outdated MY language cache so new mapping applies
       try {
         localStorage.removeItem("si_lang_manual");
-        if (localStorage.getItem("si_lang") === "ms" && (localStorage.getItem("si_ip_cc") || "") === "MY") {
+        if ((localStorage.getItem("si_ip_cc") || "") === "MY") {
           localStorage.removeItem("si_lang");
           localStorage.removeItem("si_lang_ip");
         }
