@@ -1902,6 +1902,21 @@
       const m = MEDIA_DATA.find(x => x.id === id);
       if (!m) return;
       const dict = ui();
+      const zh = currentLang.startsWith("zh");
+      const hasCase = !!(m.summary || m.detail || m.script);
+      const flags = zh ? (m.flagsZh || []) : (m.flagsEn || []);
+      const actions = zh ? (m.actionsZh || []) : (m.actionsEn || []);
+      const detailRaw = tField(m.detail, currentLang);
+      const detailHtml = detailRaw
+        ? detailRaw.split("\n").filter(Boolean).map(p => {
+            const h = p.match(/^【([^】]+)】/) || p.match(/^\[([^\]]+)\]/);
+            if (h) {
+              const rest = p.slice(h[0].length).trim();
+              return `<h4 class="article-h">${h[1]}</h4>${rest ? `<p>${rest}</p>` : ""}`;
+            }
+            return `<p>${p}</p>`;
+          }).join("")
+        : "";
       document.getElementById("detailTitle").textContent = tField(m.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};height:320px;position:relative;overflow:hidden">
@@ -1914,9 +1929,17 @@
           </div>
         </div>
         <div class="detail-content">
-          <p>${currentLang.startsWith("zh")
+          ${hasCase ? `
+            <h4 class="article-h">${zh ? "案例速览" : "Case snapshot"}</h4>
+            <p>${tField(m.summary, currentLang)}</p>
+            ${m.script ? `<h4 class="article-h">${zh ? "骗子怎么说" : "What scammers say"}</h4><div class="script-box">${tField(m.script, currentLang).replace(/\n/g, "<br>")}</div>` : ""}
+            ${detailHtml}
+            ${flags.length ? `<h4 class="article-h">${zh ? "高危红旗" : "Red flags"}</h4><ul class="check-list">${flags.map(f => `<li>${f}</li>`).join("")}</ul>` : ""}
+            ${actions.length ? `<h4 class="article-h">${zh ? "马上可以做的事" : "Do this now"}</h4><ul class="check-list">${actions.map(a => `<li>${a}</li>`).join("")}</ul>` : ""}
+            ${m.source ? `<div class="source-note">${zh ? "数据 / 来源参考" : "Source / reference"}: ${m.source}</div>` : ""}
+          ` : `<p>${zh
             ? "这是可分享的防诈宣传要点海报。建议保存后发到家庭群/社区群。核心提醒：" + tField(m.tip, currentLang)
-            : "Shareable awareness poster. Core tip: " + tField(m.tip, currentLang)}</p>
+            : "Shareable awareness poster. Core tip: " + tField(m.tip, currentLang)}</p>`}
         </div>
         <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${dict.saved_toast}</p>
         <button class="btn-primary" type="button" onclick="showToast(ui().saved_toast)">${dict.download}</button>
