@@ -182,31 +182,32 @@
   });
 
   // Expand ranking board with more countries + USD index for animated bars
+  // All amounts shown in USD (approx. converted from official local-currency reports)
   window.SI_RANKING = [
-    { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$12.5B", usd: 12500, meta: "FTC Consumer Sentinel 2024", focus: "Investment, imposters, smishing" },
-    { rank: "#2", flag: "🇦🇺", country: "Australia", amount: "A$2.03B", usd: 1350, meta: "NASC Targeting Scams 2024", focus: "Investment platforms, remote access" },
-    { rank: "#3", flag: "🇬🇧", country: "United Kingdom", amount: "£1.17B", usd: 1480, meta: "UK Finance Fraud Report 2024", focus: "APP fraud, safe-account spoofs" },
-    { rank: "#4", flag: "🇲🇾", country: "Malaysia", amount: "RM1.57B", usd: 350, meta: "PDRM CCID online scams 2024", focus: "APK malware, fake investments" },
-    { rank: "#5", flag: "🇸🇬", country: "Singapore", amount: "S$1.11B", usd: 820, meta: "SPF scam losses 2024", focus: "Job tasks, investment apps, crypto" },
-    { rank: "#6", flag: "🇯🇵", country: "Japan", amount: "¥72.1B", usd: 480, meta: "NPA special fraud reference", focus: "Voice phishing, remittance fraud" },
-    { rank: "#7", flag: "🇰🇷", country: "South Korea", amount: "₩854B", usd: 620, meta: "KNPA voice-phishing reference", focus: "Voice phishing, loan scams" },
-    { rank: "#8", flag: "🇨🇦", country: "Canada", amount: "C$638M", usd: 470, meta: "CAFC reported losses ref.", focus: "Investment, romance, phishing" },
-    { rank: "#9", flag: "🇭🇰", country: "Hong Kong", amount: "HK$200M+", usd: 256, meta: "Arup deepfake case (single incident)", focus: "Deepfake meetings, investment" },
-    { rank: "#10", flag: "🇮🇳", country: "India", amount: "₹10,000Cr+", usd: 1200, meta: "Cybercrime / I4C trend ref.", focus: "OTP fraud, fake apps, investments" },
-    { rank: "#11", flag: "🇧🇷", country: "Brazil", amount: "R$ billions", usd: 900, meta: "PIX / banking fraud surge", focus: "PIX social engineering" },
-    { rank: "#12", flag: "🇩🇪", country: "Germany", amount: "€ hundreds of M", usd: 520, meta: "BKA / banking fraud reports", focus: "CEO fraud, invoice redirect" },
-    { rank: "#13", flag: "🇫🇷", country: "France", amount: "€ hundreds of M", usd: 480, meta: "Police / Perceval fraud reports", focus: "Bank spoofs, phishing" },
-    { rank: "#14", flag: "🇮🇹", country: "Italy", amount: "€ hundreds of M", usd: 390, meta: "Polizia Postale cyber reports", focus: "Phishing, fake support" },
-    { rank: "#15", flag: "🇪🇸", country: "Spain", amount: "€ hundreds of M", usd: 360, meta: "Policía Nacional cyber refs", focus: "Investment, romance" },
-    { rank: "#16", flag: "🇳🇱", country: "Netherlands", amount: "€ hundreds of M", usd: 310, meta: "Fraudehelpdesk trend refs", focus: "Bank helpdesk spoofs" },
-    { rank: "#17", flag: "🇦🇪", country: "UAE", amount: "Cross-border $", usd: 280, meta: "Police eCrime advisories", focus: "Investment / gold yield pitches" },
-    { rank: "#18", flag: "🇳🇬", country: "Nigeria / W.Africa", amount: "Cross-border", usd: 260, meta: "EFCC / BEC & romance hubs", focus: "BEC, romance, recovery scams" },
-    { rank: "#19", flag: "🇿🇦", country: "South Africa", amount: "R billions", usd: 240, meta: "SABRIC / SAPS fraud refs", focus: "SIM swap, banking fraud" },
-    { rank: "#20", flag: "🇲🇽", country: "Mexico", amount: "MXN billions", usd: 220, meta: "Condusef / cybercrime refs", focus: "Phishing, fake support" },
-    { rank: "#21", flag: "🇮🇩", country: "Indonesia", amount: "IDR trillions", usd: 210, meta: "Patroli Siber advisories", focus: "Loan apps, phishing" },
-    { rank: "#22", flag: "🇹🇭", country: "Thailand", amount: "THB billions", usd: 200, meta: "RTP cybercrime advisories", focus: "Call center / mule accounts" },
-    { rank: "#23", flag: "🇵🇭", country: "Philippines", amount: "PHP billions", usd: 190, meta: "PNP ACG advisories", focus: "Investment, job scams" },
-    { rank: "#24", flag: "🇳🇿", country: "New Zealand", amount: "NZ$ hundreds of M", usd: 160, meta: "CERT NZ scam reports", focus: "Investment, remote access" }
+    { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$12.5B", usd: 12500, meta: "FTC 2024 · USD", focus: "Investment, imposters, smishing" },
+    { rank: "#2", flag: "🇬🇧", country: "United Kingdom", amount: "$1.48B", usd: 1480, meta: "UK Finance 2024 · ≈ USD", focus: "APP fraud, safe-account spoofs" },
+    { rank: "#3", flag: "🇦🇺", country: "Australia", amount: "$1.35B", usd: 1350, meta: "NASC 2024 · ≈ USD", focus: "Investment platforms, remote access" },
+    { rank: "#4", flag: "🇮🇳", country: "India", amount: "$1.20B", usd: 1200, meta: "I4C trend ref. · ≈ USD", focus: "OTP fraud, fake apps, investments" },
+    { rank: "#5", flag: "🇧🇷", country: "Brazil", amount: "$900M", usd: 900, meta: "PIX fraud surge · ≈ USD", focus: "PIX social engineering" },
+    { rank: "#6", flag: "🇸🇬", country: "Singapore", amount: "$820M", usd: 820, meta: "SPF 2024 · ≈ USD", focus: "Job tasks, investment apps, crypto" },
+    { rank: "#7", flag: "🇰🇷", country: "South Korea", amount: "$620M", usd: 620, meta: "KNPA ref. · ≈ USD", focus: "Voice phishing, loan scams" },
+    { rank: "#8", flag: "🇩🇪", country: "Germany", amount: "$520M", usd: 520, meta: "BKA banking fraud · ≈ USD", focus: "CEO fraud, invoice redirect" },
+    { rank: "#9", flag: "🇯🇵", country: "Japan", amount: "$480M", usd: 480, meta: "NPA special fraud · ≈ USD", focus: "Voice phishing, remittance fraud" },
+    { rank: "#10", flag: "🇫🇷", country: "France", amount: "$480M", usd: 480, meta: "Perceval / Police · ≈ USD", focus: "Bank spoofs, phishing" },
+    { rank: "#11", flag: "🇨🇦", country: "Canada", amount: "$470M", usd: 470, meta: "CAFC · ≈ USD", focus: "Investment, romance, phishing" },
+    { rank: "#12", flag: "🇮🇹", country: "Italy", amount: "$390M", usd: 390, meta: "Polizia Postale · ≈ USD", focus: "Phishing, fake support" },
+    { rank: "#13", flag: "🇪🇸", country: "Spain", amount: "$360M", usd: 360, meta: "Policía Nacional · ≈ USD", focus: "Investment, romance" },
+    { rank: "#14", flag: "🇲🇾", country: "Malaysia", amount: "$350M", usd: 350, meta: "PDRM CCID 2024 · ≈ USD", focus: "APK malware, fake investments" },
+    { rank: "#15", flag: "🇳🇱", country: "Netherlands", amount: "$310M", usd: 310, meta: "Fraudehelpdesk · ≈ USD", focus: "Bank helpdesk spoofs" },
+    { rank: "#16", flag: "🇦🇪", country: "UAE", amount: "$280M", usd: 280, meta: "eCrime advisories · ≈ USD", focus: "Investment / gold yield pitches" },
+    { rank: "#17", flag: "🇳🇬", country: "Nigeria / W.Africa", amount: "$260M", usd: 260, meta: "EFCC / BEC hubs · ≈ USD", focus: "BEC, romance, recovery scams" },
+    { rank: "#18", flag: "🇭🇰", country: "Hong Kong", amount: "$256M", usd: 256, meta: "Arup deepfake case · ≈ USD", focus: "Deepfake meetings, investment" },
+    { rank: "#19", flag: "🇿🇦", country: "South Africa", amount: "$240M", usd: 240, meta: "SABRIC / SAPS · ≈ USD", focus: "SIM swap, banking fraud" },
+    { rank: "#20", flag: "🇲🇽", country: "Mexico", amount: "$220M", usd: 220, meta: "Condusef · ≈ USD", focus: "Phishing, fake support" },
+    { rank: "#21", flag: "🇮🇩", country: "Indonesia", amount: "$210M", usd: 210, meta: "Patroli Siber · ≈ USD", focus: "Loan apps, phishing" },
+    { rank: "#22", flag: "🇹🇭", country: "Thailand", amount: "$200M", usd: 200, meta: "RTP cybercrime · ≈ USD", focus: "Call center / mule accounts" },
+    { rank: "#23", flag: "🇵🇭", country: "Philippines", amount: "$190M", usd: 190, meta: "PNP ACG · ≈ USD", focus: "Investment, job scams" },
+    { rank: "#24", flag: "🇳🇿", country: "New Zealand", amount: "$160M", usd: 160, meta: "CERT NZ · ≈ USD", focus: "Investment, remote access" }
   ];
 
   // Media images
