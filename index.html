@@ -1350,11 +1350,101 @@
       color: rgba(255,255,255,0.85);
       margin-top: 6px;
     }
+
+    .domain-box {
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .domain-intro {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin: 0 0 10px;
+    }
+
+    .domain-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: rgba(0,0,0,0.25);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .domain-search:focus { border-color: rgba(0, 240, 255, 0.45); }
+
+    .domain-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 6px 0 8px;
+    }
+
+    .domain-list {
+      max-height: 360px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .domain-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+    }
+
+    .domain-row:active { border-color: rgba(0, 240, 255, 0.45); }
+
+    .domain-row strong {
+      display: block;
+      font-size: 12px;
+      color: #00F0FF;
+      word-break: break-all;
+    }
+
+    .domain-row span {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .domain-risk {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .domain-risk.HIGH, .domain-risk.CRITICAL {
+      background: rgba(248, 113, 113, 0.15);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .domain-risk.MEDIUM {
+      background: rgba(251, 191, 36, 0.12);
+      color: #FCD34D;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
   </style>
 </head>
 <body>
   <script src="data.js"></script>
   <script src="expand.js"></script>
+  <script src="domains.js"></script>
   <div id="app">
     <header>
       <div class="top-bar">
@@ -1466,6 +1556,18 @@
           <button class="btn-primary" type="button" id="scanBtn" data-i18n="tool_btn">立即检测风险特征</button>
           <div class="scan-result" id="scanResult"></div>
         </div>
+
+        <div class="domain-box">
+          <div class="section-header" style="margin-bottom:10px">
+            <div class="section-title" data-i18n="domain_title">🚫 诈骗域名黑名单检索</div>
+            <span class="section-badge" id="domainCountBadge">500</span>
+          </div>
+          <p class="domain-intro" data-i18n="domain_intro">内置约 500 个高风险仿冒/引流域名模式，可搜索或粘贴链接对照。仅供防诈教育提示。</p>
+          <input class="domain-search" id="domainSearch" type="search" placeholder="搜索域名，如 usps / wallet / .tk ..." autocomplete="off" />
+          <div class="chips" id="domainChips"></div>
+          <div class="domain-count" id="domainListCount"></div>
+          <div class="domain-list" id="domainList"></div>
+        </div>
       </section>
     </main>
 
@@ -1552,6 +1654,12 @@
         tool_title: "🔎 诈骗话术与链接风险自测",
         tool_desc: "粘贴可疑短信、邮件、网址、社交私信或对方话术，进行多语言高危特征快速扫描：",
         tool_btn: "立即检测风险特征",
+        domain_title: "🚫 诈骗域名黑名单检索",
+        domain_intro: "内置约 500 个高风险仿冒/引流域名模式，可搜索或粘贴链接对照。仅供防诈教育提示。",
+        domain_search_ph: "搜索域名，如 usps / wallet / .tk ...",
+        domain_all: "全部类型",
+        domain_hit: "命中黑名单域名",
+        domain_use: "已填入检测框，可点上方按钮扫描",
         nav_home: "全球情报",
         nav_media: "宣传素材",
         nav_guides: "防骗百科",
@@ -1590,6 +1698,12 @@
         tool_title: "🔎 Scam Script & Link Risk Scanner",
         tool_desc: "Paste suspicious SMS, email, URL, or chat text to scan for global fraud patterns:",
         tool_btn: "Analyze Risk Signals",
+        domain_title: "🚫 Scam Domain Watchlist Search",
+        domain_intro: "About 500 high-risk lookalike/lure domain patterns. Search or paste a link to check. Educational use only.",
+        domain_search_ph: "Search domains, e.g. usps / wallet / .tk ...",
+        domain_all: "All types",
+        domain_hit: "Matched watchlist domain",
+        domain_use: "Filled into scanner — tap Analyze above",
         nav_home: "Intel",
         nav_media: "Media Kit",
         nav_guides: "Guides",
@@ -1722,6 +1836,7 @@
     const HOTLINES = window.SI_HOTLINES;
     const SAMPLE_TEXTS = window.SI_SAMPLES;
     const RISK_RULES = window.SI_RISK_RULES;
+    const SCAM_DOMAINS = window.SI_SCAM_DOMAINS || [];
     const ALERTS_DATA = window.SI_ALERTS;
     const REGIONS_DATA = window.SI_REGIONS;
 
@@ -1746,6 +1861,8 @@
     let hotlineRegion = "all";
     let hotlineQuery = "";
     let searchQuery = "";
+    let domainQuery = "";
+    let domainCat = "all";
 
     const HOTLINE_REGIONS = [
       { id: "all", zh: "全部地区", en: "All regions" },
@@ -2171,6 +2288,65 @@
       `).join("");
     }
 
+    function normalizeHost(text) {
+      const raw = String(text || "").toLowerCase();
+      const m = raw.match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9.-]+\.[a-z]{2,})(?:[\/:\s?]|$)/i);
+      return m ? m[1].replace(/^www\./, "") : raw.replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[\/?\s#]/)[0];
+    }
+
+    function findScamDomainsInText(text) {
+      const low = String(text || "").toLowerCase();
+      return SCAM_DOMAINS.filter(d => low.includes(d.domain));
+    }
+
+    function filteredDomains() {
+      const q = domainQuery.trim().toLowerCase();
+      return SCAM_DOMAINS.filter(d => {
+        if (domainCat !== "all" && d.cat !== domainCat) return false;
+        if (!q) return true;
+        return (d.domain + " " + d.cat + " " + d.risk).toLowerCase().includes(q);
+      });
+    }
+
+    function renderDomainChips() {
+      const dict = ui();
+      const cats = ["all", ...new Set(SCAM_DOMAINS.map(d => d.cat))];
+      const wrap = document.getElementById("domainChips");
+      if (!wrap) return;
+      wrap.innerHTML = cats.map(c => `
+        <button class="chip ${domainCat === c ? "active" : ""}" data-domain-cat="${c}" type="button">
+          ${c === "all" ? (dict.domain_all || "All") : c}
+        </button>
+      `).join("");
+    }
+
+    function renderDomainList() {
+      const zh = currentLang.startsWith("zh");
+      const dict = ui();
+      const list = filteredDomains();
+      const badge = document.getElementById("domainCountBadge");
+      const count = document.getElementById("domainListCount");
+      const search = document.getElementById("domainSearch");
+      if (badge) badge.textContent = String(SCAM_DOMAINS.length);
+      if (search) search.placeholder = dict.domain_search_ph || search.placeholder;
+      if (count) {
+        count.textContent = zh
+          ? `显示 ${Math.min(list.length, 80)} / ${list.length} 条（共 ${SCAM_DOMAINS.length}）`
+          : `Showing ${Math.min(list.length, 80)} / ${list.length} (total ${SCAM_DOMAINS.length})`;
+      }
+      const wrap = document.getElementById("domainList");
+      if (!wrap) return;
+      wrap.innerHTML = list.slice(0, 80).map(d => `
+        <div class="domain-row" data-domain="${d.domain}">
+          <div>
+            <strong>${d.domain}</strong>
+            <span>${d.cat}</span>
+          </div>
+          <span class="domain-risk ${d.risk}">${d.risk}</span>
+        </div>
+      `).join("") || `<div class="empty-state">${zh ? "没有匹配域名" : "No matching domains"}</div>`;
+    }
+
     function renderAll() {
       renderAlerts();
       renderRegions();
@@ -2182,6 +2358,8 @@
       renderGuides();
       renderLangGrid();
       renderSamples();
+      renderDomainChips();
+      renderDomainList();
     }
 
     function openModal(id) {
@@ -2445,9 +2623,11 @@
     function runScan() {
       const text = document.getElementById("scanInput").value.trim();
       const box = document.getElementById("scanResult");
+      const dict = ui();
+      const zh = currentLang.startsWith("zh");
       if (!text) {
         box.className = "scan-result show warn";
-        box.textContent = currentLang.startsWith("zh") ? "请先粘贴需要检测的内容。" : "Paste some text first.";
+        box.textContent = zh ? "请先粘贴需要检测的内容。" : "Paste some text first.";
         return;
       }
       let score = 0;
@@ -2458,6 +2638,16 @@
           hits.push(r.tip);
         }
       });
+
+      const domainHits = findScamDomainsInText(text);
+      const host = normalizeHost(text);
+      const hostHit = SCAM_DOMAINS.find(d => d.domain === host || host.endsWith("." + d.domain));
+      if (hostHit && !domainHits.some(d => d.domain === hostHit.domain)) domainHits.push(hostHit);
+      domainHits.slice(0, 5).forEach(d => {
+        score += d.risk === "CRITICAL" ? 45 : 35;
+        hits.push(`${dict.domain_hit || "Watchlist hit"}: ${d.domain} (${d.cat}/${d.risk})`);
+      });
+
       score = Math.min(score, 100);
       let level = "safe", label = "LOW";
       if (score >= 55) { level = "danger"; label = "CRITICAL / HIGH"; }
@@ -2466,10 +2656,19 @@
       const tips = hits.length ? hits.map(h => `• ${h}`).join("<br>") : "• No strong fraud pattern matched — stay cautious anyway.";
       box.className = `scan-result show ${level}`;
       box.innerHTML = `<strong>Risk Score: ${score}/100 · ${label}</strong><br>${tips}<br><br>${
-        currentLang.startsWith("zh")
+        zh
           ? "本工具仅做本地特征提示，不能替代官方鉴定。若已转账请立即联系银行与警方。"
           : "Local heuristic only — not an official verdict. If you already sent money, contact your bank and police now."
       }`;
+
+      if (domainHits.length) {
+        domainQuery = domainHits[0].domain;
+        domainCat = "all";
+        const ds = document.getElementById("domainSearch");
+        if (ds) ds.value = domainQuery;
+        renderDomainChips();
+        renderDomainList();
+      }
     }
 
     function switchTab(tab) {
@@ -2584,6 +2783,28 @@
     });
 
     document.getElementById("scanBtn").addEventListener("click", runScan);
+
+    document.getElementById("domainSearch").addEventListener("input", e => {
+      domainQuery = e.target.value;
+      renderDomainList();
+    });
+
+    document.getElementById("domainChips").addEventListener("click", e => {
+      const btn = e.target.closest("[data-domain-cat]");
+      if (!btn) return;
+      domainCat = btn.dataset.domainCat;
+      renderDomainChips();
+      renderDomainList();
+    });
+
+    document.getElementById("domainList").addEventListener("click", e => {
+      const row = e.target.closest("[data-domain]");
+      if (!row) return;
+      const domain = row.dataset.domain;
+      document.getElementById("scanInput").value = "https://" + domain;
+      showToast(ui().domain_use || "Filled into scanner");
+      document.getElementById("scanInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
 
     document.getElementById("searchInput").addEventListener("input", e => {
       searchQuery = e.target.value;
