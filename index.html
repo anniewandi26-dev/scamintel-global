@@ -595,6 +595,8 @@
       line-height: 1.45;
     }
 
+    .alert-item .btn-open { margin-top: 8px; }
+
     .alert-item b {
       color: var(--accent-cyan);
       font-size: 10px;
@@ -702,6 +704,48 @@
       background: rgba(245, 158, 11, 0.12);
       padding: 2px 7px;
       border-radius: 6px;
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.14);
+      color: #00F0FF !important;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+      position: relative;
+      z-index: 5;
+    }
+
+    .btn-open.compact {
+      width: auto;
+      margin-top: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .case-card, .guide-card, .alert-item, .rank-row, .region-card, .hotline-card, .media-card {
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .case-img-wrap img,
+    .media-thumb img,
+    .guide-thumb img,
+    .detail-visual img {
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
     }
 
     .case-footer {
@@ -1192,7 +1236,11 @@
       border-radius: 24px 24px 0 0;
       padding: 14px 18px calc(var(--safe-bottom) + 20px);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       animation: slideUp 0.24s ease;
+      /* Safari: keep sheet above keyboard / rubber-band */
+      transform: translateZ(0);
     }
 
     #langModal {
@@ -1777,6 +1825,8 @@
         select_lang: "选择界面语言 (36种语言)",
         all: "全部",
         download: "点击阅读",
+        read_more: "点击阅读全文",
+        read_brief: "查看详情",
         saved_toast: "已打开高清海报，长按图片即可保存分享",
         hotline_search_ph: "搜索国家 / 热线 / 网站 / App...",
         hotline_help_title: "被骗后先做这 5 步（再打电话）",
@@ -1821,6 +1871,8 @@
         select_lang: "Select Language (36 Languages)",
         all: "All",
         download: "Tap to read",
+        read_more: "Read full brief",
+        read_brief: "View details",
         saved_toast: "Poster opened — long press image to save",
         hotline_search_ph: "Search country / hotline / website / app...",
         hotline_help_title: "Do these 5 steps first (then call)",
@@ -2071,9 +2123,10 @@
 
       for (const fn of controllers) {
         try {
+          // Safari-safe timeout (AbortSignal.timeout not everywhere)
           const timed = Promise.race([
             fn(),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500))
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
           ]);
           const lang = await timed;
           if (lang) {
@@ -2163,7 +2216,22 @@
       const iso = isoFromHotline(h);
       if (!iso) return `<span class="flag-fallback">SI</span>`;
       const cls = large ? "flag-img lg" : "flag-img";
-      return `<img class="${cls}" src="https://flagcdn.com/w40/${iso}.png" srcset="https://flagcdn.com/w80/${iso}.png 2x" width="${large ? 36 : 22}" height="${large ? 26 : 16}" alt="${iso}" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='flag-fallback';this.outerHTML='<span class=flag-fallback>${iso.toUpperCase()}</span>'" />`;
+      // Safari: avoid referrerpolicy=no-referrer (can blank some CDNs)
+      return `<img class="${cls}" src="https://flagcdn.com/w40/${iso}.png" srcset="https://flagcdn.com/w80/${iso}.png 2x" width="${large ? 36 : 22}" height="${large ? 26 : 16}" alt="${iso}" loading="lazy" decoding="async" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:'${iso.toUpperCase()}'}))" />`;
+    }
+
+    function safeImg(src, alt, extraStyle) {
+      if (!src) return "";
+      const st = extraStyle ? ` style="${extraStyle}"` : "";
+      return `<img src="${src}" alt="${(alt || "").replace(/"/g, "")}" loading="lazy" decoding="async"${st} onerror="this.onerror=null;this.style.display='none'" />`;
+    }
+
+    function readLabel() {
+      return ui().read_more || (currentLang.startsWith("zh") ? "点击阅读全文" : "Read full brief");
+    }
+
+    function briefLabel() {
+      return ui().read_brief || (currentLang.startsWith("zh") ? "查看详情" : "View details");
     }
 
     function showToast(msg) {
@@ -2234,17 +2302,21 @@
     }
 
     function renderAlerts() {
-      document.getElementById("alertList").innerHTML = ALERTS_DATA.map(a => `
-        <div class="alert-item"><b>${a.tag}</b>${tField(a.text, currentLang)}</div>
+      document.getElementById("alertList").innerHTML = ALERTS_DATA.map((a, i) => `
+        <div class="alert-item" data-alert-idx="${i}" role="button" tabindex="0">
+          <div><b>${a.tag}</b>${tField(a.text, currentLang)}</div>
+          <button class="btn-open" type="button" data-alert-idx="${i}">${briefLabel()}</button>
+        </div>
       `).join("");
     }
 
     function renderRegions() {
       document.getElementById("regionGrid").innerHTML = REGIONS_DATA.map(r => `
-        <div class="region-card" data-region-id="${r.id}">
+        <div class="region-card" data-region-id="${r.id}" role="button" tabindex="0">
           <div class="region-top"><span>${r.flag}</span><span>${tField(r.name, currentLang)}</span></div>
           <div class="region-focus">${tField(r.focus, currentLang)}</div>
           <div class="region-tip">${tField(r.tip, currentLang)}</div>
+          <button class="btn-open compact" type="button" data-region-id="${r.id}">${briefLabel()}</button>
         </div>
       `).join("");
     }
@@ -2279,13 +2351,15 @@
         ${list.map((r, i) => {
           const pct = Math.max(8, Math.round(((r.usd || 1) / maxUsd) * 100));
           const posClass = i === 0 ? "top1" : i === 1 ? "top2" : i === 2 ? "top3" : "";
+          const idx = RANKING_DATA.indexOf(r);
           return `
-          <div class="rank-row" data-rank-idx="${RANKING_DATA.indexOf(r)}">
+          <div class="rank-row" data-rank-idx="${idx}" role="button" tabindex="0">
             <div class="rank-pos ${posClass}">${r.rank || ("#" + (i + 1))}</div>
             <div class="rank-main">
               <div class="rank-name">${flagHtml({ flag: r.flag, name: r.country })} <span>${r.country}</span></div>
               <div class="rank-bar-track"><div class="rank-bar-fill" data-w="${pct}%"></div></div>
               <div class="rank-meta-line">${r.meta}</div>
+              <button class="btn-open compact" type="button" data-rank-idx="${idx}">${briefLabel()}</button>
             </div>
             <div class="rank-amt" data-amount="${r.amount}">${r.amount}</div>
           </div>`;
@@ -2320,7 +2394,7 @@
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:linear-gradient(135deg,#0E1525,#3B82F6)">
           <div>
-            <div style="font-size:36px">${r.flag}</div>
+            <div style="margin-bottom:8px">${flagHtml({ flag: r.flag, name: r.country }, true)}</div>
             <div class="poster-headline">${r.rank || ""} ${r.country}</div>
             <div class="poster-sub">${r.meta}</div>
           </div>
@@ -2376,10 +2450,10 @@
         return;
       }
       root.innerHTML = list.map((c, i) => `
-        <article class="case-card" data-case-id="${c.id}">
+        <article class="case-card" data-case-id="${c.id}" role="button" tabindex="0">
           <div class="case-img-wrap">
             <div class="case-visual" style="background:${GRADIENTS[i % GRADIENTS.length]}">
-              ${c.img ? `<img src="${c.img}" alt="${c.category}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+              ${safeImg(c.img, c.category)}
               <div class="shade"></div>
               <div>
                 <div class="poster-headline" style="font-size:15px">${c.category}</div>
@@ -2396,6 +2470,7 @@
               <span>${c.region}</span>
               <span>${c.date}</span>
             </div>
+            <button class="btn-open" type="button" data-case-id="${c.id}">${readLabel()}</button>
           </div>
         </article>
       `).join("");
@@ -2421,9 +2496,9 @@
       });
       document.getElementById("statMedia").textContent = String(MEDIA_DATA.length);
       document.getElementById("mediaGrid").innerHTML = list.map((m, i) => `
-        <div class="media-card">
+        <div class="media-card" data-media-id="${m.id}" role="button" tabindex="0">
           <div class="media-thumb" data-media-id="${m.id}" style="position:relative;background:${GRADIENTS[i % GRADIENTS.length]}">
-            ${m.img ? `<img src="${m.img}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+            ${safeImg(m.img, tField(m.title, currentLang))}
             <div class="shade"></div>
             <div class="poster-visual" style="position:relative;z-index:2;height:100%;justify-content:flex-end">
               <div class="poster-headline">${tField(m.title, currentLang)}</div>
@@ -2433,7 +2508,7 @@
           </div>
           <div class="media-info">
             <div class="media-title">${tField(m.title, currentLang)}</div>
-            <button class="btn-download" type="button" data-media-id="${m.id}">${dict.download}</button>
+            <button class="btn-download btn-open" type="button" data-media-id="${m.id}">${dict.download || readLabel()}</button>
           </div>
         </div>
       `).join("");
@@ -2441,15 +2516,16 @@
 
     function renderGuides() {
       document.getElementById("guideList").innerHTML = GUIDES_DATA.map(g => `
-        <article class="guide-card" data-guide-id="${g.id}">
+        <article class="guide-card" data-guide-id="${g.id}" role="button" tabindex="0">
           <div class="guide-thumb" style="background:${g.color};position:relative;overflow:hidden">
-            ${g.img ? `<img src="${g.img}" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55" />` : ""}
+            ${safeImg(g.img, tField(g.title, currentLang), "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55")}
             <span style="position:relative;z-index:1">${g.icon}</span>
           </div>
-          <div>
+          <div style="flex:1;min-width:0">
             <span class="guide-badge">${tField(g.badge, currentLang)}</span>
             <div class="guide-title">${tField(g.title, currentLang)}</div>
             <div class="guide-summary">${tField(g.summary, currentLang)}</div>
+            <button class="btn-open" type="button" data-guide-id="${g.id}">${readLabel()}</button>
           </div>
         </article>
       `).join("");
@@ -2512,7 +2588,7 @@
         const isTip = /tip/i.test(h.channel || "");
         const href = isTip ? "#" : (isWeb || h.phone.includes(".") ? "https://" + h.phone.replace(/^https?:\/\//, "") : "tel:" + h.phone.replace(/\s/g, ""));
         return `
-        <div class="hotline-card" data-hotline-idx="${i}">
+        <div class="hotline-card" data-hotline-idx="${i}" role="button" tabindex="0">
           <div class="hotline-info">
             <strong>${flagHtml(h)} <span>${h.name}</span></strong>
             <span>${h.note}${h.hours ? " · " + h.hours : ""}</span>
@@ -2520,6 +2596,7 @@
               <span class="hotline-pill">${h.channel || (isWeb ? "Web" : "Phone")}</span>
               ${h.region ? `<span class="hotline-pill">${h.region}</span>` : ""}
             </div>
+            <button class="btn-open compact" type="button" data-hotline-idx="${i}">${briefLabel()}</button>
           </div>
           ${isTip
             ? `<span class="hotline-num">${zh ? "查看提示" : "View tip"}</span>`
@@ -2618,11 +2695,53 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.add("open");
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("open");
+      const sheet = el.querySelector(".modal-sheet");
+      if (sheet) {
+        sheet.scrollTop = 0;
+        // Safari: force reflow so content paints
+        void sheet.offsetHeight;
+      }
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function openAlert(idx) {
+      const a = ALERTS_DATA[idx];
+      if (!a) return;
+      const zh = currentLang.startsWith("zh");
+      document.getElementById("detailTitle").textContent = a.tag || (zh ? "快报" : "Bulletin");
+      document.getElementById("detailBody").innerHTML = `
+        <div class="detail-visual" style="background:linear-gradient(135deg,#0E1525,#0E7490)">
+          <div>
+            <div class="poster-headline">${a.tag || "LIVE"}</div>
+            <div class="poster-sub">ScamIntel Global</div>
+          </div>
+        </div>
+        <div class="detail-content">
+          <h4 class="article-h">${zh ? "快报内容" : "Bulletin"}</h4>
+          <p>${tField(a.text, currentLang)}</p>
+          <p style="font-size:12px;color:var(--text-sub)">${zh
+            ? "可到下方案例区与区域情报台继续阅读相关深度内容。"
+            : "Continue in Cases and Regional desks for deeper briefs."}</p>
+          <button class="btn-open" type="button" id="alertGotoCases">${zh ? "去看深度案例" : "Browse deep cases"}</button>
+        </div>
+      `;
+      openModal("detailModal");
+      const go = document.getElementById("alertGotoCases");
+      if (go) {
+        go.onclick = () => {
+          closeModal("detailModal");
+          switchTab("home");
+          const el = document.getElementById("caseList");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      }
     }
 
     function openCase(id) {
@@ -2663,7 +2782,7 @@
       document.getElementById("detailTitle").textContent = tField(c.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};position:relative;overflow:hidden">
-          ${c.img ? `<img src="${c.img}" alt="" referrerpolicy="no-referrer" />` : ""}
+          ${safeImg(c.img, c.category, "width:100%;height:100%;object-fit:cover")}
           <div class="shade"></div>
           <div>
             <div class="poster-headline" style="font-size:18px">${c.category}</div>
@@ -2807,7 +2926,7 @@
       document.getElementById("detailTitle").textContent = tField(g.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${g.color};position:relative;overflow:hidden">
-          ${g.img ? `<img src="${g.img}" alt="" referrerpolicy="no-referrer" />` : ""}
+          ${safeImg(g.img, tField(g.title, currentLang), "width:100%;height:100%;object-fit:cover")}
           <div class="shade"></div>
           <div>
             <div style="font-size:40px;margin-bottom:8px">${g.icon}</div>
@@ -2844,7 +2963,7 @@
       document.getElementById("detailTitle").textContent = tField(m.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};height:320px;position:relative;overflow:hidden">
-          ${m.img ? `<img src="${m.img}" alt="" referrerpolicy="no-referrer" />` : ""}
+          ${safeImg(m.img, tField(m.title, currentLang), "width:100%;height:100%;object-fit:cover")}
           <div class="shade"></div>
           <div>
             <div class="poster-headline">${tField(m.title, currentLang)}</div>
@@ -3022,6 +3141,11 @@
       renderMedia();
     });
 
+    document.getElementById("alertList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-alert-idx]");
+      if (btn) openAlert(Number(btn.dataset.alertIdx));
+    });
+
     document.getElementById("caseList").addEventListener("click", e => {
       const card = e.target.closest("[data-case-id]");
       if (card) openCase(Number(card.dataset.caseId));
@@ -3035,6 +3159,20 @@
     document.getElementById("guideList").addEventListener("click", e => {
       const card = e.target.closest("[data-guide-id]");
       if (card) openGuide(Number(card.dataset.guideId));
+    });
+
+    // Safari / keyboard: Enter/Space on focused cards
+    document.getElementById("mainScroll").addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const t = e.target;
+      if (!(t instanceof HTMLElement)) return;
+      if (t.dataset.caseId) { e.preventDefault(); openCase(Number(t.dataset.caseId)); }
+      else if (t.dataset.mediaId) { e.preventDefault(); openMedia(Number(t.dataset.mediaId)); }
+      else if (t.dataset.guideId) { e.preventDefault(); openGuide(Number(t.dataset.guideId)); }
+      else if (t.dataset.regionId) { e.preventDefault(); openRegionDesk(t.dataset.regionId); }
+      else if (t.dataset.rankIdx != null) { e.preventDefault(); openRanking(Number(t.dataset.rankIdx)); }
+      else if (t.dataset.hotlineIdx != null) { e.preventDefault(); openHotline(Number(t.dataset.hotlineIdx)); }
+      else if (t.dataset.alertIdx != null) { e.preventDefault(); openAlert(Number(t.dataset.alertIdx)); }
     });
 
     document.getElementById("samplePrompts").addEventListener("click", e => {
