@@ -1022,8 +1022,13 @@
       flex-shrink: 0;
     }
 
-    .hotline-num {
-      color: var(--accent-cyan);
+    .hotline-num,
+    a.hotline-num,
+    a.hotline-num:link,
+    a.hotline-num:visited,
+    a.hotline-num:hover,
+    a.hotline-num:active {
+      color: #00F0FF !important;
       font-weight: 700;
       font-size: 12px;
       text-decoration: none;
@@ -1031,12 +1036,81 @@
       max-width: 42%;
       word-break: break-all;
       flex-shrink: 0;
+      -webkit-text-fill-color: #00F0FF;
     }
 
     .hotline-count {
       font-size: 11px;
-      color: var(--text-muted);
+      color: #67E8F9;
       margin: 0 0 8px;
+    }
+
+    /* 防骗百科 / 求助热线页：统一青色字体 */
+    #tab-guides,
+    #tab-guides .section-title,
+    #tab-guides .guide-title,
+    #tab-guides .guide-summary,
+    #tab-guides .guide-badge,
+    #tab-guides .hotline-info strong,
+    #tab-guides .hotline-info strong span,
+    #tab-guides .hotline-info > span,
+    #tab-guides .hotline-pill,
+    #tab-guides .hotline-help,
+    #tab-guides .hotline-help h4,
+    #tab-guides .hotline-help ol,
+    #tab-guides .hotline-help .warn,
+    #tab-guides .hotline-search,
+    #tab-guides .chip,
+    #tab-guides .chip-row {
+      color: #00F0FF;
+    }
+
+    #tab-guides .hotline-help {
+      border-color: rgba(0, 240, 255, 0.45);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(59, 130, 246, 0.12));
+    }
+
+    #tab-guides .hotline-help .warn {
+      color: #67E8F9;
+    }
+
+    #tab-guides .hotline-info > span,
+    #tab-guides .guide-summary {
+      color: #67E8F9;
+    }
+
+    #tab-guides .hotline-search {
+      color: #00F0FF;
+      caret-color: #00F0FF;
+    }
+
+    #tab-guides .hotline-search::placeholder {
+      color: rgba(0, 240, 255, 0.45);
+    }
+
+    #tab-guides .chip {
+      border-color: rgba(0, 240, 255, 0.35);
+      color: #00F0FF;
+    }
+
+    #tab-guides .chip.active {
+      background: #00F0FF;
+      border-color: #00F0FF;
+      color: #070B14;
+    }
+
+    #tab-guides .hotline-pill {
+      color: #00F0FF;
+      border-color: rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    #tab-guides .hotline-card {
+      border-color: rgba(0, 240, 255, 0.22);
+    }
+
+    #tab-guides .guide-card {
+      border-color: rgba(0, 240, 255, 0.22);
     }
 
     nav.bottom-nav {
