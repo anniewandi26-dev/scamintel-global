@@ -627,6 +627,52 @@
       margin-bottom: 6px;
     }
 
+    .region-country {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .region-country strong {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .region-country .loss {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    .region-country p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .region-case-link {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .region-case-link b { display: block; font-size: 12px; margin-bottom: 2px; }
+    .region-case-link span { font-size: 11px; color: var(--text-muted); }
+
     .region-tip {
       font-size: 10px;
       color: var(--accent-cyan);
@@ -1749,12 +1795,26 @@
 
     function renderRegions() {
       document.getElementById("regionGrid").innerHTML = REGIONS_DATA.map(r => `
-        <div class="region-card" data-region-filter="${r.id === "na" ? "North America" : r.id === "eu" ? "Europe" : r.id === "sea" ? "Southeast Asia" : r.id === "ea" ? "Asia-Pacific" : r.id === "oc" ? "Oceania" : "Global"}">
+        <div class="region-card" data-region-id="${r.id}">
           <div class="region-top"><span>${r.flag}</span><span>${tField(r.name, currentLang)}</span></div>
           <div class="region-focus">${tField(r.focus, currentLang)}</div>
           <div class="region-tip">${tField(r.tip, currentLang)}</div>
         </div>
       `).join("");
+    }
+
+    function regionRelatedCases(r) {
+      const continent = r.continent || "";
+      const extras = {
+        na: ["North America"],
+        eu: ["Europe"],
+        sea: ["Southeast Asia"],
+        ea: ["Asia-Pacific"],
+        oc: ["Oceania"],
+        me: ["Global", "Africa", "Latin America", "Asia-Pacific"]
+      };
+      const allowed = extras[r.id] || [continent];
+      return CASES_DATA.filter(c => allowed.includes(c.continent)).slice(0, 8);
     }
 
     let rankExpanded = false;
@@ -2164,25 +2224,74 @@
       openModal("detailModal");
     }
 
-    function openRegionBrief(filterKey) {
-      const map = { "North America": "na", Europe: "eu", "Southeast Asia": "sea", "Asia-Pacific": "ea", Oceania: "oc", Global: "me" };
-      const r = REGIONS_DATA.find(x => x.id === map[filterKey]) || REGIONS_DATA[0];
+    function openRegionDesk(regionId) {
+      const r = REGIONS_DATA.find(x => x.id === regionId);
       if (!r) return;
-      document.getElementById("detailTitle").textContent = tField(r.name, currentLang);
+      const zh = currentLang.startsWith("zh");
+      const related = regionRelatedCases(r);
+      caseFilter = r.continent || "all";
+
+      document.getElementById("detailTitle").textContent = `${r.flag} ${tField(r.name, currentLang)}`;
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:linear-gradient(135deg,#131C31,#0E7490)">
           <div>
             <div style="font-size:40px;margin-bottom:8px">${r.flag}</div>
             <div class="poster-headline" style="font-size:18px">${tField(r.focus, currentLang)}</div>
-            <div class="poster-sub">${tField(r.tip, currentLang)}</div>
+            <div class="poster-sub">${tField(r.loss || r.tip, currentLang)}</div>
           </div>
         </div>
         <div class="detail-content">
+          <h4 class="article-h">${zh ? "区域情报速览" : "Regional intel overview"}</h4>
           <p>${tField(r.brief || r.focus, currentLang)}</p>
-          <p>${currentLang.startsWith("zh") ? "点击下方可筛选该区域相关案例。" : "Use the filter below to browse related cases."}</p>
+
+          <h4 class="article-h">${zh ? "高发骗局类型" : "Top scam types"}</h4>
+          <ul class="check-list">
+            ${(r.threats || []).map(t => `<li>${tField(t, currentLang)}</li>`).join("") || `<li>${tField(r.focus, currentLang)}</li>`}
+          </ul>
+
+          <h4 class="article-h">${zh ? "各国 / 地区要点" : "Country / area notes"}</h4>
+          ${(r.countries || []).map(c => `
+            <div class="region-country">
+              <strong><span>${c.flag}</span><span>${tField(c.name, currentLang)}</span><span class="loss">${c.loss || ""}</span></strong>
+              <p>${tField(c.note, currentLang)}</p>
+            </div>
+          `).join("") || `<p>${tField(r.tip, currentLang)}</p>`}
+
+          <h4 class="article-h">${zh ? "防护要点" : "Defense tips"}</h4>
+          <p>${tField(r.defense || r.focus, currentLang)}</p>
+
+          <h4 class="article-h">${zh ? "求助渠道" : "Where to get help"}</h4>
+          <p>${tField(r.help || r.tip, currentLang)}</p>
+
+          <h4 class="article-h">${zh ? "相关深度案例（点击阅读）" : "Related case briefs (tap to read)"}</h4>
+          ${related.map(c => `
+            <button class="region-case-link" type="button" data-open-case="${c.id}">
+              <b>${tField(c.title, currentLang)}</b>
+              <span>${c.category} · ${c.region} · ${c.risk}</span>
+            </button>
+          `).join("") || `<p>${zh ? "暂无匹配案例" : "No matching cases yet"}</p>`}
+
+          <button class="btn-primary" type="button" id="regionGotoCases" style="margin-top:8px">
+            ${zh ? "在案例列表中查看该区域全部内容" : "Browse all cases for this region"}
+          </button>
         </div>
       `;
       openModal("detailModal");
+
+      document.getElementById("detailBody").querySelectorAll("[data-open-case]").forEach(btn => {
+        btn.addEventListener("click", () => openCase(Number(btn.dataset.openCase)));
+      });
+      const go = document.getElementById("regionGotoCases");
+      if (go) {
+        go.onclick = () => {
+          closeModal("detailModal");
+          renderCaseChips();
+          renderCases();
+          const section = document.getElementById("caseList");
+          if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast(zh ? "已筛选该区域相关案例" : "Filtered cases for this region");
+        };
+      }
     }
 
     function openGuide(id) {
@@ -2343,13 +2452,9 @@
     });
 
     document.getElementById("regionGrid").addEventListener("click", e => {
-      const card = e.target.closest("[data-region-filter]");
+      const card = e.target.closest("[data-region-id]");
       if (!card) return;
-      caseFilter = card.dataset.regionFilter;
-      openRegionBrief(caseFilter);
-      renderCaseChips();
-      renderCases();
-      document.getElementById("caseList").scrollIntoView({ behavior: "smooth", block: "start" });
+      openRegionDesk(card.dataset.regionId);
     });
 
     document.getElementById("hotlineList").addEventListener("click", e => {
