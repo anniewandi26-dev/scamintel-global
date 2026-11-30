@@ -2995,7 +2995,15 @@
 
     function langFromCountry(cc) {
       if (!cc) return "";
-      const code = COUNTRY_TO_LANG[String(cc).toUpperCase()];
+      const up = String(cc).toUpperCase();
+      // MY / SG: many users are Chinese-speaking — prefer browser Chinese when present
+      if (up === "MY" || up === "SG") {
+        const nav = browserLangFallback();
+        if (nav && nav.startsWith("zh")) return nav;
+        if (up === "SG") return "en";
+        return "ms";
+      }
+      const code = COUNTRY_TO_LANG[up];
       if (code && LANGUAGES.some(l => l.code === code)) return code;
       return "";
     }
