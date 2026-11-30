@@ -357,6 +357,11 @@
 
     .rank-main { min-width: 0; }
 
+    .rank-name,
+    .rank-name span {
+      color: #F8FAFC !important;
+    }
+
     .rank-name {
       font-size: 13px;
       font-weight: 600;
@@ -391,12 +396,16 @@
 
     .rank-meta-line {
       font-size: 9px;
-      color: var(--text-muted);
+      color: #67E8F9 !important;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 150px;
+      max-width: 170px;
+    }
+
+    .rank-amt {
+      color: #00F0FF !important;
     }
 
     .rank-more-btn {
@@ -1745,7 +1754,7 @@
         stat_media: "高清防诈海报",
         stat_langs: "支持语言",
         rank_title: "📊 全球官方诈骗损失参考排行",
-        rank_badge: "权威机构报告",
+        rank_badge: "最新年报 2025",
         cases_title: "🚨 全球诈骗案例深度拆解",
         media_title: "🖼️ 全球反诈宣传素材库",
         media_free: "20 篇可转发",
@@ -1789,7 +1798,7 @@
         stat_media: "Poster Assets",
         stat_langs: "Languages",
         rank_title: "📊 Reported Global Scam Losses",
-        rank_badge: "Official Reports",
+        rank_badge: "Latest 2025 reports",
         cases_title: "🚨 Global Scam Case Breakdown",
         media_title: "🖼️ Anti-Scam Media Kit",
         media_free: "20 shareable cards",
@@ -2260,7 +2269,7 @@
       const maxUsd = Math.max(...RANKING_DATA.map(r => r.usd || 1));
       const list = rankExpanded ? RANKING_DATA : RANKING_DATA.slice(0, 8);
       const zh = currentLang.startsWith("zh");
-      const liveLabel = zh ? "统一美金约算 · 官方报告口径" : "All figures in USD · official reports";
+      const liveLabel = zh ? "最新官方年报口径 · 统一美金约算 · 2025" : "Latest official annual cycle · USD · 2025";
       const moreLabel = rankExpanded
         ? (zh ? "收起列表" : "Show less")
         : (zh ? `展开全部 ${RANKING_DATA.length} 个国家/地区` : `Show all ${RANKING_DATA.length} countries`);
