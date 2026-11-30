@@ -217,32 +217,331 @@
     { rank: "#24", flag: "🇳🇿", country: "New Zealand", amount: "$160M", usd: 160, meta: "CERT NZ · ≈ USD", focus: "Investment, remote access" }
   ];
 
-  // Media images (topic-matched; no random stock toys)
+  // Media images (topic-matched)
   var mediaImgs = [IMG.deepfake, IMG.nft, IMG.smsphone, IMG.phone, IMG.bank, IMG.job, IMG.romance, IMG.alert, IMG.airdrop, IMG.family, IMG.student, IMG.tax, IMG.invest, IMG.money];
   (window.SI_MEDIA || []).forEach(function (m, i) { m.img = mediaImgs[i % mediaImgs.length]; });
-  // Enrich SMS poster #3 into a full real case-style briefing
-  (window.SI_MEDIA || []).forEach(function (m) {
-    if (m.id !== 3) return;
-    m.img = IMG.smsphone;
-    m.title = T("快递欠费短信别点链接", "Ignore Delivery Fee Texts");
-    m.tip = T("真实案例：假 USPS/DHL 小额钓鱼盗刷 · 官网查件", "Real case: fake USPS/DHL fee smishing · official tracking only");
-    m.summary = T(
-      "北美与全球高发：骗子群发“包裹欠运费/地址不全/关税待缴”短信，诱导点击仿冒快递站，盗取银行卡并绑定 Apple Pay / Google Pay 异地盗刷。金额常只有零点几美元以降低警惕。",
-      "Worldwide smishing: mass texts claim unpaid shipping, bad address, or customs duty. Fake courier pages steal card data and bind Apple/Google Pay for overseas spend. Tiny amounts ($0.xx) lower suspicion."
-    );
-    m.script = T(
-      "【短信原文示例】\nUSPS: Your parcel is held due to incomplete address. Pay $0.79 redelivery fee within 12 hours or it will be returned: https://usps-rediivery.help/xx\n\nDHL: 海关税费未付，包裹将退回。立即补缴：https://dhl-tax-pay.net/xx\n\n【客服话术】“系统显示你点开过链接，为保护账户请提供短信验证码完成解冻。”",
-      "[Sample SMS]\nUSPS: Parcel held—incomplete address. Pay $0.79 redelivery in 12h or it returns: https://usps-rediivery.help/xx\n\nDHL: Customs duty unpaid—parcel will return. Pay now: https://dhl-tax-pay.net/xx\n\n[Follow-up] 'Our system shows you opened the link—send the SMS code to unfreeze your account.'"
-    );
-    m.detail = T(
-      "【背景】FTC 与各大运营商持续警示 smishing（短信钓鱼）。骗子购买大宗短信通道，伪造 USPS、UPS、FedEx、DHL、Amazon、E-ZPass 等品牌，用短链跳转到高度仿真的“补运费/补关税”页。页面索要卡号、有效期、CVV，随后发起小额验证或直接绑走数字钱包。\n\n【真实作案链路】1. 群发欠费/退件恐吓短信；2. 仿冒官网收卡；3. 截获银行/Apple Pay 添加设备验证码；4. 境外快速消费或转卖卡数据；5. 二次来电冒充银行风控再骗一次验证码。\n\n【如何一眼识破】官方不会用陌生短链收运费；运单号应在官网输入查询，而不是点短信；域名常有拼写错误（如 rediivery、usps-support-pay）；任何“先付几毛钱否则退件”都要高度怀疑。\n\n【如果已经点过/输过卡】立刻在银行 App 冻结卡片并换卡；关闭并重新设置 Apple Pay / Google Pay；修改邮箱与购物网站密码；向 FTC ReportFraud 或当地反诈热线报案；提防“帮你追回损失先付手续费”的二次诈骗。\n\n【日常防护】关闭不明短链预览；快递只走官方 App；家庭群约定：收到欠费短信先互相提醒；对长辈手机开启短信过滤与防诈提醒。",
-      "Background: FTC and carriers warn about courier smishing. Scammers spoof USPS/UPS/FedEx/DHL/Amazon/E-ZPass with short links to fake fee pages that harvest cards and push digital-wallet binding.\n\nKill chain: Mass fear SMS → clone site → steal card → intercept wallet-add OTPs → overseas spend → optional second 'bank fraud desk' call.\n\nSpot it: Official brands do not collect shipping via random short links; track on the real site with the tracking number; watch typo domains; treat 'pay cents or returned' as hostile.\n\nIf you tapped/entered a card: freeze/replace the card, reset Apple/Google Pay, change passwords, report to FTC/local anti-fraud, ignore paid recovery offers.\n\nHabit: no SMS links; official courier apps only; warn family elders; enable SMS filters."
-    );
-    m.flagsZh = ["短信里有短链/陌生域名要你付运费或关税", "金额特别小（几毛到几美元）催你马上付", "域名拼写接近官方但多个字母或乱后缀", "随后又来电索要银行/钱包绑定验证码"];
-    m.flagsEn = ["SMS short link demands shipping/customs fee", "Tiny amount with urgent deadline", "Lookalike domain with typos or odd TLD", "Follow-up call asks for bank/wallet OTP"];
-    m.actionsZh = ["不要点击，打开官网或官方 App 用运单号自查", "已输入卡号：马上冻结换卡并解绑数字钱包", "保存短信与链接截图，向银行与反诈渠道报案", "提醒家人：快递欠费短信默认当诈骗处理"];
-    m.actionsEn = ["Do not tap—track in the official app/site only", "If card entered: freeze/replace and reset digital wallets", "Screenshot SMS/URL; report to bank and anti-fraud", "Tell family: treat fee texts as scam by default"];
-    m.source = "FTC smishing / carrier advisories / courier brand warnings";
+
+  function enrichMedia(id, o) {
+    var m = (window.SI_MEDIA || []).find(function (x) { return x.id === id; });
+    if (!m) return;
+    if (o.img) m.img = o.img;
+    if (o.tip) m.tip = o.tip;
+    m.summary = o.summary;
+    m.script = o.script;
+    m.detail = o.detail;
+    m.flagsZh = o.flagsZh;
+    m.flagsEn = o.flagsEn;
+    m.actionsZh = o.actionsZh;
+    m.actionsEn = o.actionsEn;
+    m.source = o.source;
+  }
+
+  enrichMedia(1, {
+    img: IMG.deepfake,
+    tip: T("真实案例参考：香港 Arup 换脸会议 · 大额必须带外确认", "Case ref: HK Arup deepfake meeting · out-of-band for large wires"),
+    summary: T(
+      "骗子用 AI 换脸/换声，伪装成公司 CFO、老板或供应商，在多人视频会议中下达紧急转账指令。画面口型同步、背景像真办公室，财务人员在“保密并购/限时付款”压力下绕过复核，一次损失可达数千万美元。",
+      "AI deepfake video/voice impersonates a CFO, boss, or vendor on multi-person calls and orders urgent wires. Lip-sync and office backdrops look real; secrecy and deadlines bypass dual control—losses can hit tens of millions USD."
+    ),
+    script: T(
+      "【会议话术】“今天这笔跨境并购定金必须今晚付清，律师在线等收款确认，先别告诉其他同事。”\n【施压】“你拖一分钟，整单就黄了，责任记你头上。”\n【切断核实】“我正在另一个会议室，别打我常用手机，用我刚发的临时号。”",
+      "[Meeting] 'The M&A deposit must clear tonight—counsel is waiting. Do not tell other staff yet.'\n[Pressure] 'Every minute risks the deal—this sits on you.'\n[Block verify] 'I'm in another room—don't call my usual phone; use this temp number.'"
+    ),
+    detail: T(
+      "【背景】公开报道的香港工程顾问公司 Arup 案中，员工在视频会议中面对“多名熟悉高管”画面，按指令转出约 2 亿港元级别资金，事后确认对方为深度伪造。全球企业财务、家族办公室、跨境贸易都在复制同类攻击。\n\n【作案链路】1. 搜集公开演讲/社媒视频训练换脸；2. 伪造日程邀请或劫持邮箱；3. 多人会中下达大额付款；4. 要求保密、改用新账户、缩短审批；5. 钱进入洗钱链后失联。\n\n【如何识破】大额必须用通讯录里的已知号码回拨；超阈值强制双人审批+延迟窗口；视频可要求随机手势/现场读一串词；“保密别告诉财务主管”本身就是红旗。\n\n【已转账】立刻联系银行申请召回/冻结；保全会议录像、邮件与收款账户；向警方与反诈热线报案；提防付费“追回公司”。\n\n【制度建议】财务通讯录只存官方号；禁止仅凭视频/即时消息改收款账户；定期演练 deepfake 场景。",
+      "Background: Public Arup HK reporting describes staff wiring ~HK$200M after a multi-person deepfake meeting. Similar plays now target corporates and family offices worldwide.\n\nKill chain: Train on public video → spoof calendar/email → urgent multi-person wire order → secrecy + new bank details → laundering.\n\nSpot it: Callback on known numbers; dual-approve + delay over threshold; live random gestures; secrecy-to-bypass-controls is hostile.\n\nIf paid: bank recall/freeze, preserve evidence, report, ignore recovery fees.\n\nControls: official phone book only; never change payee details by video alone; drill deepfake scenarios."
+    ),
+    flagsZh: ["视频里催大额且要求对内保密", "临时改收款账户或律师监管户", "不让你打回常用官方电话", "口型/光线偶有迟滞但仍很像本人"],
+    flagsEn: ["Large wire + internal secrecy", "Sudden new payee / counsel account", "Blocks callback to known official numbers", "Almost-real face with occasional lag"],
+    actionsZh: ["挂断会议，用通讯录回拨真老板/CFO", "冻结该笔支付指令，走双人审批", "要求当面或第二次通道确认后再付", "把案例发到财务群做培训"],
+    actionsEn: ["Leave the call; dial known CFO/boss numbers", "Freeze the payment; dual-approve", "Require second-channel confirmation", "Share this drill with finance teams"],
+    source: "Public Arup HK deepfake reporting / enterprise fraud advisories"
+  });
+
+  enrichMedia(2, {
+    img: IMG.nft,
+    tip: T("真实手法：假日息盘 + 无限授权 · 拒签陌生 approve", "Real play: yield bait + unlimited approve · refuse unknown approvals"),
+    summary: T(
+      "社交私信或假 App 承诺“日息/稳赚”，诱导连接钱包并签署 approve / setApprovalForAll。一次危险签名后，合约可抽干代币与 NFT，页面仍显示假盈利吸引加仓。",
+      "DMs or fake apps promise daily yield, then ask wallet connect + approve / setApprovalForAll. One bad signature lets a contract drain tokens/NFTs while a fake P&L lures more deposits."
+    ),
+    script: T(
+      "“平台日息 2%，先授权 USDT 才能领取收益。”\n“白名单 mint 只开 30 分钟，连接钱包确认。”\n“出金要先缴 Gas / 解冻税，再授权一次就到账。”",
+      "'2% daily—approve USDT to claim yield.'\n'Whitelist mint open 30 minutes—connect to confirm.'\n'Withdrawal needs gas/unfreeze tax—one more approval.'"
+    ),
+    detail: T(
+      "【背景】链上授权骗局在全球加密社区反复爆发：仿冒交易所、假质押池、假 NFT mint。骗子不需要你的私钥，只要你点过“允许花费”。\n\n【链路】引流谈收益 → 连接钱包 → 恶意签名 → 资产转移 → 继续索要“解冻费”。\n\n【识破】官方不会私信给你“稳赚日息”；签名弹窗若出现无限额度/管理全部 NFT，直接拒；只用官网书签进入。\n\n【中招】立刻 revoke 授权；转移剩余资产到新钱包；保留交易哈希报案；提防二次追回骗局。",
+      "Background: Approval drains recur via fake CEX clones, yield pools, and NFT mints—no seed phrase needed if you clicked Allow.\n\nChain: Yield bait → connect → malicious approve → drain → unfreeze fee.\n\nSpot: No DM guaranteed yield; refuse unlimited / setApprovalForAll to strangers; official bookmarks only.\n\nIf hit: revoke, move leftovers, keep tx hashes, report, ignore recovery fees."
+    ),
+    flagsZh: ["日息/保本高收益承诺", "要求 approve 无限额度", "链接来自私信或仿冒域名", "出金前又要“税/Gas”授权"],
+    flagsEn: ["Guaranteed daily yield", "Unlimited approve request", "DM or lookalike domain", "Extra tax/gas approval before withdraw"],
+    actionsZh: ["拒绝签名；从官网进入", "用小号/硬件钱包隔离", "定期检查并 revoke 授权", "已授权立刻撤销并转移剩余资产"],
+    actionsEn: ["Refuse; use official sites only", "Isolate with burner/hardware wallets", "Audit and revoke approvals regularly", "If approved: revoke and move leftovers now"],
+    source: "Chain explorers / NFT phishing advisories"
+  });
+
+  enrichMedia(3, {
+    img: IMG.smsphone,
+    tip: T("真实案例：假 USPS/DHL 小额钓鱼 · 官网查件", "Real case: fake USPS/DHL fee smishing · official tracking only"),
+    summary: T(
+      "骗子群发“包裹欠运费/地址不全/关税待缴”短信，仿冒快递站盗卡并绑定 Apple Pay / Google Pay。金额常只有零点几美元以降低警惕。",
+      "Mass texts claim unpaid shipping or customs duty. Fake courier pages steal cards and bind Apple/Google Pay. Tiny $0.xx fees lower suspicion."
+    ),
+    script: T(
+      "USPS: 地址不全，12 小时内付 $0.79 否则退回：https://usps-rediivery.help/xx\nDHL: 海关税费未付：https://dhl-tax-pay.net/xx\n随后：“点开过链接请发验证码解冻账户。”",
+      "USPS: Incomplete address—pay $0.79 in 12h: https://usps-rediivery.help/xx\nDHL: Duty unpaid: https://dhl-tax-pay.net/xx\nFollow-up: 'You opened the link—send the OTP to unfreeze.'"
+    ),
+    detail: T(
+      "【背景】FTC 与运营商持续警示 smishing。骗子伪造 USPS/UPS/FedEx/DHL/Amazon/E-ZPass，用短链收卡号并截获钱包绑定验证码。\n\n【链路】恐吓短信 → 仿冒站收卡 → 绑数字钱包 → 境外盗刷 → 假银行风控再骗验证码。\n\n【识破】官方不用陌生短链收运费；运单号应在官网自查；注意拼写错误域名。\n\n【已中招】冻结换卡、重置 Apple/Google Pay、报案；提防付费追回。\n\n【习惯】快递只走官方 App；家庭群互提醒；给长辈开短信过滤。",
+      "Background: FTC/carriers warn on courier smishing with lookalike fee pages and wallet binding.\n\nChain: Fear SMS → clone site → card + wallet OTP → overseas spend → fake bank desk.\n\nSpot: No fee via random short links; track on official sites; typo domains.\n\nIf hit: freeze/replace card, reset wallets, report; ignore recovery fees.\n\nHabit: official apps only; warn family; SMS filters for elders."
+    ),
+    flagsZh: ["短信短链要运费/关税", "金额极小却很急", "域名拼写异常", "又来电要验证码"],
+    flagsEn: ["SMS fee short link", "Tiny urgent amount", "Typo domain", "Follow-up OTP ask"],
+    actionsZh: ["不点链接，官网/官方 App 查件", "已输卡：冻结换卡并解绑钱包", "截图报案", "提醒家人默认当诈骗"],
+    actionsEn: ["No tap—official track only", "If card entered: freeze/replace + reset wallets", "Screenshot and report", "Tell family: treat as scam"],
+    source: "FTC smishing / carrier / courier warnings"
+  });
+
+  enrichMedia(4, {
+    img: IMG.phone,
+    tip: T("东南亚高发：聊天 APK 木马盗刷 · 只用官方商店", "SEA surge: chat APK trojans · official stores only"),
+    summary: T(
+      "WhatsApp/Telegram 传来的“贷款/兼职/政府援助”安装包常带无障碍服务与短信权限，可静默截获 OTP、自动操作网银，过夜把账户转空。",
+      "APKs sent as loans/jobs/aid via chat often grab Accessibility + SMS rights, intercept OTPs, drive banking apps, and empty accounts overnight."
+    ),
+    script: T(
+      "“这个兼职 App 才能领任务，点安装包。”\n“援助金要装官方核验 APK。”\n“银行升级补丁，外面下载更快。”",
+      "'Install this job APK to claim tasks.'\n'Aid payout needs the official verify APK.'\n'Bank patch—sideload is faster.'"
+    ),
+    detail: T(
+      "【背景】马来西亚、印尼、菲律宾等地警方多次通报：聊天侧载 APK 是账户被盗主路径之一。木马申请无障碍/短信后可远程点转账。\n\n【链路】私信发包 → 忽略商店警告强装 → 开危险权限 → 截 OTP → 自动转账。\n\n【识破】银行/政府不会用聊天发 APK；任何要无障碍权限的“兼职”都极危。\n\n【中招】拔网/开飞行、改密码、银行冻结、卸载未知应用、查无障碍列表、报案。",
+      "Background: SEA police repeatedly flag chat-sideloaded APKs as a top drain path via Accessibility/SMS abuse.\n\nChain: Chat APK → force install → dangerous permissions → OTP theft → auto transfer.\n\nSpot: Banks/gov never ship APKs in chat; Accessibility for a 'job app' is hostile.\n\nIf hit: airplane mode, change passwords, freeze banks, remove apps, audit Accessibility, report."
+    ),
+    flagsZh: ["聊天直接发 .apk", "要求无障碍/短信/设备管理权限", "非官方商店来源", "安装后马上要验证码"],
+    flagsEn: [".apk from chat", "Accessibility/SMS/device-admin ask", "Outside official stores", "OTP request right after install"],
+    actionsZh: ["拒绝安装；只用 Play/官方商店", "定期检查无障碍与短信权限", "已装：卸载并冻结账户", "家人手机关闭“未知来源”"],
+    actionsEn: ["Refuse; Play/official stores only", "Audit Accessibility/SMS often", "If installed: remove + freeze accounts", "Disable unknown sources on family phones"],
+    source: "ASEAN cybercrime / PDRM CCID style advisories"
+  });
+
+  enrichMedia(5, {
+    img: IMG.bank,
+    tip: T("经典话术：转“安全账户”保资金 · 挂断回拨卡面电话", "Classic: move to 'safe account' · hang up, dial number on card"),
+    summary: T(
+      "冒充银行/警方称账户涉案，要求把钱转到所谓“安全账户/核查账户”。真实银行与警方不会让你主动转出资金做“保护”。",
+      "Fake bank/police claim your account is involved in a crime and push a 'safe/escrow' transfer. Real banks and police never ask you to move money 'for protection'."
+    ),
+    script: T(
+      "“你的卡被用于洗钱，立刻转至安全账户配合调查，不许挂断、不许告诉家人。”\n“我是XX银行风控，验证码发我做解冻。”",
+      "'Your card is tied to money laundering—transfer to the safe account now. Do not hang up or tell family.'\n'I'm bank risk control—text me the OTP to unfreeze.'"
+    ),
+    detail: T(
+      "【背景】多国反诈中心把“安全账户”列为最高频话术。骗子改号显示成银行客服，制造被捕恐惧，指挥网银操作。\n\n【链路】恐吓来电 → 禁止核实 → 远程指导转账/买加密货币 → 销毁证据。\n\n【识破】挂断；用卡背面/官网电话回拨；警方不会电话收保证金或要你转安全户。\n\n【已转】马上银行止付；保留通话记录报案。",
+      "Background: Anti-fraud centers flag 'safe account' as a top script with spoofed bank caller ID.\n\nChain: Fear call → block verification → coach wire/crypto → cover tracks.\n\nSpot: Hang up; dial the number on your card; police never phone-demand safe-account transfers.\n\nIf paid: stop-payment with bank; report with call logs."
+    ),
+    flagsZh: ["要你转到安全/核查账户", "不许挂断、不许告诉家人", "索要验证码", "来电显示像银行但回拨不通"],
+    flagsEn: ["Safe/escrow account demand", "No hang-up / no tell family", "Asks for OTP", "Looks like bank ID but callback fails"],
+    actionsZh: ["马上挂断，打卡面官方电话", "不转任何“安全账户”", "不告知任何验证码", "已转账立刻止付报案"],
+    actionsEn: ["Hang up; dial number on card", "Never transfer to a 'safe account'", "Never share OTP", "If sent: stop-payment and report"],
+    source: "National anti-fraud hotline playbooks"
+  });
+
+  enrichMedia(6, {
+    img: IMG.job,
+    tip: T("刷单/垫资兼职全是骗 · 正规工作先发工资", "Task/prepaid 'jobs' are scams · real jobs pay you first"),
+    summary: T(
+      "“点赞返利、刷单、垫付货款再提成”要求先充值或垫资，前期小额打回建立信任，加码后无法提现，甚至继续勒索“解冻费”。",
+      "Like-for-pay / fake shopping tasks demand prepaid top-ups. Small early payouts build trust, then larger deposits get stuck behind 'unfreeze' fees."
+    ),
+    script: T(
+      "“先做三单熟悉流程，本金秒回。”\n“系统卡单，再垫一笔才能全部提出。”\n“你已违约，不补差额就报警。”",
+      "'Three trial tasks—principal returns instantly.'\n'System stuck—top up once more to withdraw all.'\n'You breached—pay the gap or we call police.'"
+    ),
+    detail: T(
+      "【背景】全球兼职群、Telegram 频道充斥刷单盘。本质是庞氏现金流，不是工作。\n\n【链路】小甜头 → 加大投入 → 无法提现 → 解冻/保证金勒索。\n\n【识破】工作应先发薪或签正规合同，不该让你先垫钱；平台越急越假。\n\n【中招】停损、保留聊天与转账记录、报案；不要再付解冻费。",
+      "Background: Task-job groups are cash-flow traps, not employment.\n\nChain: Small wins → bigger prepaid → blocked withdraw → unfreeze ransom.\n\nSpot: Real jobs pay you; they don't demand advances.\n\nIf hit: stop paying, keep chats/receipts, report; no unfreeze fees."
+    ),
+    flagsZh: ["先垫资才能做任务", "前期秒回后期卡提现", "要解冻费/保证金", "威胁报警或公开隐私"],
+    flagsEn: ["Must prepay to work", "Early instant returns then blocked cashout", "Unfreeze/bond fees", "Threatens police or doxxing"],
+    actionsZh: ["拒绝任何垫资兼职", "已付：立刻停损报案", "不要继续交解冻费", "把话术转发家人群"],
+    actionsEn: ["Refuse any prepaid job", "If paid: stop-loss and report", "Do not pay unfreeze fees", "Forward the script to family"],
+    source: "Global job-scam / FTC fake job warnings"
+  });
+
+  enrichMedia(7, {
+    img: IMG.romance,
+    tip: T("甜言蜜语后要转账=止损线 · 未见过面不汇款", "Money after romance = cut line · no wire before meeting IRL"),
+    summary: T(
+      "长期网恋建立信任后，以投资带单、海关扣货、医疗急救、军饷手续费为由反复要钱。照片常盗用真人，拒绝视频或只用深度伪造短视频。",
+      "After long online romance, scammers ask repeatedly for investment tips, customs fees, medical emergencies, or military paperwork. Photos are stolen; live video is refused or deepfaked."
+    ),
+    script: T(
+      "“我在海外做黄金/加密，你先入金我带你赚。”\n“包裹被扣，先帮我付清关费，到了十倍还你。”\n“别告诉你家人，他们不会理解我们。”",
+      "'I'm trading gold/crypto overseas—deposit and I'll grow it.'\n'Parcel stuck in customs—pay clearance, I'll repay 10x.'\n'Don't tell your family—they won't understand us.'"
+    ),
+    detail: T(
+      "【背景】多国损失榜上，情感诈骗人均损失常高于普通钓鱼。目标常是中年与长辈。\n\n【链路】匹配心动 → 快速亲密 → 转投资/急难 → 阻断家人核实 → 二次追回骗局。\n\n【识破】未见过面不转账；任何“保密别告诉家人”都危险；要求视频通话随机动作。\n\n【止损】切断汇款、告知亲友、报案、提防假律师追回。",
+      "Background: Romance scams often beat average phishing loss per victim, targeting midlife and elders.\n\nChain: Match → fast intimacy → invest/emergency asks → block family checks → recovery scam.\n\nSpot: No money before meeting; secrecy from family is hostile; demand live random gestures.\n\nStop-loss: cut wires, tell relatives, report, ignore fake recovery lawyers."
+    ),
+    flagsZh: ["快速亲密却拒见真面", "涉及投资/清关/军饷手续费", "要求对家人保密", "只给照片或短视频"],
+    flagsEn: ["Fast intimacy, no real meeting", "Invest/customs/military fee asks", "Secrecy from family", "Photos/clips only"],
+    actionsZh: ["金钱话题立刻止损", "拉家人一起判断", "保留证据报案", "拒付任何追回手续费"],
+    actionsEn: ["Stop at first money ask", "Involve family", "Keep evidence and report", "Refuse recovery fees"],
+    source: "Interpol / FTC romance scam notices"
+  });
+
+  enrichMedia(8, {
+    img: IMG.alert,
+    tip: T("全屏病毒弹窗是网页假警报 · Esc/强制退出", "Fullscreen 'virus' alerts are fake webpages · Esc / force-quit"),
+    summary: T(
+      "恶意页滥用浏览器全屏 API，播放警笛并显示“微软/苹果客服电话”，诱导安装远程工具或购买礼品卡。这不是系统底层警报。",
+      "Malicious pages abuse the browser fullscreen API with sirens and fake Microsoft/Apple numbers, pushing remote tools or gift cards. It is not an OS-level alert."
+    ),
+    script: T(
+      "“你的电脑已被黑客入侵，立刻拨打屏幕上的电话。”\n“不要关机，否则资料全毁。安装支援工具接受检测。”",
+      "'Your PC is hacked—call the number on screen now.'\n'Do not shut down or files are wiped. Install the support tool.'"
+    ),
+    detail: T(
+      "【背景】Tech support scam 在英美澳加长期高发。全屏页只是网页，Esc 或任务管理器可退出。\n\n【链路】钓鱼站全屏 → 恐吓电话 → 远程控制 → 假退款/礼品卡/安全账户。\n\n【处置】Esc 或强制退出浏览器；不要拨弹窗号码；不装 AnyDesk/TeamViewer；清浏览器恶意扩展。",
+      "Background: Tech-support scams stay high in US/UK/AU/CA. Fullscreen pages are just webpages—Esc or force-quit.\n\nChain: Fullscreen scare → call → remote tool → fake refund/gift card/safe account.\n\nDo: Esc/force-quit; never dial popup numbers; refuse remote tools; remove bad extensions."
+    ),
+    flagsZh: ["网页全屏+警笛+假客服号", "要求安装远程软件", "索要礼品卡", "不许关机/挂断"],
+    flagsEn: ["Fullscreen siren + fake support number", "Remote-tool demand", "Gift-card ask", "Forbids shutdown/hang-up"],
+    actionsZh: ["按 Esc 或强制退出浏览器", "不拨屏幕上的电话", "不装远程工具", "用官网支持渠道"],
+    actionsEn: ["Esc or force-quit browser", "Do not dial on-screen numbers", "Refuse remote tools", "Use official support only"],
+    source: "Microsoft / consumer tech-support scam advisories"
+  });
+
+  enrichMedia(9, {
+    img: IMG.airdrop,
+    tip: T("蓝标转发也可能是钓鱼 · 空投用小号钱包", "Even blue-check reposts can phish · airdrops on burners only"),
+    summary: T(
+      "仿冒项目方/KOL 发放“空投领取”链接，连接后签名盗授权。蓝标账号也可能被盗或被引用误导，不能当作安全证明。",
+      "Fake project/KOL airdrop links seek wallet connects and drain signatures. Compromised or quote-tweeted blue checks are not proof of safety."
+    ),
+    script: T(
+      "“官方空投通道，先到先得，连接钱包领取。”\n“蓝标已转发，错过归零。”",
+      "'Official airdrop—connect wallet to claim, FCFS.'\n'Blue check reposted—miss it and it goes to zero.'"
+    ),
+    detail: T(
+      "【背景】每个热门 mint/空投周期都会出现批量钓鱼站与盗号官推。\n\n【防护】只用官网/官博置顶；小号钱包交互；拒绝不明签名；硬件钱包冷存储主资产。",
+      "Background: Every hot airdrop/mint wave spawns phishing sites and hijacked official accounts.\n\nDefense: Official pinned links only; burner wallets; refuse odd signatures; keep main funds cold."
+    ),
+    flagsZh: ["倒计时恐吓错过归零", "链接不在官网置顶", "要求危险授权", "仅靠蓝标背书"],
+    flagsEn: ["FOMO countdown", "Link not on official pin", "Dangerous approval", "Blue-check as sole proof"],
+    actionsZh: ["核验官网置顶链接", "用小号领空投", "拒签不明权限", "主资产冷钱包隔离"],
+    actionsEn: ["Verify official pins", "Claim on burners", "Refuse odd approvals", "Keep main funds cold"],
+    source: "Crypto phishing / platform security notes"
+  });
+
+  enrichMedia(10, {
+    img: IMG.family,
+    tip: T("“爸妈我被抓了先打钱”先回拨原号 · 设家庭暗号", "'Mom/Dad I'm in trouble—wire now' → call their known number · set a family code"),
+    summary: T(
+      "骗子冒充子女/亲友紧急借钱、缴保释金或付医疗费，并要求保密。先打对方常用号码核实，家庭约定安全暗号可瞬间拆穿。",
+      "Impostors pose as kids/relatives needing bail or medical money under secrecy. Call their usual number first; a family safe word breaks the play instantly."
+    ),
+    script: T(
+      "“妈，我出车祸/被扣了，别告诉爸爸，先转一笔到这个账户。”\n“律师说必须保密，否则加重处罚。”",
+      "'Mom, I crashed / I'm detained—don't tell Dad, wire this account.'\n'The lawyer says keep it secret or penalties get worse.'"
+    ),
+    detail: T(
+      "【背景】“亲友急救”与“孙子绑架/律师”话术在多国长辈群体高发，常结合改号与 AI 变声。\n\n【做法】任何紧急汇款先打原号；家庭设暗号；不向来电新号转账。",
+      "Background: Family-emergency and grandparent scripts hit elders hard, often with spoofing or AI voice.\n\nDo: Callback on known numbers; set a safe word; never wire to a new cold number."
+    ),
+    flagsZh: ["紧急汇款且要求保密", "换了新号码联系", "不让打给其他家人", "声音像但细节对不上"],
+    flagsEn: ["Urgent wire + secrecy", "New phone number", "Blocks calling other relatives", "Voice close but details off"],
+    actionsZh: ["挂断，打通讯录原号", "问家庭安全暗号", "不向陌生账户转账", "把规则告诉家中长辈"],
+    actionsEn: ["Hang up; dial the known number", "Ask the family safe word", "No wires to strange accounts", "Brief elders on the rule"],
+    source: "FTC elder / family emergency scam alerts"
+  });
+
+  enrichMedia(11, {
+    img: IMG.student,
+    tip: T("使领馆不会电话办案收保证金 · 拒绝转账", "Embassies don't phone-run cases for bail · refuse transfers"),
+    summary: T(
+      "冒充警察、检察院、海关或使领馆，称护照/身份涉案，要求转“保证金/解冻金”到指定账户，并全程视频监控不准挂断。",
+      "Fake police/prosecutors/customs/embassy claim your ID is in a case and demand bail/unfreeze wires while keeping you on a monitored video call."
+    ),
+    script: T(
+      "“你的护照被用于跨境洗钱，立刻转保证金配合调查，禁止联系家人。”\n“这是使领馆专线，不转就发布红色通缉。”",
+      "'Your passport was used in cross-border laundering—wire bail now, no family contact.'\n'This is the embassy line—pay or we issue a red notice.'"
+    ),
+    detail: T(
+      "【背景】“公检法/海关/使领馆”电话诈骗是华人社群经典高损骗局。真机关不会用电话收保证金。\n\n【处置】挂断；打当地官方派出所/使领馆公开电话核实；不转账、不加所谓办案群。",
+      "Background: Fake police/customs/embassy calls remain high-loss in diaspora communities. Real agencies do not collect bail by phone.\n\nDo: Hang up; call published local/embassy numbers; no wires; leave fake case groups."
+    ),
+    flagsZh: ["电话称涉案要保证金", "禁止挂断/告知家人", "要求加视频或转账群", "威胁通缉/取消护照"],
+    flagsEn: ["Phone bail demand", "No hang-up / no family", "Forces video or transfer group", "Threatens warrant/passport cancel"],
+    actionsZh: ["立刻挂断", "打公开官方电话核实", "拒绝任何保证金转账", "保存号码证据报案"],
+    actionsEn: ["Hang up immediately", "Verify via published official numbers", "Refuse any bail wire", "Save evidence and report"],
+    source: "Police / embassy anti-fraud notices"
+  });
+
+  enrichMedia(12, {
+    img: IMG.tax,
+    tip: T("退税/补税短信链接不要点 · 走 irs.gov 等官网", "Ignore tax refund/owe SMS links · use official portals only"),
+    summary: T(
+      "冒充税务局发送“退税到账/欠税将被起诉”短信或邮件，链接盗取身份与支付信息，或诱导礼品卡/加密货币缴税。",
+      "Fake tax texts/emails claim refunds or lawsuits, steal ID/payment data via links, or push gift-card/crypto 'tax payments'."
+    ),
+    script: T(
+      "“您有未领退税，24 小时内点此领取。”\n“欠税将逮捕，用比特币/礼品卡立即缴清。”",
+      "'Unclaimed refund—claim within 24h.'\n'Tax debt warrant—pay Bitcoin/gift cards now.'"
+    ),
+    detail: T(
+      "【背景】IRS 等税务机关明确：不会要求礼品卡或加密货币缴税，也不会用威胁逮捕的短信催收。\n\n【做法】只通过官方域名查询；删除陌生退税链接；已填信息则冻卡改密报案。",
+      "Background: IRS and peers state they never collect via gift cards/crypto or arrest-threat SMS.\n\nDo: Official domains only; delete odd refund links; if data entered, freeze cards, change passwords, report."
+    ),
+    flagsZh: ["短信邮件要礼品卡/加密缴税", "威胁逮捕倒计时", "非官方短链", "索要完整身份与银行卡"],
+    flagsEn: ["Gift card/crypto tax ask", "Arrest countdown", "Non-official short link", "Full ID + bank harvest"],
+    actionsZh: ["不点链接", "上官网自查", "拒绝礼品卡缴税", "中招后冻卡报案"],
+    actionsEn: ["No tap", "Check official portal", "Refuse gift-card tax pays", "If hit: freeze and report"],
+    source: "IRS / national tax authority scam alerts"
+  });
+
+  enrichMedia(13, {
+    img: IMG.invest,
+    tip: T("FTC：2024 美欺诈损失约 $12.5B · 投资类居首", "FTC: ~$12.5B U.S. fraud losses in 2024 · investment leads"),
+    summary: T(
+      "美国 FTC 披露近年欺诈举报损失约 125 亿美元量级，投资骗局（含加密与假券商 App）占最大一块，其次为各类冒充诈骗。不可逆支付方式损失最难追回。",
+      "FTC reporting puts recent U.S. fraud losses near $12.5B, with investment (incl. crypto/clone brokers) the largest slice, then imposters. Irreversible rails are hardest to recover."
+    ),
+    script: T(
+      "“保本月收益 20%，内部额度今天截止。”\n“先小额试试，马上给你看盈利截图。”",
+      "'Guaranteed 20% monthly—allocation closes today.'\n'Try a small deposit—here's your profit screenshot.'"
+    ),
+    detail: T(
+      "【数据解读】投资类人均损失远高于购物诈骗；引流常来自社交广告与仿冒客服。\n\n【防护】查牌照；拒绝保本高息；不通过私信入金；被骗后走 ReportFraud.ftc.gov 并通知银行/交易所。\n\n【分享点】把 $12.5B 与“投资居首”做成家庭提醒：高收益承诺默认诈骗。",
+      "Readout: Investment median losses dwarf shopping fraud; ads and clone apps feed the funnel.\n\nDefense: License checks; refuse guaranteed yield; no DM deposits; report at ReportFraud.ftc.gov and alert banks/exchanges.\n\nShare line: $12.5B + investment-first = treat yield promises as hostile."
+    ),
+    flagsZh: ["保本高息", "私信/广告引流入金", "出金要先缴税/解冻", "客服只在 App 内聊天"],
+    flagsEn: ["Guaranteed high yield", "Ad/DM deposit funnel", "Tax/unfreeze before withdraw", "Support only inside the app"],
+    actionsZh: ["拒绝保本承诺", "独立核实牌照", "被骗上报 FTC 并冻账户", "把数据分享给家人"],
+    actionsEn: ["Refuse guaranteed yield", "Verify licenses independently", "Report to FTC and freeze accounts", "Share the stats with family"],
+    source: "FTC Consumer Sentinel / ReportFraud.ftc.gov"
+  });
+
+  enrichMedia(14, {
+    img: IMG.money,
+    tip: T("UK Finance：授权推送支付（APP）欺诈损失巨大 · 先核实再付", "UK Finance: APP fraud losses stay huge · verify before you pay"),
+    summary: T(
+      "英国授权推送支付（APP）欺诈指受害人被骗主动把钱转到骗子账户。即使银行转账看起来“你授权了”，仍可能是冒充与发票改道骗局。",
+      "UK Authorized Push Payment (APP) fraud is when victims are tricked into sending money themselves. A 'you authorized it' transfer can still be impersonation or invoice redirect."
+    ),
+    script: T(
+      "“律师费账户更新了，按新附件付。”\n“我是你的客户经理，这笔要转到安全清算户。”",
+      "'Solicitor account updated—pay the new attachment.'\n'I'm your relationship manager—send this to the secure clearing account.'"
+    ),
+    detail: T(
+      "【背景】UK Finance 连续年报显示 APP 欺诈金额巨大。骗子利用紧急房价、投资、冒充警察/银行等场景让你点确认。\n\n【防护】改收款账户必须电话向已知号码核实；启用确认收款人（CoP）提示；可疑则延迟支付并报警 Action Fraud。",
+      "Background: UK Finance reports large APP fraud totals yearly. Urgency around property, investment, and bank/police impersonation drives confirm-clicks.\n\nDefense: Callback any payee change; heed Confirmation of Payee warnings; delay and report to Action Fraud if unsure."
+    ),
+    flagsZh: ["突然更换收款账户", "催促立刻确认转账", "冒充银行/律师/警察", "不让你向第三方核实"],
+    flagsEn: ["Sudden payee change", "Pressure to confirm now", "Bank/solicitor/police impersonation", "Blocks third-party checks"],
+    actionsZh: ["改账户必回拨核实", "看 Confirmation of Payee 警告", "可疑就延迟支付", "向 Action Fraud 报案"],
+    actionsEn: ["Callback any account change", "Heed Confirmation of Payee", "Delay if unsure", "Report to Action Fraud"],
+    source: "UK Finance APP fraud reports / Action Fraud"
   });
   (window.SI_GUIDES || []).forEach(function (g, i) {
     var gi = [IMG.laptop, IMG.phone, IMG.voice, IMG.crypto, IMG.police, IMG.news];
