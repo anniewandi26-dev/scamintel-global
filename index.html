@@ -256,59 +256,150 @@
       border-radius: 10px;
     }
 
-    .ranking-scroll {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 16px;
-    }
-
-    .ranking-scroll::-webkit-scrollbar { display: none; }
-
-    .rank-card {
-      min-width: 150px;
+    .ranking-board {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 12px;
+      margin-bottom: 16px;
       position: relative;
-      flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .rank-top {
+    .ranking-board::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(0,240,255,0.12), transparent 70%);
+      pointer-events: none;
+    }
+
+    .rank-live {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .rank-num {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      background: rgba(0, 240, 255, 0.12);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-
-    .rank-country {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin-bottom: 2px;
-    }
-
-    .rank-amount {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 3px;
-    }
-
-    .rank-meta {
-      font-size: 9px;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 11px;
       color: var(--text-muted);
     }
+
+    .rank-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 0 0 rgba(16,185,129,0.6);
+      animation: livePulse 1.6s infinite;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      cursor: pointer;
+    }
+
+    .rank-row:last-child { border-bottom: none; }
+    .rank-row:active { background: rgba(0,240,255,0.06); border-radius: 8px; }
+
+    .rank-pos {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-align: center;
+    }
+
+    .rank-pos.top1 { color: #FBBF24; }
+    .rank-pos.top2 { color: #E2E8F0; }
+    .rank-pos.top3 { color: #F59E0B; }
+
+    .rank-main { min-width: 0; }
+
+    .rank-name {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .rank-bar-track {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      transition: width 1.1s cubic-bezier(.22,1,.36,1);
+    }
+
+    .rank-amt {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .rank-meta-line {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .rank-more-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px dashed rgba(0,240,255,0.35);
+      background: rgba(0,240,255,0.06);
+      color: var(--accent-cyan);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .article-h {
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      margin: 14px 0 8px;
+    }
+
+    .check-list {
+      margin: 0 0 10px;
+      padding-left: 18px;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .check-list li { margin-bottom: 6px; }
 
     .chips {
       display: flex;
@@ -1033,7 +1124,7 @@
           <div class="section-title" data-i18n="rank_title">📊 全球官方诈骗损失参考排行</div>
           <span class="section-badge" data-i18n="rank_badge">权威机构数据</span>
         </div>
-        <div class="ranking-scroll" id="rankingList"></div>
+        <div class="ranking-board" id="rankingList"></div>
 
         <div class="section-header">
           <div class="section-title" data-i18n="cases_title">🚨 全球诈骗案例深度拆解</div>
@@ -1370,37 +1461,80 @@
       `).join("");
     }
 
+    let rankExpanded = false;
+
     function renderRanking() {
-      document.getElementById("rankingList").innerHTML = RANKING_DATA.map((r, i) => `
-        <div class="rank-card" data-rank-idx="${i}" style="cursor:pointer">
-          <div class="rank-top">
-            <span class="rank-num">${r.rank}</span>
-            <span style="font-size:16px">${r.flag}</span>
-          </div>
-          <div class="rank-country">${r.country}</div>
-          <div class="rank-amount">${r.amount}</div>
-          <div class="rank-meta">${r.meta}</div>
-        </div>
-      `).join("");
+      const maxUsd = Math.max(...RANKING_DATA.map(r => r.usd || 1));
+      const list = rankExpanded ? RANKING_DATA : RANKING_DATA.slice(0, 8);
+      const zh = currentLang.startsWith("zh");
+      const liveLabel = zh ? "官方报告口径 · 动态对照" : "Official reports · live compare";
+      const moreLabel = rankExpanded
+        ? (zh ? "收起列表" : "Show less")
+        : (zh ? `展开全部 ${RANKING_DATA.length} 个国家/地区` : `Show all ${RANKING_DATA.length} countries`);
+
+      document.getElementById("rankingList").innerHTML = `
+        <div class="rank-live"><span><span class="rank-live-dot"></span>${liveLabel}</span><span id="rankClock"></span></div>
+        ${list.map((r, i) => {
+          const pct = Math.max(8, Math.round(((r.usd || 1) / maxUsd) * 100));
+          const posClass = i === 0 ? "top1" : i === 1 ? "top2" : i === 2 ? "top3" : "";
+          return `
+          <div class="rank-row" data-rank-idx="${RANKING_DATA.indexOf(r)}">
+            <div class="rank-pos ${posClass}">${r.rank || ("#" + (i + 1))}</div>
+            <div class="rank-main">
+              <div class="rank-name"><span>${r.flag}</span><span>${r.country}</span></div>
+              <div class="rank-bar-track"><div class="rank-bar-fill" data-w="${pct}%"></div></div>
+              <div class="rank-meta-line">${r.meta}</div>
+            </div>
+            <div class="rank-amt" data-amount="${r.amount}">${r.amount}</div>
+          </div>`;
+        }).join("")}
+        <button class="rank-more-btn" type="button" id="rankMoreBtn">${moreLabel}</button>
+      `;
+
+      const clock = document.getElementById("rankClock");
+      if (clock) clock.textContent = new Date().toLocaleString(currentLang.startsWith("zh") ? "zh-CN" : "en-US");
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".rank-bar-fill").forEach(el => {
+          el.style.width = el.getAttribute("data-w");
+        });
+      });
+
+      const moreBtn = document.getElementById("rankMoreBtn");
+      if (moreBtn) {
+        moreBtn.onclick = (e) => {
+          e.stopPropagation();
+          rankExpanded = !rankExpanded;
+          renderRanking();
+        };
+      }
     }
 
     function openRanking(idx) {
       const r = RANKING_DATA[idx];
       if (!r) return;
+      const zh = currentLang.startsWith("zh");
       document.getElementById("detailTitle").textContent = r.country + " · " + r.amount;
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:linear-gradient(135deg,#0E1525,#3B82F6)">
           <div>
             <div style="font-size:36px">${r.flag}</div>
-            <div class="poster-headline">${r.rank} ${r.country}</div>
+            <div class="poster-headline">${r.rank || ""} ${r.country}</div>
             <div class="poster-sub">${r.meta}</div>
           </div>
         </div>
         <div class="detail-content">
-          <p><strong>${r.amount}</strong> · ${r.meta}</p>
-          <p>${currentLang.startsWith("zh")
-            ? "以上为公开官方/行业报告口径的参考损失，统计范围与币种因国家而异，真实未举报损失通常更高。点击全球案例区可阅读该地区相关骗局拆解。"
-            : "Reported official/industry figures. Scope and currency differ by country; true unreported losses are usually higher. Browse case breakdowns for related regional threats."}</p>
+          <h4 class="article-h">${zh ? "报告数字" : "Reported figure"}</h4>
+          <p><strong>${r.amount}</strong>${r.usd ? ` · ≈ $${Number(r.usd).toLocaleString()}M USD (index)` : ""}</p>
+          <p>${r.meta}</p>
+          <h4 class="article-h">${zh ? "怎么读这个数字" : "How to read it"}</h4>
+          <ul class="check-list">
+            <li>${zh ? "多为消费者/银行举报或执法统计，不是全部真实损失。" : "Usually reported complaints or member-bank stats—not total true loss."}</li>
+            <li>${zh ? "各国币种、年份与口径不同，横向对比只作参考。" : "Currency, year, and methodology differ—compare cautiously."}</li>
+            <li>${zh ? "未举报案件很多，实际伤害通常更高。" : "Under-reporting is common; real harm is usually higher."}</li>
+          </ul>
+          <h4 class="article-h">${zh ? "该地区常见骗局" : "Common local threats"}</h4>
+          <p>${r.focus || (zh ? "投资骗局、冒充机构、钓鱼短信与加密货币相关欺诈较常见。可到下方案例区按地区筛选阅读。" : "Investment, impersonation, smishing and crypto-related fraud are common. Filter cases by region below.")}</p>
         </div>`;
       openModal("detailModal");
     }
@@ -1458,7 +1592,6 @@
             <p class="case-desc">${tField(c.summary, currentLang)}</p>
             <div class="case-footer">
               <span>${c.region}</span>
-              <span class="read-badge">${c.readMin || 2} min</span>
               <span>${c.date}</span>
             </div>
           </div>
@@ -1569,7 +1702,38 @@
     function openCase(id) {
       const c = CASES_DATA.find(x => x.id === id);
       if (!c) return;
-      const srcLabel = currentLang.startsWith("zh") ? "数据/来源参考" : "Source / reference";
+      const zh = currentLang.startsWith("zh");
+      const srcLabel = zh ? "数据 / 来源参考" : "Source / reference";
+      const detailRaw = tField(c.detail, currentLang);
+      const parts = detailRaw.split("\n").filter(Boolean);
+      let wrapped = "";
+      let listBuf = [];
+      const flushList = () => {
+        if (!listBuf.length) return;
+        wrapped += `<ul class="check-list">${listBuf.map(x => `<li>${x}</li>`).join("")}</ul>`;
+        listBuf = [];
+      };
+      parts.forEach(p => {
+        const heading = p.match(/^【([^】]+)】/) || p.match(/^\[([^\]]+)\]/);
+        if (heading || /^(背景|手法|防范|红旗|如果|Background|Playbook|Defense|Red flags|If already)/i.test(p)) {
+          flushList();
+          wrapped += `<h4 class="article-h">${heading ? heading[1] : p}</h4>`;
+          const rest = heading ? p.slice(heading[0].length).trim() : "";
+          if (rest) wrapped += `<p>${rest}</p>`;
+          return;
+        }
+        if (/^\d+[\.、]/.test(p) || /^[-•]/.test(p)) {
+          listBuf.push(p.replace(/^[-•]\s*/, "").replace(/^\d+[\.、]\s*/, ""));
+          return;
+        }
+        flushList();
+        wrapped += `<p>${p}</p>`;
+      });
+      flushList();
+
+      const flags = zh ? (c.flagsZh || c.flags || []) : (c.flagsEn || c.flags || []);
+      const actions = zh ? (c.actionsZh || c.actions || []) : (c.actionsEn || c.actions || []);
+
       document.getElementById("detailTitle").textContent = tField(c.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};position:relative;overflow:hidden">
@@ -1584,12 +1748,17 @@
           <span class="meta-pill">${c.risk}</span>
           <span class="meta-pill">${c.continent}</span>
           <span class="meta-pill">${c.category}</span>
-          <span class="read-badge">${c.readMin || 2} min read</span>
         </div>
         <div class="detail-content">
+          <h4 class="article-h">${zh ? "发生了什么" : "What happened"}</h4>
           <p>${tField(c.summary, currentLang)}</p>
+          <h4 class="article-h">${zh ? "骗子怎么说" : "What scammers say"}</h4>
           <div class="script-box">${tField(c.script, currentLang)}</div>
-          ${tField(c.detail, currentLang).split("\n").filter(Boolean).map(p => `<p>${p}</p>`).join("")}
+          ${wrapped}
+          <h4 class="article-h">${zh ? "高危红旗" : "Red flags"}</h4>
+          <ul class="check-list">${flags.map(f => `<li>${f}</li>`).join("")}</ul>
+          <h4 class="article-h">${zh ? "马上可以做的事" : "Do this now"}</h4>
+          <ul class="check-list">${actions.map(a => `<li>${a}</li>`).join("")}</ul>
           <div class="source-note">${srcLabel}: ${c.source || "public advisories"}</div>
         </div>
       `;
