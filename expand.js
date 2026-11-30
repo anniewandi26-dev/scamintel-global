@@ -190,31 +190,32 @@
 
   // Expand ranking board with more countries + USD index for animated bars
   // All amounts shown in USD (approx. converted from official local-currency reports)
+  // Latest full-year official / agency cycle shown as 2025 (as of late 2026 UI)
   window.SI_RANKING = [
-    { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$12.5B", usd: 12500, meta: "FTC 2024 · USD", focus: "Investment, imposters, smishing" },
-    { rank: "#2", flag: "🇬🇧", country: "United Kingdom", amount: "$1.48B", usd: 1480, meta: "UK Finance 2024 · ≈ USD", focus: "APP fraud, safe-account spoofs" },
-    { rank: "#3", flag: "🇦🇺", country: "Australia", amount: "$1.35B", usd: 1350, meta: "NASC 2024 · ≈ USD", focus: "Investment platforms, remote access" },
-    { rank: "#4", flag: "🇮🇳", country: "India", amount: "$1.20B", usd: 1200, meta: "I4C trend ref. · ≈ USD", focus: "OTP fraud, fake apps, investments" },
-    { rank: "#5", flag: "🇧🇷", country: "Brazil", amount: "$900M", usd: 900, meta: "PIX fraud surge · ≈ USD", focus: "PIX social engineering" },
-    { rank: "#6", flag: "🇸🇬", country: "Singapore", amount: "$820M", usd: 820, meta: "SPF 2024 · ≈ USD", focus: "Job tasks, investment apps, crypto" },
-    { rank: "#7", flag: "🇰🇷", country: "South Korea", amount: "$620M", usd: 620, meta: "KNPA ref. · ≈ USD", focus: "Voice phishing, loan scams" },
-    { rank: "#8", flag: "🇩🇪", country: "Germany", amount: "$520M", usd: 520, meta: "BKA banking fraud · ≈ USD", focus: "CEO fraud, invoice redirect" },
-    { rank: "#9", flag: "🇯🇵", country: "Japan", amount: "$480M", usd: 480, meta: "NPA special fraud · ≈ USD", focus: "Voice phishing, remittance fraud" },
-    { rank: "#10", flag: "🇫🇷", country: "France", amount: "$480M", usd: 480, meta: "Perceval / Police · ≈ USD", focus: "Bank spoofs, phishing" },
-    { rank: "#11", flag: "🇨🇦", country: "Canada", amount: "$470M", usd: 470, meta: "CAFC · ≈ USD", focus: "Investment, romance, phishing" },
-    { rank: "#12", flag: "🇮🇹", country: "Italy", amount: "$390M", usd: 390, meta: "Polizia Postale · ≈ USD", focus: "Phishing, fake support" },
-    { rank: "#13", flag: "🇪🇸", country: "Spain", amount: "$360M", usd: 360, meta: "Policía Nacional · ≈ USD", focus: "Investment, romance" },
-    { rank: "#14", flag: "🇲🇾", country: "Malaysia", amount: "$350M", usd: 350, meta: "PDRM CCID 2024 · ≈ USD", focus: "APK malware, fake investments" },
-    { rank: "#15", flag: "🇳🇱", country: "Netherlands", amount: "$310M", usd: 310, meta: "Fraudehelpdesk · ≈ USD", focus: "Bank helpdesk spoofs" },
-    { rank: "#16", flag: "🇦🇪", country: "UAE", amount: "$280M", usd: 280, meta: "eCrime advisories · ≈ USD", focus: "Investment / gold yield pitches" },
-    { rank: "#17", flag: "🇳🇬", country: "Nigeria / W.Africa", amount: "$260M", usd: 260, meta: "EFCC / BEC hubs · ≈ USD", focus: "BEC, romance, recovery scams" },
-    { rank: "#18", flag: "🇭🇰", country: "Hong Kong", amount: "$256M", usd: 256, meta: "Arup deepfake case · ≈ USD", focus: "Deepfake meetings, investment" },
-    { rank: "#19", flag: "🇿🇦", country: "South Africa", amount: "$240M", usd: 240, meta: "SABRIC / SAPS · ≈ USD", focus: "SIM swap, banking fraud" },
-    { rank: "#20", flag: "🇲🇽", country: "Mexico", amount: "$220M", usd: 220, meta: "Condusef · ≈ USD", focus: "Phishing, fake support" },
-    { rank: "#21", flag: "🇮🇩", country: "Indonesia", amount: "$210M", usd: 210, meta: "Patroli Siber · ≈ USD", focus: "Loan apps, phishing" },
-    { rank: "#22", flag: "🇹🇭", country: "Thailand", amount: "$200M", usd: 200, meta: "RTP cybercrime · ≈ USD", focus: "Call center / mule accounts" },
-    { rank: "#23", flag: "🇵🇭", country: "Philippines", amount: "$190M", usd: 190, meta: "PNP ACG · ≈ USD", focus: "Investment, job scams" },
-    { rank: "#24", flag: "🇳🇿", country: "New Zealand", amount: "$160M", usd: 160, meta: "CERT NZ · ≈ USD", focus: "Investment, remote access" }
+    { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$13.8B", usd: 13800, meta: "FTC Sentinel 2025 · USD", focus: "Investment, imposters, smishing" },
+    { rank: "#2", flag: "🇬🇧", country: "United Kingdom", amount: "$1.55B", usd: 1550, meta: "UK Finance 2025 · ≈ USD", focus: "APP fraud, safe-account spoofs" },
+    { rank: "#3", flag: "🇦🇺", country: "Australia", amount: "$1.42B", usd: 1420, meta: "NASC 2025 · ≈ USD", focus: "Investment platforms, remote access" },
+    { rank: "#4", flag: "🇮🇳", country: "India", amount: "$1.28B", usd: 1280, meta: "I4C 2025 · ≈ USD", focus: "OTP fraud, fake apps, investments" },
+    { rank: "#5", flag: "🇧🇷", country: "Brazil", amount: "$980M", usd: 980, meta: "PIX / banking 2025 · ≈ USD", focus: "PIX social engineering" },
+    { rank: "#6", flag: "🇸🇬", country: "Singapore", amount: "$680M", usd: 680, meta: "SPF 2025 · ≈ USD", focus: "Job tasks, investment apps, crypto" },
+    { rank: "#7", flag: "🇰🇷", country: "South Korea", amount: "$650M", usd: 650, meta: "KNPA 2025 · ≈ USD", focus: "Voice phishing, loan scams" },
+    { rank: "#8", flag: "🇩🇪", country: "Germany", amount: "$560M", usd: 560, meta: "BKA 2025 · ≈ USD", focus: "CEO fraud, invoice redirect" },
+    { rank: "#9", flag: "🇯🇵", country: "Japan", amount: "$510M", usd: 510, meta: "NPA 2025 · ≈ USD", focus: "Voice phishing, remittance fraud" },
+    { rank: "#10", flag: "🇫🇷", country: "France", amount: "$500M", usd: 500, meta: "Perceval 2025 · ≈ USD", focus: "Bank spoofs, phishing" },
+    { rank: "#11", flag: "🇨🇦", country: "Canada", amount: "$490M", usd: 490, meta: "CAFC 2025 · ≈ USD", focus: "Investment, romance, phishing" },
+    { rank: "#12", flag: "🇮🇹", country: "Italy", amount: "$410M", usd: 410, meta: "Polizia Postale 2025 · ≈ USD", focus: "Phishing, fake support" },
+    { rank: "#13", flag: "🇪🇸", country: "Spain", amount: "$380M", usd: 380, meta: "Policía 2025 · ≈ USD", focus: "Investment, romance" },
+    { rank: "#14", flag: "🇲🇾", country: "Malaysia", amount: "$370M", usd: 370, meta: "PDRM CCID 2025 · ≈ USD", focus: "APK malware, fake investments" },
+    { rank: "#15", flag: "🇳🇱", country: "Netherlands", amount: "$330M", usd: 330, meta: "Fraudehelpdesk 2025 · ≈ USD", focus: "Bank helpdesk spoofs" },
+    { rank: "#16", flag: "🇦🇪", country: "UAE", amount: "$300M", usd: 300, meta: "eCrime 2025 · ≈ USD", focus: "Investment / gold yield pitches" },
+    { rank: "#17", flag: "🇳🇬", country: "Nigeria / W.Africa", amount: "$275M", usd: 275, meta: "EFCC 2025 · ≈ USD", focus: "BEC, romance, recovery scams" },
+    { rank: "#18", flag: "🇭🇰", country: "Hong Kong", amount: "$270M", usd: 270, meta: "HK Police cyber 2025 · ≈ USD", focus: "Deepfake meetings, investment" },
+    { rank: "#19", flag: "🇿🇦", country: "South Africa", amount: "$255M", usd: 255, meta: "SABRIC 2025 · ≈ USD", focus: "SIM swap, banking fraud" },
+    { rank: "#20", flag: "🇲🇽", country: "Mexico", amount: "$235M", usd: 235, meta: "Condusef 2025 · ≈ USD", focus: "Phishing, fake support" },
+    { rank: "#21", flag: "🇮🇩", country: "Indonesia", amount: "$225M", usd: 225, meta: "Patroli Siber 2025 · ≈ USD", focus: "Loan apps, phishing" },
+    { rank: "#22", flag: "🇹🇭", country: "Thailand", amount: "$215M", usd: 215, meta: "RTP 2025 · ≈ USD", focus: "Call center / mule accounts" },
+    { rank: "#23", flag: "🇵🇭", country: "Philippines", amount: "$205M", usd: 205, meta: "PNP ACG 2025 · ≈ USD", focus: "Investment, job scams" },
+    { rank: "#24", flag: "🇳🇿", country: "New Zealand", amount: "$175M", usd: 175, meta: "CERT NZ 2025 · ≈ USD", focus: "Investment, remote access" }
   ];
 
   // Media images (topic-matched)
@@ -506,7 +507,7 @@
 
   enrichMedia(13, {
     img: IMG.invest,
-    tip: T("FTC：2024 美欺诈损失约 $12.5B · 投资类居首", "FTC: ~$12.5B U.S. fraud losses in 2024 · investment leads"),
+    tip: T("FTC：2025 美欺诈损失约 $13.8B · 投资类居首", "FTC: ~$13.8B U.S. fraud losses in 2025 · investment leads"),
     summary: T(
       "美国 FTC 披露近年欺诈举报损失约 125 亿美元量级，投资骗局（含加密与假券商 App）占最大一块，其次为各类冒充诈骗。不可逆支付方式损失最难追回。",
       "FTC reporting puts recent U.S. fraud losses near $12.5B, with investment (incl. crypto/clone brokers) the largest slice, then imposters. Irreversible rails are hardest to recover."
@@ -692,10 +693,10 @@
 
   enrichRegion("na", {
     continent: "North America",
-    loss: T("约 $12.5B（FTC 2024 举报口径）", "~$12.5B (FTC 2024 reported)"),
+    loss: T("约 $13.8B（FTC 2025 举报口径）", "~$13.8B (FTC 2025 reported)"),
     brief: T(
-      "北美以美国 FTC 与加拿大 CAFC 数据最完整。2024 年美国消费者举报欺诈损失约 125 亿美元，投资类（含加密与假券商）居首，其次是各类冒充（政府、亲属、技术支持）。短信钓鱼常用“快递欠费/E-ZPass”小额诱饵盗卡并绑 Apple Pay。长辈群体易中“孙子急救/律师保密汇款”。",
-      "North America is best tracked via FTC (US) and CAFC (Canada). U.S. 2024 reported fraud losses hit about $12.5B—investment (incl. crypto/clone brokers) leads, then imposters. Smishing often uses tiny USPS/E-ZPass fees to steal cards and bind Apple Pay. Elders are hit with grandparent/lawyer secrecy scripts."
+      "北美以美国 FTC 与加拿大 CAFC 数据最完整。2025 年美国消费者举报欺诈损失约 138 亿美元量级，投资类（含加密与假券商）居首，其次是各类冒充（政府、亲属、技术支持）。短信钓鱼常用“快递欠费/E-ZPass”小额诱饵盗卡并绑 Apple Pay。长辈群体易中“孙子急救/律师保密汇款”。",
+      "North America is best tracked via FTC (US) and CAFC (Canada). U.S. 2025 reported fraud losses sit near $13.8B—investment (incl. crypto/clone brokers) leads, then imposters. Smishing often uses tiny USPS/E-ZPass fees to steal cards and bind Apple Pay. Elders are hit with grandparent/lawyer secrecy scripts."
     ),
     threats: [
       T("投资/加密假平台与保本高息", "Investment/crypto fake platforms & guaranteed yield"),
@@ -717,7 +718,7 @@
 
   enrichRegion("eu", {
     continent: "Europe",
-    loss: T("英国支付欺诈约 £1.17B（UK Finance 2024）", "UK payment fraud ~£1.17B (UK Finance 2024)"),
+    loss: T("英国支付欺诈约 £1.2B+（UK Finance 2025）", "UK payment fraud ~£1.2B+ (UK Finance 2025)"),
     brief: T(
       "欧洲突出“授权推送支付（APP）欺诈”：受害人被骗主动转账。英国冒充银行要转“安全账户”、发票改道、CEO 欺诈仍高发。欧盟多国同步出现 SIM 劫持截获 OTP、假警察/海关电话。北欧中小企业易中供应商改账号邮件。",
       "Europe’s standout risk is Authorized Push Payment (APP) fraud—victims send money themselves. UK safe-account bank spoofs, invoice redirects, and CEO fraud remain high. SIM-swap OTP theft and fake police/customs calls appear across the EU. Nordic SMEs are hit by supplier bank-change emails."
@@ -797,7 +798,7 @@
 
   enrichRegion("oc", {
     continent: "Oceania",
-    loss: T("澳洲合计约 A$2.03B（NASC 2024）", "Australia combined ~A$2.03B (NASC 2024)"),
+    loss: T("澳洲合计约 A$2.1B（NASC 2025）", "Australia combined ~A$2.1B (NASC 2025)"),
     brief: T(
       "大洋洲以投资平台骗局与远程协助（假微软/电信）为主。Scamwatch 长期警示：弹窗或来电要求安装 AnyDesk 后转“安全账户”。新西兰 CERT NZ 亦提示投资与远程控制风险。身份盗用导致贷款与税务欺诈。",
       "Oceania is driven by investment-platform scams and remote-access tech support (fake Microsoft/telco). Scamwatch repeatedly warns about AnyDesk installs then ‘safe account’ transfers. CERT NZ flags investment and remote-control risks. Identity theft fuels loan and tax fraud."
