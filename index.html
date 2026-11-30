@@ -2148,10 +2148,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260330j"></script>
-  <script src="expand.js?v=20260330j"></script>
-  <script src="domains.js?v=20260330j"></script>
-  <script src="i18n-ui.js?v=20260330j"></script>
+  <script src="data.js?v=20260330k"></script>
+  <script src="expand.js?v=20260330k"></script>
+  <script src="domains.js?v=20260330k"></script>
+  <script src="i18n-ui.js?v=20260330k"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
@@ -2685,10 +2685,250 @@
       if (lang.startsWith("zh") && obj["zh-CN"]) return obj["zh-CN"];
       const short = lang.slice(0, 2);
       if (obj[short]) return obj[short];
-      // Non-Chinese UI languages: prefer English case/media body text
       if (!lang.startsWith("zh")) return obj.en || obj["zh-CN"] || Object.values(obj)[0] || "";
       return obj["zh-CN"] || obj.en || Object.values(obj)[0] || "";
     }
+
+    // --- Full-site content localization (posters / cases / guides follow IP language) ---
+    const TX_CACHE_KEY = "si_tx_cache_v3";
+    let txCache = {};
+    try { txCache = JSON.parse(localStorage.getItem(TX_CACHE_KEY) || "{}") || {}; } catch (e) { txCache = {}; }
+    let txSaveTimer = 0;
+    function txSave() {
+      clearTimeout(txSaveTimer);
+      txSaveTimer = setTimeout(() => {
+        try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(txCache)); } catch (e) { /* quota */ }
+      }, 400);
+    }
+    function txKey(lang, text) { return lang + "::" + text; }
+    function txGet(lang, text) {
+      if (!text) return text;
+      const hit = txCache[txKey(lang, text)];
+      return hit == null ? null : hit;
+    }
+    function txSet(lang, text, out) {
+      if (!text || out == null) return out;
+      txCache[txKey(lang, text)] = out;
+      txSave();
+      return out;
+    }
+    function tlCode(lang) {
+      if (lang === "zh-CN") return "zh-CN";
+      if (lang === "zh-TW") return "zh-TW";
+      if (lang === "tl") return "tl";
+      if (lang === "he") return "iw";
+      if (lang === "my") return "my";
+      return (lang || "en").slice(0, 2);
+    }
+    function tPair(zhText, enText) {
+      const lang = currentLang || "en";
+      if (lang.startsWith("zh")) return zhText;
+      if (lang === "en") return enText;
+      const cached = txGet(lang, enText);
+      return cached != null ? cached : enText;
+    }
+    function listLocalized(item, zhKey, enKey, fallbackKey) {
+      const zhArr = (item && item[zhKey]) || [];
+      const enArr = (item && item[enKey]) || (fallbackKey && item ? item[fallbackKey] : null) || [];
+      const lang = currentLang || "en";
+      if (lang.startsWith("zh")) return zhArr.length ? zhArr : enArr;
+      if (lang === "en") return enArr.length ? enArr : zhArr;
+      if (item && item._lists && item._lists[lang] && item._lists[lang][enKey]) {
+        return item._lists[lang][enKey];
+      }
+      return enArr.length ? enArr : zhArr;
+    }
+    async function translateText(text, lang, srcLang) {
+      const raw = String(text == null ? "" : text);
+      if (!raw.trim()) return raw;
+      if (lang === "en" || lang.startsWith("zh")) return raw;
+      const cached = txGet(lang, raw);
+      if (cached != null) return cached;
+      const tl = tlCode(lang);
+      const sl = srcLang || "en";
+      function parseGtx(j) {
+        const out = ((j && j[0]) || []).map(function (row) { return row[0]; }).join("");
+        if (!out) throw new Error("gtx-empty");
+        return out;
+      }
+      const gtxUrl = function (q) {
+        return "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + encodeURIComponent(sl) + "&tl=" + encodeURIComponent(tl) + "&dt=t&q=" + encodeURIComponent(q);
+      };
+      const endpoints = [
+        async (q) => {
+          const r = await fetch(gtxUrl(q));
+          if (!r.ok) throw new Error("gtx");
+          return parseGtx(await r.json());
+        },
+        async (q) => {
+          // CORS fallback proxy for browsers that block Google translate endpoint
+          const url = "https://api.allorigins.win/raw?url=" + encodeURIComponent(gtxUrl(q));
+          const r = await fetch(url);
+          if (!r.ok) throw new Error("gtx-proxy");
+          return parseGtx(JSON.parse(await r.text()));
+        },
+        async (q) => {
+          const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(q) + "&langpair=" + encodeURIComponent(sl + "|" + tl);
+          const r = await fetch(url);
+          if (!r.ok) throw new Error("mymemory");
+          const j = await r.json();
+          const out = j && j.responseData && j.responseData.translatedText;
+          if (!out || /MYMEMORY WARNING/i.test(out)) throw new Error("mymemory-limit");
+          return out;
+        }
+      ];
+      // Chunk long bodies so URL APIs stay under limits
+      const parts = raw.length > 900 ? raw.split(/\n+/).filter(Boolean) : [raw];
+      const translatedParts = [];
+      for (let i = 0; i < parts.length; i++) {
+        let piece = parts[i];
+        let done = false;
+        for (let e = 0; e < endpoints.length && !done; e++) {
+          try {
+            const timed = Promise.race([
+              endpoints[e](piece),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))
+            ]);
+            piece = await timed;
+            done = true;
+          } catch (err) { /* next endpoint */ }
+        }
+        translatedParts.push(piece);
+      }
+      const out = translatedParts.join("\n");
+      return txSet(lang, raw, out);
+    }
+    async function mapPool(items, limit, worker) {
+      const ret = new Array(items.length);
+      let cursor = 0;
+      async function run() {
+        while (cursor < items.length) {
+          const i = cursor++;
+          ret[i] = await worker(items[i], i);
+        }
+      }
+      const n = Math.min(limit, Math.max(1, items.length));
+      await Promise.all(Array.from({ length: n }, () => run()));
+      return ret;
+    }
+    function queueBilingualField(jobs, fieldObj, lang) {
+      if (!fieldObj || typeof fieldObj !== "object" || fieldObj[lang]) return;
+      const src = fieldObj.en || fieldObj["zh-CN"];
+      if (!src) return;
+      jobs.push({
+        fieldObj: fieldObj,
+        lang: lang,
+        src: src,
+        sl: fieldObj.en ? "en" : "zh-CN"
+      });
+    }
+    function queueListField(jobs, item, zhKey, enKey, lang) {
+      if (!item) return;
+      item._lists = item._lists || {};
+      item._lists[lang] = item._lists[lang] || {};
+      if (item._lists[lang][enKey]) return;
+      const src = (item[enKey] && item[enKey].length) ? item[enKey] : (item[zhKey] || []);
+      if (!src.length) return;
+      jobs.push({
+        list: true,
+        item: item,
+        enKey: enKey,
+        lang: lang,
+        srcArr: src.slice(),
+        sl: (item[enKey] && item[enKey].length) ? "en" : "zh-CN"
+      });
+    }
+    let localizeToken = 0;
+    async function localizeSiteContent(lang, opts) {
+      opts = opts || {};
+      if (!lang || lang === "en" || lang.startsWith("zh")) return;
+      const token = ++localizeToken;
+      const deep = !!opts.deep;
+      const jobs = [];
+      const pairSeeds = [
+        "Reported figure", "How to read it", "Common local threats", "Bulletin", "What happened",
+        "What scammers say", "Red flags", "Do this now", "Case snapshot", "Source / reference",
+        "Why it is listed", "What to do now", "Fill scanner & analyze", "Browse deep cases",
+        "Regional intel overview", "Top scam types", "Country / area notes", "Defense tips",
+        "Where to get help", "Related case briefs (tap to read)", "No matching cases yet",
+        "Browse all cases for this region", "Filtered cases for this region",
+        "Shareable awareness poster. Core tip: ",
+        "Paste some text first.",
+        "Local heuristic only — not an official verdict. If you already sent money, contact your bank and police now.",
+        "Do not log in, approve wallets, or transfer funds",
+        "Verify official spelling; close suspicious links",
+        "Fill into the scanner below for rule-based checks",
+        "Freeze bank/payment/wallet first, then contact this channel",
+        "Use only this listed number/site—not popup/SMS numbers",
+        "Refuse any paid ‘fund recovery’ follow-up scam",
+        "Open official site", "Call now",
+        "Usually reported complaints or member-bank stats—not total true loss.",
+        "Currency, year, and methodology differ—compare cautiously.",
+        "Under-reporting is common; real harm is usually higher.",
+        "Investment, impersonation, smishing and crypto-related fraud are common. Filter cases by region below.",
+        "Language by location: "
+      ];
+      pairSeeds.forEach(function (s) {
+        if (txGet(lang, s) == null) jobs.push({ seed: true, lang: lang, src: s, sl: "en" });
+      });
+
+      (ALERTS_DATA || []).forEach(function (a) { queueBilingualField(jobs, a.text, lang); });
+      (REGIONS_DATA || []).forEach(function (r) {
+        ["name", "focus", "tip", "brief", "loss", "defense", "help"].forEach(function (k) { queueBilingualField(jobs, r[k], lang); });
+        (r.threats || []).forEach(function (t) { queueBilingualField(jobs, t, lang); });
+        (r.countries || []).forEach(function (c) {
+          queueBilingualField(jobs, c.name, lang);
+          queueBilingualField(jobs, c.note, lang);
+        });
+      });
+      (CASES_DATA || []).forEach(function (c) {
+        queueBilingualField(jobs, c.title, lang);
+        queueBilingualField(jobs, c.summary, lang);
+        queueBilingualField(jobs, c.script, lang);
+        if (deep) queueBilingualField(jobs, c.detail, lang);
+        queueListField(jobs, c, "flagsZh", "flagsEn", lang);
+        queueListField(jobs, c, "actionsZh", "actionsEn", lang);
+      });
+      (MEDIA_DATA || []).forEach(function (m) {
+        queueBilingualField(jobs, m.title, lang);
+        queueBilingualField(jobs, m.tip, lang);
+        queueBilingualField(jobs, m.summary, lang);
+        queueBilingualField(jobs, m.script, lang);
+        if (deep) queueBilingualField(jobs, m.detail, lang);
+        queueListField(jobs, m, "flagsZh", "flagsEn", lang);
+        queueListField(jobs, m, "actionsZh", "actionsEn", lang);
+      });
+      (GUIDES_DATA || []).forEach(function (g) {
+        ["badge", "title", "summary"].forEach(function (k) { queueBilingualField(jobs, g[k], lang); });
+        if (deep) queueBilingualField(jobs, g.body, lang);
+      });
+      (HOTLINES || []).forEach(function (h) {
+        queueBilingualField(jobs, h.when, lang);
+        queueBilingualField(jobs, h.prepare, lang);
+        queueBilingualField(jobs, h.tip, lang);
+      });
+      (typeof HOTLINE_REGIONS !== "undefined" ? HOTLINE_REGIONS : []).forEach(function (r) {
+        if (r && r.en && txGet(lang, r.en) == null) jobs.push({ seed: true, lang: lang, src: r.en, sl: "en" });
+      });
+
+      if (!jobs.length) return;
+
+      await mapPool(jobs, 4, async function (job) {
+        if (token !== localizeToken) return;
+        if (job.list) {
+          const out = [];
+          for (let i = 0; i < job.srcArr.length; i++) {
+            out.push(await translateText(job.srcArr[i], job.lang, job.sl));
+          }
+          job.item._lists[job.lang][job.enKey] = out;
+          return;
+        }
+        const translated = await translateText(job.src, job.lang, job.sl);
+        if (job.seed) return;
+        if (job.fieldObj) job.fieldObj[job.lang] = translated;
+      });
+    }
+
     let currentLang = localStorage.getItem("si_lang") || "en";
 
     // Country / territory → UI language (IP geolocation)
@@ -2887,17 +3127,16 @@
     }
 
     function contentLangBanner() {
-      if (currentLang.startsWith("zh") || currentLang === "en") return "";
-      const note = ui().content_lang_note || "Case details available in Chinese / English; UI follows your selected language.";
-      return `<p class="source-note" style="margin:0 0 10px;border:1px solid rgba(0,240,255,.25);border-radius:10px;padding:8px 10px;background:rgba(0,240,255,.06);color:#67E8F9">${note}</p>`;
+      // Full page (UI + posters + briefs) follows current/IP language — no ZH/EN-only note.
+      return "";
     }
 
     function readLabel() {
-      return ui().read_more || (currentLang.startsWith("zh") ? "点击阅读全文" : "Read full brief");
+      return ui().read_more || tPair("点击阅读全文", "Read full brief");
     }
 
     function briefLabel() {
-      return ui().read_brief || (currentLang.startsWith("zh") ? "查看详情" : "View details");
+      return ui().read_brief || tPair("查看详情", "View details");
     }
 
     function showToast(msg) {
@@ -2931,7 +3170,7 @@
       renderAll();
     }
 
-    function switchLanguage(code, manual) {
+    async function switchLanguage(code, manual) {
       if (!LANGUAGES.some(l => l.code === code)) code = "en";
       currentLang = code;
       localStorage.setItem("si_lang", currentLang);
@@ -2945,6 +3184,14 @@
       applyI18n();
       const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
       showToast(native);
+      try {
+        await localizeSiteContent(currentLang, { deep: false });
+        if (currentLang === code) applyI18n();
+        // Deep fields (long briefs/poster bodies) in background
+        localizeSiteContent(currentLang, { deep: true }).then(() => {
+          if (currentLang === code) { /* detail reopen uses fresh fields */ }
+        });
+      } catch (e) { /* keep EN/ZH source text */ }
     }
 
     function renderTicker() {
@@ -3070,17 +3317,17 @@
         </div>
         <div class="detail-content">
           ${contentLangBanner()}
-          <h4 class="article-h">${zh ? "报告数字" : "Reported figure"}</h4>
+          <h4 class="article-h">${tPair("报告数字", "Reported figure")}</h4>
           <p><strong>${r.amount}</strong>${r.usd ? ` · ≈ $${Number(r.usd).toLocaleString()}M USD (index)` : ""}</p>
           <p>${r.meta}</p>
-          <h4 class="article-h">${zh ? "怎么读这个数字" : "How to read it"}</h4>
+          <h4 class="article-h">${tPair("怎么读这个数字", "How to read it")}</h4>
           <ul class="check-list">
-            <li>${zh ? "多为消费者/银行举报或执法统计，不是全部真实损失。" : "Usually reported complaints or member-bank stats—not total true loss."}</li>
-            <li>${zh ? "各国币种、年份与口径不同，横向对比只作参考。" : "Currency, year, and methodology differ—compare cautiously."}</li>
-            <li>${zh ? "未举报案件很多，实际伤害通常更高。" : "Under-reporting is common; real harm is usually higher."}</li>
+            <li>${tPair("多为消费者/银行举报或执法统计，不是全部真实损失。", "Usually reported complaints or member-bank stats—not total true loss.")}</li>
+            <li>${tPair("各国币种、年份与口径不同，横向对比只作参考。", "Currency, year, and methodology differ—compare cautiously.")}</li>
+            <li>${tPair("未举报案件很多，实际伤害通常更高。", "Under-reporting is common; real harm is usually higher.")}</li>
           </ul>
-          <h4 class="article-h">${zh ? "该地区常见骗局" : "Common local threats"}</h4>
-          <p>${r.focus || (zh ? "投资骗局、冒充机构、钓鱼短信与加密货币相关欺诈较常见。可到下方案例区按地区筛选阅读。" : "Investment, impersonation, smishing and crypto-related fraud are common. Filter cases by region below.")}</p>
+          <h4 class="article-h">${tPair("该地区常见骗局", "Common local threats")}</h4>
+          <p>${r.focus || (tPair("投资骗局、冒充机构、钓鱼短信与加密货币相关欺诈较常见。可到下方案例区按地区筛选阅读。", "Investment, impersonation, smishing and crypto-related fraud are common. Filter cases by region below."))}</p>
         </div>`;
       openModal("detailModal");
     }
@@ -3230,7 +3477,7 @@
       if (!wrap) return;
       wrap.innerHTML = HOTLINE_REGIONS.map(r => `
         <button class="chip ${hotlineRegion === r.id ? "active" : ""}" data-hotline-region="${r.id}" type="button">
-          ${zh ? r.zh : r.en}
+          ${tPair(r.zh, r.en)}
         </button>
       `).join("");
     }
@@ -3269,10 +3516,10 @@
             <button class="btn-open compact" type="button" data-hotline-idx="${i}">${briefLabel()}</button>
           </div>
           ${isTip
-            ? `<span class="hotline-num">${ui().view_tip || (zh ? "查看提示" : "View tip")}</span>`
+            ? `<span class="hotline-num">${ui().view_tip || (tPair("查看提示", "View tip"))}</span>`
             : `<a class="hotline-num" href="${href}" onclick="event.stopPropagation()">${h.phone}</a>`}
         </div>`;
-      }).join("") || `<div class="empty-state">${ui().empty_hotlines || (zh ? "没有匹配的求助渠道" : "No matching help channels")}</div>`;
+      }).join("") || `<div class="empty-state">${ui().empty_hotlines || (tPair("没有匹配的求助渠道", "No matching help channels"))}</div>`;
     }
 
     function renderLangGrid() {
@@ -3347,7 +3594,7 @@
           </div>
           <span class="domain-risk ${d.risk}">${d.risk}</span>
         </div>
-      `).join("") || `<div class="empty-state">${ui().empty_domains || (zh ? "没有匹配域名" : "No matching domains")}</div>`;
+      `).join("") || `<div class="empty-state">${ui().empty_domains || (tPair("没有匹配域名", "No matching domains"))}</div>`;
     }
 
     function openDomain(domain) {
@@ -3368,17 +3615,17 @@
         </div>
         <div class="detail-content">
           ${contentLangBanner()}
-          <h4 class="article-h">${zh ? "为什么进监控名单" : "Why it is listed"}</h4>
+          <h4 class="article-h">${tPair("为什么进监控名单", "Why it is listed")}</h4>
           <p>${zh
             ? "该域名模式常见于钓鱼、仿冒支付/物流、虚假钱包或空投诱饵。仅供教育比对，不代表实时黑名单裁决。"
             : "This domain pattern commonly appears in phishing, lookalike payments/logistics, fake wallets, or airdrop lures. Educational watchlist only—not a live block verdict."}</p>
-          <h4 class="article-h">${zh ? "你现在可以做" : "What to do now"}</h4>
+          <h4 class="article-h">${tPair("你现在可以做", "What to do now")}</h4>
           <ul class="check-list">
-            <li>${zh ? "不要登录、不要授权钱包、不要转账" : "Do not log in, approve wallets, or transfer funds"}</li>
-            <li>${zh ? "核对官方域名拼写；可疑链接直接关闭" : "Verify official spelling; close suspicious links"}</li>
-            <li>${zh ? "可一键填入下方扫描框做规则检测" : "Fill into the scanner below for rule-based checks"}</li>
+            <li>${tPair("不要登录、不要授权钱包、不要转账", "Do not log in, approve wallets, or transfer funds")}</li>
+            <li>${tPair("核对官方域名拼写；可疑链接直接关闭", "Verify official spelling; close suspicious links")}</li>
+            <li>${tPair("可一键填入下方扫描框做规则检测", "Fill into the scanner below for rule-based checks")}</li>
           </ul>
-          <button class="btn-open" type="button" id="domainFillScan">${zh ? "填入扫描框并检测" : "Fill scanner & analyze"}</button>
+          <button class="btn-open" type="button" id="domainFillScan">${tPair("填入扫描框并检测", "Fill scanner & analyze")}</button>
         </div>`;
       openModal("detailModal");
       const fill = document.getElementById("domainFillScan");
@@ -3428,7 +3675,7 @@
       const a = ALERTS_DATA[idx];
       if (!a) return;
       const zh = currentLang.startsWith("zh");
-      document.getElementById("detailTitle").textContent = a.tag || (zh ? "快报" : "Bulletin");
+      document.getElementById("detailTitle").textContent = a.tag || (tPair("快报", "Bulletin"));
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:linear-gradient(135deg,#0E1525,#0E7490)">
           <div>
@@ -3438,12 +3685,12 @@
         </div>
         <div class="detail-content">
           ${contentLangBanner()}
-          <h4 class="article-h">${zh ? "快报内容" : "Bulletin"}</h4>
+          <h4 class="article-h">${tPair("快报内容", "Bulletin")}</h4>
           <p>${tField(a.text, currentLang)}</p>
           <p style="font-size:12px;color:var(--text-sub)">${zh
             ? "可到下方案例区与区域情报台继续阅读相关深度内容。"
             : "Continue in Cases and Regional desks for deeper briefs."}</p>
-          <button class="btn-open" type="button" id="alertGotoCases">${zh ? "去看深度案例" : "Browse deep cases"}</button>
+          <button class="btn-open" type="button" id="alertGotoCases">${tPair("去看深度案例", "Browse deep cases")}</button>
         </div>
       `;
       openModal("detailModal");
@@ -3458,11 +3705,11 @@
       }
     }
 
-    function openCase(id) {
+    async function openCase(id) {
       const c = CASES_DATA.find(x => x.id === id);
       if (!c) return;
-      const zh = currentLang.startsWith("zh");
-      const srcLabel = zh ? "数据 / 来源参考" : "Source / reference";
+      try { await ensureRecordLang(c, true); } catch (e) { /* keep source */ }
+      const srcLabel = tPair("数据 / 来源参考", "Source / reference");
       const detailRaw = tField(c.detail, currentLang);
       const parts = detailRaw.split("\n").filter(Boolean);
       let wrapped = "";
@@ -3490,8 +3737,8 @@
       });
       flushList();
 
-      const flags = zh ? (c.flagsZh || c.flags || []) : (c.flagsEn || c.flags || []);
-      const actions = zh ? (c.actionsZh || c.actions || []) : (c.actionsEn || c.actions || []);
+      const flags = listLocalized(c, "flagsZh", "flagsEn", "flags");
+      const actions = listLocalized(c, "actionsZh", "actionsEn", "actions");
 
       document.getElementById("detailTitle").textContent = tField(c.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
@@ -3510,14 +3757,14 @@
         </div>
         <div class="detail-content">
           ${contentLangBanner()}
-          <h4 class="article-h">${zh ? "发生了什么" : "What happened"}</h4>
+          <h4 class="article-h">${tPair("发生了什么", "What happened")}</h4>
           <p>${tField(c.summary, currentLang)}</p>
-          <h4 class="article-h">${zh ? "骗子怎么说" : "What scammers say"}</h4>
+          <h4 class="article-h">${tPair("骗子怎么说", "What scammers say")}</h4>
           <div class="script-box">${tField(c.script, currentLang)}</div>
           ${wrapped}
-          <h4 class="article-h">${zh ? "高危红旗" : "Red flags"}</h4>
+          <h4 class="article-h">${tPair("高危红旗", "Red flags")}</h4>
           <ul class="check-list">${flags.map(f => `<li>${f}</li>`).join("")}</ul>
-          <h4 class="article-h">${zh ? "马上可以做的事" : "Do this now"}</h4>
+          <h4 class="article-h">${tPair("马上可以做的事", "Do this now")}</h4>
           <ul class="check-list">${actions.map(a => `<li>${a}</li>`).join("")}</ul>
           <div class="source-note">${srcLabel}: ${c.source || "public advisories"}</div>
         </div>
@@ -3549,18 +3796,18 @@
         </div>
         <div class="detail-content">
           ${contentLangBanner()}
-          <h4 class="article-h">${dict.hotline_when || (zh ? "适合什么情况" : "Best for")}</h4>
+          <h4 class="article-h">${dict.hotline_when || (tPair("适合什么情况", "Best for"))}</h4>
           <p>${tField(h.when || { "zh-CN": "官方求助", en: "Official help" }, currentLang)}</p>
-          <h4 class="article-h">${dict.hotline_prepare || (zh ? "报案前请准备" : "Prepare before reporting")}</h4>
+          <h4 class="article-h">${dict.hotline_prepare || (tPair("报案前请准备", "Prepare before reporting"))}</h4>
           <p>${tField(h.prepare || { "zh-CN": "聊天截图、转账凭证、对方账号", en: "Chats, receipts, counterparty account" }, currentLang)}</p>
-          <h4 class="article-h">${dict.hotline_channel || (zh ? "联系方式" : "Contact channel")}</h4>
+          <h4 class="article-h">${dict.hotline_channel || (tPair("联系方式", "Contact channel"))}</h4>
           <p>${tField(h.tip || { "zh-CN": "官方求助渠道", en: "Official help channel" }, currentLang)}</p>
           <ul class="check-list">
-            <li>${zh ? "先冻结银行/支付/钱包，再联系本渠道" : "Freeze bank/payment/wallet first, then contact this channel"}</li>
-            <li>${zh ? "只用本页公布的号码或官网，不拨弹窗/短信里的电话" : "Use only this listed number/site—not popup/SMS numbers"}</li>
-            <li>${zh ? "拒绝任何“付费追回赃款”的二次诈骗" : "Refuse any paid ‘fund recovery’ follow-up scam"}</li>
+            <li>${tPair("先冻结银行/支付/钱包，再联系本渠道", "Freeze bank/payment/wallet first, then contact this channel")}</li>
+            <li>${tPair("只用本页公布的号码或官网，不拨弹窗/短信里的电话", "Use only this listed number/site—not popup/SMS numbers")}</li>
+            <li>${tPair("拒绝任何“付费追回赃款”的二次诈骗", "Refuse any paid ‘fund recovery’ follow-up scam")}</li>
           </ul>
-          ${href ? `<a class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${href}">${isWeb ? (zh ? "打开官网报案" : "Open official site") : (zh ? "一键拨打" : "Call now")}</a>` : ""}
+          ${href ? `<a class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${href}">${isWeb ? (tPair("打开官网报案", "Open official site")) : (tPair("一键拨打", "Call now"))}</a>` : ""}
         </div>
       `;
       openModal("detailModal");
@@ -3584,15 +3831,15 @@
         </div>
         <div class="detail-content">
           ${contentLangBanner()}
-          <h4 class="article-h">${zh ? "区域情报速览" : "Regional intel overview"}</h4>
+          <h4 class="article-h">${tPair("区域情报速览", "Regional intel overview")}</h4>
           <p>${tField(r.brief || r.focus, currentLang)}</p>
 
-          <h4 class="article-h">${zh ? "高发骗局类型" : "Top scam types"}</h4>
+          <h4 class="article-h">${tPair("高发骗局类型", "Top scam types")}</h4>
           <ul class="check-list">
             ${(r.threats || []).map(t => `<li>${tField(t, currentLang)}</li>`).join("") || `<li>${tField(r.focus, currentLang)}</li>`}
           </ul>
 
-          <h4 class="article-h">${zh ? "各国 / 地区要点" : "Country / area notes"}</h4>
+          <h4 class="article-h">${tPair("各国 / 地区要点", "Country / area notes")}</h4>
           ${(r.countries || []).map(c => `
             <div class="region-country">
               <strong><span>${c.flag}</span><span>${tField(c.name, currentLang)}</span><span class="loss">${c.loss || ""}</span></strong>
@@ -3600,22 +3847,22 @@
             </div>
           `).join("") || `<p>${tField(r.tip, currentLang)}</p>`}
 
-          <h4 class="article-h">${zh ? "防护要点" : "Defense tips"}</h4>
+          <h4 class="article-h">${tPair("防护要点", "Defense tips")}</h4>
           <p>${tField(r.defense || r.focus, currentLang)}</p>
 
-          <h4 class="article-h">${zh ? "求助渠道" : "Where to get help"}</h4>
+          <h4 class="article-h">${tPair("求助渠道", "Where to get help")}</h4>
           <p>${tField(r.help || r.tip, currentLang)}</p>
 
-          <h4 class="article-h">${zh ? "相关深度案例（点击阅读）" : "Related case briefs (tap to read)"}</h4>
+          <h4 class="article-h">${tPair("相关深度案例（点击阅读）", "Related case briefs (tap to read)")}</h4>
           ${related.map(c => `
             <button class="region-case-link" type="button" data-open-case="${c.id}">
               <b>${tField(c.title, currentLang)}</b>
               <span>${c.category} · ${c.region} · ${c.risk}</span>
             </button>
-          `).join("") || `<p>${zh ? "暂无匹配案例" : "No matching cases yet"}</p>`}
+          `).join("") || `<p>${tPair("暂无匹配案例", "No matching cases yet")}</p>`}
 
           <button class="btn-primary" type="button" id="regionGotoCases" style="margin-top:8px">
-            ${zh ? "在案例列表中查看该区域全部内容" : "Browse all cases for this region"}
+            ${tPair("在案例列表中查看该区域全部内容", "Browse all cases for this region")}
           </button>
         </div>
       `;
@@ -3632,14 +3879,15 @@
           renderCases();
           const section = document.getElementById("caseList");
           if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
-          showToast(zh ? "已筛选该区域相关案例" : "Filtered cases for this region");
+          showToast(tPair("已筛选该区域相关案例", "Filtered cases for this region"));
         };
       }
     }
 
-    function openGuide(id) {
+    async function openGuide(id) {
       const g = GUIDES_DATA.find(x => x.id === id);
       if (!g) return;
+      try { await ensureRecordLang(g, true); } catch (e) { /* keep source */ }
       document.getElementById("detailTitle").textContent = tField(g.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${g.color};position:relative;overflow:hidden">
@@ -3659,14 +3907,35 @@
       openModal("detailModal");
     }
 
-    function openMedia(id) {
+    async function ensureRecordLang(item, deep) {
+      if (!item || !currentLang || currentLang === "en" || currentLang.startsWith("zh")) return;
+      const jobs = [];
+      ["title", "tip", "summary", "script", "badge", "body", "text", "name", "focus"].forEach(function (k) {
+        queueBilingualField(jobs, item[k], currentLang);
+      });
+      if (deep) queueBilingualField(jobs, item.detail, currentLang);
+      queueListField(jobs, item, "flagsZh", "flagsEn", currentLang);
+      queueListField(jobs, item, "actionsZh", "actionsEn", currentLang);
+      for (let i = 0; i < jobs.length; i++) {
+        const job = jobs[i];
+        if (job.list) {
+          const out = [];
+          for (let j = 0; j < job.srcArr.length; j++) out.push(await translateText(job.srcArr[j], job.lang, job.sl));
+          job.item._lists[job.lang][job.enKey] = out;
+        } else if (job.fieldObj) {
+          job.fieldObj[job.lang] = await translateText(job.src, job.lang, job.sl);
+        }
+      }
+    }
+
+    async function openMedia(id) {
       const m = MEDIA_DATA.find(x => x.id === id);
       if (!m) return;
+      try { await ensureRecordLang(m, true); } catch (e) { /* keep source */ }
       const dict = ui();
-      const zh = currentLang.startsWith("zh");
       const hasCase = !!(m.summary || m.detail || m.script);
-      const flags = zh ? (m.flagsZh || []) : (m.flagsEn || []);
-      const actions = zh ? (m.actionsZh || []) : (m.actionsEn || []);
+      const flags = listLocalized(m, "flagsZh", "flagsEn");
+      const actions = listLocalized(m, "actionsZh", "actionsEn");
       const detailRaw = tField(m.detail, currentLang);
       const detailHtml = detailRaw
         ? detailRaw.split("\n").filter(Boolean).map(p => {
@@ -3692,16 +3961,14 @@
         <div class="detail-content">
           ${contentLangBanner()}
           ${hasCase ? `
-            <h4 class="article-h">${zh ? "案例速览" : "Case snapshot"}</h4>
+            <h4 class="article-h">${tPair("案例速览", "Case snapshot")}</h4>
             <p>${tField(m.summary, currentLang)}</p>
-            ${m.script ? `<h4 class="article-h">${zh ? "骗子怎么说" : "What scammers say"}</h4><div class="script-box">${tField(m.script, currentLang).replace(/\n/g, "<br>")}</div>` : ""}
+            ${m.script ? `<h4 class="article-h">${tPair("骗子怎么说", "What scammers say")}</h4><div class="script-box">${tField(m.script, currentLang).replace(/\n/g, "<br>")}</div>` : ""}
             ${detailHtml}
-            ${flags.length ? `<h4 class="article-h">${zh ? "高危红旗" : "Red flags"}</h4><ul class="check-list">${flags.map(f => `<li>${f}</li>`).join("")}</ul>` : ""}
-            ${actions.length ? `<h4 class="article-h">${zh ? "马上可以做的事" : "Do this now"}</h4><ul class="check-list">${actions.map(a => `<li>${a}</li>`).join("")}</ul>` : ""}
-            ${m.source ? `<div class="source-note">${zh ? "数据 / 来源参考" : "Source / reference"}: ${m.source}</div>` : ""}
-          ` : `<p>${zh
-            ? "这是可分享的防诈宣传要点海报。建议保存后发到家庭群/社区群。核心提醒：" + tField(m.tip, currentLang)
-            : "Shareable awareness poster. Core tip: " + tField(m.tip, currentLang)}</p>`}
+            ${flags.length ? `<h4 class="article-h">${tPair("高危红旗", "Red flags")}</h4><ul class="check-list">${flags.map(f => `<li>${f}</li>`).join("")}</ul>` : ""}
+            ${actions.length ? `<h4 class="article-h">${tPair("马上可以做的事", "Do this now")}</h4><ul class="check-list">${actions.map(a => `<li>${a}</li>`).join("")}</ul>` : ""}
+            ${m.source ? `<div class="source-note">${tPair("数据 / 来源参考", "Source / reference")}: ${m.source}</div>` : ""}
+          ` : `<p>${tPair("这是可分享的防诈宣传要点海报。建议保存后发到家庭群/社区群。核心提醒：", "Shareable awareness poster. Core tip: ") + tField(m.tip, currentLang)}</p>`}
         </div>
         <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${dict.saved_toast}</p>
         <button class="btn-primary" type="button" id="posterSaveBtn">${dict.download}</button>
@@ -3720,7 +3987,7 @@
       const zh = currentLang.startsWith("zh");
       if (!text) {
         box.className = "scan-result show warn";
-        box.textContent = zh ? "请先粘贴需要检测的内容。" : "Paste some text first.";
+        box.textContent = tPair("请先粘贴需要检测的内容。", "Paste some text first.");
         return;
       }
       let score = 0;
@@ -3749,9 +4016,7 @@
       const tips = hits.length ? hits.map(h => `• ${h}`).join("<br>") : "• No strong fraud pattern matched — stay cautious anyway.";
       box.className = `scan-result show ${level}`;
       box.innerHTML = `<strong>Risk Score: ${score}/100 · ${label}</strong><br>${tips}<br><br>${
-        zh
-          ? "本工具仅做本地特征提示，不能替代官方鉴定。若已转账请立即联系银行与警方。"
-          : "Local heuristic only — not an official verdict. If you already sent money, contact your bank and police now."
+        tPair("本工具仅做本地特征提示，不能替代官方鉴定。若已转账请立即联系银行与警方。", "Local heuristic only — not an official verdict. If you already sent money, contact your bank and police now.")
       }`;
 
       if (domainHits.length) {
@@ -4211,7 +4476,7 @@
       enterBtn.addEventListener("click", startTenSecondLoading);
     })();
 
-    // Boot: language follows IP geolocation (manual pick overrides)
+    // Boot: whole site language follows IP (manual pick overrides); localize posters/cases too
     (async function bootLang() {
       try {
         currentLang = await detectLangByIP();
@@ -4221,10 +4486,15 @@
       if (!LANGUAGES.some(l => l.code === currentLang)) currentLang = "en";
       localStorage.setItem("si_lang", currentLang);
       applyI18n();
+      try {
+        await localizeSiteContent(currentLang, { deep: false });
+        applyI18n();
+        localizeSiteContent(currentLang, { deep: true });
+      } catch (e) { /* keep source language text */ }
       if (localStorage.getItem("si_lang_manual") !== "1" && localStorage.getItem("si_lang_ip_toast") !== currentLang) {
         localStorage.setItem("si_lang_ip_toast", currentLang);
         const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-        showToast((currentLang.startsWith("zh") ? "已按地区显示：" : "Language by location: ") + native);
+        showToast(tPair("已按地区显示：", "Language by location: ") + native);
       }
     })();
   </script>
