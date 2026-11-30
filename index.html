@@ -1661,7 +1661,7 @@
     ];
 
     function ui() {
-      return UI_I18N[currentLang] || UI_I18N.en;
+      return Object.assign({}, UI_I18N.en, UI_I18N[currentLang] || {});
     }
 
     let loadTimer = null;
