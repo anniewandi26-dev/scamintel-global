@@ -1614,10 +1614,10 @@
   </style>
 </head>
 <body>
-  <script src="data.js?v=20260330e"></script>
-  <script src="expand.js?v=20260330e"></script>
-  <script src="domains.js?v=20260330e"></script>
-  <script src="i18n-ui.js?v=20260330e"></script>
+  <script src="data.js?v=20260330f"></script>
+  <script src="expand.js?v=20260330f"></script>
+  <script src="domains.js?v=20260330f"></script>
+  <script src="i18n-ui.js?v=20260330f"></script>
   <div id="app">
     <header>
       <div class="top-bar">
@@ -2293,9 +2293,9 @@
       const search = document.getElementById("searchInput");
       if (search) search.placeholder = dict.search_ph || "";
       const scan = document.getElementById("scanInput");
-      if (scan) scan.placeholder = currentLang.startsWith("zh")
+      if (scan) scan.placeholder = dict.scan_ph || (currentLang.startsWith("zh")
         ? "粘贴可疑短信 / 邮件 / 网址 / 话术..."
-        : "Paste suspicious SMS / email / URL / script...";
+        : "Paste suspicious SMS / email / URL / script...");
       const domainSearch = document.getElementById("domainSearch");
       if (domainSearch) domainSearch.placeholder = dict.domain_search_ph || domainSearch.placeholder;
       const hotlineSearch = document.getElementById("hotlineSearch");
@@ -2383,11 +2383,11 @@
     function renderRanking() {
       const maxUsd = Math.max(...RANKING_DATA.map(r => r.usd || 1));
       const list = rankExpanded ? RANKING_DATA : RANKING_DATA.slice(0, 8);
-      const zh = currentLang.startsWith("zh");
-      const liveLabel = zh ? "最新官方年报口径 · 统一美金约算 · 2025" : "Latest official annual cycle · USD · 2025";
+      const dict = ui();
+      const liveLabel = dict.rank_live || "Latest official annual cycle · USD · 2025";
       const moreLabel = rankExpanded
-        ? (zh ? "收起列表" : "Show less")
-        : (zh ? `展开全部 ${RANKING_DATA.length} 个国家/地区` : `Show all ${RANKING_DATA.length} countries`);
+        ? (dict.rank_less || "Show less")
+        : (dict.rank_more || "Show all {n} countries").replace("{n}", String(RANKING_DATA.length));
 
       document.getElementById("rankingList").innerHTML = `
         <div class="rank-live"><span><span class="rank-live-dot"></span>${liveLabel}</span><span id="rankClock"></span></div>
@@ -2411,7 +2411,10 @@
       `;
 
       const clock = document.getElementById("rankClock");
-      if (clock) clock.textContent = new Date().toLocaleString(currentLang.startsWith("zh") ? "zh-CN" : "en-US");
+      if (clock) {
+        try { clock.textContent = new Date().toLocaleString(currentLang); }
+        catch (e) { clock.textContent = new Date().toLocaleString(); }
+      }
 
       requestAnimationFrame(() => {
         document.querySelectorAll(".rank-bar-fill").forEach(el => {
@@ -2490,7 +2493,7 @@
       document.getElementById("statHotlines").textContent = String(HOTLINES.length);
       const root = document.getElementById("caseList");
       if (!list.length) {
-        root.innerHTML = `<div class="empty-state">No matching cases</div>`;
+        root.innerHTML = `<div class="empty-state">${ui().empty_cases || "No matching cases"}</div>`;
         return;
       }
       root.innerHTML = list.map((c, i) => `
@@ -2643,10 +2646,10 @@
             <button class="btn-open compact" type="button" data-hotline-idx="${i}">${briefLabel()}</button>
           </div>
           ${isTip
-            ? `<span class="hotline-num">${zh ? "查看提示" : "View tip"}</span>`
+            ? `<span class="hotline-num">${ui().view_tip || (zh ? "查看提示" : "View tip")}</span>`
             : `<a class="hotline-num" href="${href}" onclick="event.stopPropagation()">${h.phone}</a>`}
         </div>`;
-      }).join("") || `<div class="empty-state">${zh ? "没有匹配的求助渠道" : "No matching help channels"}</div>`;
+      }).join("") || `<div class="empty-state">${ui().empty_hotlines || (zh ? "没有匹配的求助渠道" : "No matching help channels")}</div>`;
     }
 
     function renderLangGrid() {
@@ -2721,7 +2724,7 @@
           </div>
           <span class="domain-risk ${d.risk}">${d.risk}</span>
         </div>
-      `).join("") || `<div class="empty-state">${zh ? "没有匹配域名" : "No matching domains"}</div>`;
+      `).join("") || `<div class="empty-state">${ui().empty_domains || (zh ? "没有匹配域名" : "No matching domains")}</div>`;
     }
 
     function openDomain(domain) {
