@@ -1202,73 +1202,6 @@
 
     .toast.show { display: block; }
 
-    .load-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(7, 11, 20, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 16px;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .load-overlay.show { display: flex; }
-
-    .load-spinner {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 3px solid rgba(0, 240, 255, 0.2);
-      border-top-color: var(--accent-cyan);
-      animation: spinLoad 0.8s linear infinite;
-    }
-
-    .load-overlay.error .load-spinner { display: none; }
-
-    .load-msg {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .load-overlay.error .load-msg { color: #F87171; }
-
-    .load-sub {
-      font-size: 12px;
-      color: var(--text-sub);
-      max-width: 260px;
-      line-height: 1.5;
-    }
-
-    .load-dismiss {
-      margin-top: 8px;
-      padding: 10px 22px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: none;
-    }
-
-    .load-overlay.error .load-dismiss { display: inline-block; }
-
-    @keyframes spinLoad {
-      to { transform: rotate(360deg); }
-    }
-
-    .btn-download.is-loading,
-    .btn-primary.is-loading {
-      opacity: 0.7;
-      pointer-events: none;
-    }
-
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -1449,12 +1382,6 @@
     </div>
 
     <div class="toast" id="toast"></div>
-    <div class="load-overlay" id="loadOverlay" aria-live="assertive">
-      <div class="load-spinner" id="loadSpinner"></div>
-      <div class="load-msg" id="loadMsg">Loading...</div>
-      <div class="load-sub" id="loadSub"></div>
-      <button class="load-dismiss" id="loadDismiss" type="button">OK</button>
-    </div>
   </div>
 
   <script>
@@ -1501,12 +1428,8 @@
         nav_tool: "风险自测",
         select_lang: "选择界面语言 (36种语言)",
         all: "全部",
-        download: "查看并保存海报",
+        download: "点击阅读",
         saved_toast: "已打开高清海报，长按图片即可保存分享",
-        loading: "加载中...",
-        load_error: "加载错误",
-        load_error_sub: "海报资源加载失败，请稍后重试。",
-        load_ok: "知道了",
         hotline_search_ph: "搜索国家 / 热线 / 网站 / App...",
         hotline_help_title: "被骗后先做这 5 步（再打电话）",
         hotline_help_1: "马上冻结银行卡、支付账户、加密钱包；挂失实体卡。",
@@ -1542,12 +1465,8 @@
         nav_tool: "Scanner",
         select_lang: "Select Language (36 Languages)",
         all: "All",
-        download: "View & Save Poster",
+        download: "Tap to read",
         saved_toast: "Poster opened — long press image to save",
-        loading: "Loading...",
-        load_error: "Loading error",
-        load_error_sub: "Failed to load the poster. Please try again later.",
-        load_ok: "OK",
         hotline_search_ph: "Search country / hotline / website / app...",
         hotline_help_title: "Do these 5 steps first (then call)",
         hotline_help_1: "Freeze bank cards, payment apps, and crypto wallets immediately.",
@@ -1583,7 +1502,7 @@
         nav_tool: "風險自測",
         select_lang: "選擇介面語言 (36種語言)",
         all: "全部",
-        download: "查看並保存海報",
+        download: "點擊閱讀",
         saved_toast: "已開啟高清海報，長按圖片即可保存分享",
         ticker: "🚨 全球反詐預警：AI即時換臉、Web3虛假授權、偽基站快遞簡訊正在多國高發"
       },
@@ -1608,7 +1527,7 @@
         nav_tool: "リスク診断",
         select_lang: "言語を選択 (36言語)",
         all: "すべて",
-        download: "ポスターを保存",
+        download: "タップして読む",
         saved_toast: "画像を長押しして保存できます",
         ticker: "🚨 警告：AIなりすまし通話、偽Web3承認、配送詐欺SMSが多国で急増"
       },
@@ -1633,7 +1552,7 @@
         nav_tool: "위험 진단",
         select_lang: "언어 선택 (36개 언어)",
         all: "전체",
-        download: "포스터 보기 및 저장",
+        download: "눌러서 읽기",
         saved_toast: "이미지를 길게 눌러 저장하세요",
         ticker: "🚨 경보: AI 딥페이크 통화, Web3 가짜 승인, 택배 스미싱이 다국에서 급증"
       },
@@ -1658,7 +1577,7 @@
         nav_tool: "Pengimbas",
         select_lang: "Pilih Bahasa (36 Bahasa)",
         all: "Semua",
-        download: "Lihat & Simpan Poster",
+        download: "Ketik untuk baca",
         saved_toast: "Tekan lama pada gambar untuk menyimpan",
         ticker: "🚨 Amaran global: deepfake AI, kelulusan Web3 palsu & SMS penghantaran palsu meningkat"
       }
@@ -1708,43 +1627,6 @@
 
     function ui() {
       return Object.assign({}, UI_I18N.en, UI_I18N[currentLang] || {});
-    }
-
-    let loadTimer = null;
-
-    function hideLoadOverlay() {
-      const overlay = document.getElementById("loadOverlay");
-      if (!overlay) return;
-      overlay.classList.remove("show", "error");
-      if (loadTimer) {
-        clearTimeout(loadTimer);
-        loadTimer = null;
-      }
-    }
-
-    function runPosterLoadFail(triggerBtn) {
-      const dict = ui();
-      const overlay = document.getElementById("loadOverlay");
-      const msg = document.getElementById("loadMsg");
-      const sub = document.getElementById("loadSub");
-      const dismiss = document.getElementById("loadDismiss");
-      if (!overlay) return;
-
-      if (triggerBtn) triggerBtn.classList.add("is-loading");
-      overlay.classList.remove("error");
-      overlay.classList.add("show");
-      msg.textContent = dict.loading || "Loading...";
-      sub.textContent = "";
-      dismiss.textContent = dict.load_ok || "OK";
-
-      if (loadTimer) clearTimeout(loadTimer);
-      loadTimer = setTimeout(() => {
-        overlay.classList.add("error");
-        msg.textContent = dict.load_error || "加载错误";
-        sub.textContent = dict.load_error_sub || "";
-        if (triggerBtn) triggerBtn.classList.remove("is-loading");
-        loadTimer = null;
-      }, 3000);
     }
 
     function showToast(msg) {
@@ -2358,13 +2240,13 @@
             ? "这是可分享的防诈宣传要点海报。建议保存后发到家庭群/社区群。核心提醒：" + tField(m.tip, currentLang)
             : "Shareable awareness poster. Core tip: " + tField(m.tip, currentLang)}</p>`}
         </div>
-        <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${zh ? "点击下方按钮可尝试下载高清海报" : "Tap below to download the HD poster"}</p>
-        <button class="btn-primary" type="button" id="posterSaveBtn" data-poster-save="1">${dict.download}</button>
+        <p style="font-size:12px;color:var(--text-sub);margin:12px 0">${dict.saved_toast}</p>
+        <button class="btn-primary" type="button" id="posterSaveBtn">${dict.download}</button>
       `;
       openModal("detailModal");
       const saveBtn = document.getElementById("posterSaveBtn");
       if (saveBtn) {
-        saveBtn.onclick = () => runPosterLoadFail(saveBtn);
+        saveBtn.onclick = () => showToast(dict.saved_toast);
       }
     }
 
@@ -2494,20 +2376,8 @@
     });
 
     document.getElementById("mediaGrid").addEventListener("click", e => {
-      const saveBtn = e.target.closest(".btn-download[data-media-id]");
-      if (saveBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        runPosterLoadFail(saveBtn);
-        return;
-      }
-      const card = e.target.closest("[data-media-id]");
-      if (card) openMedia(Number(card.dataset.mediaId));
-    });
-
-    document.getElementById("loadDismiss").addEventListener("click", hideLoadOverlay);
-    document.getElementById("loadOverlay").addEventListener("click", e => {
-      if (e.target.id === "loadOverlay" && e.currentTarget.classList.contains("error")) hideLoadOverlay();
+      const btn = e.target.closest("[data-media-id]");
+      if (btn) openMedia(Number(btn.dataset.mediaId));
     });
 
     document.getElementById("guideList").addEventListener("click", e => {
