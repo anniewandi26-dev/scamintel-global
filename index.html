@@ -1219,11 +1219,17 @@
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(2, 4, 8, 0.8);
+      width: 100%;
+      height: 100%;
+      background: rgba(2, 4, 8, 0.92);
+      -webkit-backdrop-filter: blur(6px);
       backdrop-filter: blur(6px);
       z-index: 50;
       display: none;
       align-items: flex-end;
+      /* Safari: prevent blank paint / scroll bleed */
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
     }
 
     .modal-overlay.open { display: flex; }
@@ -1231,6 +1237,7 @@
     .modal-sheet {
       width: 100%;
       max-height: 88%;
+      max-height: 88dvh;
       background: var(--bg-secondary);
       border-top: 1px solid var(--border-color);
       border-radius: 24px 24px 0 0;
@@ -1240,7 +1247,17 @@
       overscroll-behavior: contain;
       animation: slideUp 0.24s ease;
       /* Safari: keep sheet above keyboard / rubber-band */
+      -webkit-transform: translateZ(0);
       transform: translateZ(0);
+      visibility: visible;
+      opacity: 1;
+      color: var(--text-main);
+    }
+
+    #detailBody {
+      min-height: 120px;
+      color: var(--text-main);
+      -webkit-text-size-adjust: 100%;
     }
 
     #langModal {
@@ -2220,10 +2237,20 @@
       return `<img class="${cls}" src="https://flagcdn.com/w40/${iso}.png" srcset="https://flagcdn.com/w80/${iso}.png 2x" width="${large ? 36 : 22}" height="${large ? 26 : 16}" alt="${iso}" loading="lazy" decoding="async" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:'${iso.toUpperCase()}'}))" />`;
     }
 
-    function safeImg(src, alt, extraStyle) {
+    function safeImg(src, alt, extraStyle, eager) {
       if (!src) return "";
       const st = extraStyle ? ` style="${extraStyle}"` : "";
-      return `<img src="${src}" alt="${(alt || "").replace(/"/g, "")}" loading="lazy" decoding="async"${st} onerror="this.onerror=null;this.style.display='none'" />`;
+      const load = eager ? "eager" : "lazy";
+      // Safari / privacy mode: if Unsplash blocks, retry via image proxy once; else fade so gradient remains
+      const bare = String(src).replace(/^https?:\/\//i, "");
+      const proxy = "https://images.weserv.nl/?url=" + encodeURIComponent(bare) + "&w=1200&q=80&output=jpg";
+      return `<img src="${src}" alt="${(alt || "").replace(/"/g, "")}" loading="${load}" decoding="async" referrerpolicy="no-referrer-when-downgrade"${st} data-fb="${proxy.replace(/"/g, "")}" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.dataset.fb;}else{this.onerror=null;this.style.opacity='0';}" />`;
+    }
+
+    function contentLangBanner() {
+      if (currentLang.startsWith("zh") || currentLang === "en") return "";
+      const note = ui().content_lang_note || "Case details available in Chinese / English; UI follows your selected language.";
+      return `<p class="source-note" style="margin:0 0 10px;border:1px solid rgba(0,240,255,.25);border-radius:10px;padding:8px 10px;background:rgba(0,240,255,.06);color:#67E8F9">${note}</p>`;
     }
 
     function readLabel() {
@@ -2400,6 +2427,7 @@
           </div>
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           <h4 class="article-h">${zh ? "报告数字" : "Reported figure"}</h4>
           <p><strong>${r.amount}</strong>${r.usd ? ` · ≈ $${Number(r.usd).toLocaleString()}M USD (index)` : ""}</p>
           <p>${r.meta}</p>
@@ -2669,14 +2697,57 @@
       const wrap = document.getElementById("domainList");
       if (!wrap) return;
       wrap.innerHTML = list.slice(0, 80).map(d => `
-        <div class="domain-row" data-domain="${d.domain}">
+        <div class="domain-row" data-domain="${d.domain}" role="button" tabindex="0">
           <div>
             <strong>${d.domain}</strong>
             <span>${d.cat}</span>
+            <button class="btn-open compact" type="button" data-domain="${d.domain}">${briefLabel()}</button>
           </div>
           <span class="domain-risk ${d.risk}">${d.risk}</span>
         </div>
       `).join("") || `<div class="empty-state">${zh ? "没有匹配域名" : "No matching domains"}</div>`;
+    }
+
+    function openDomain(domain) {
+      const d = SCAM_DOMAINS.find(x => x.domain === domain);
+      if (!d) return;
+      const zh = currentLang.startsWith("zh");
+      document.getElementById("detailTitle").textContent = d.domain;
+      document.getElementById("detailBody").innerHTML = `
+        <div class="detail-visual" style="background:linear-gradient(135deg,#1C0A12,#9F1239)">
+          <div>
+            <div class="poster-headline" style="font-size:16px;word-break:break-all">${d.domain}</div>
+            <div class="poster-sub">${d.cat} · ${d.risk}</div>
+          </div>
+        </div>
+        <div class="detail-meta">
+          <span class="meta-pill">${d.cat}</span>
+          <span class="meta-pill">${d.risk}</span>
+        </div>
+        <div class="detail-content">
+          ${contentLangBanner()}
+          <h4 class="article-h">${zh ? "为什么进监控名单" : "Why it is listed"}</h4>
+          <p>${zh
+            ? "该域名模式常见于钓鱼、仿冒支付/物流、虚假钱包或空投诱饵。仅供教育比对，不代表实时黑名单裁决。"
+            : "This domain pattern commonly appears in phishing, lookalike payments/logistics, fake wallets, or airdrop lures. Educational watchlist only—not a live block verdict."}</p>
+          <h4 class="article-h">${zh ? "你现在可以做" : "What to do now"}</h4>
+          <ul class="check-list">
+            <li>${zh ? "不要登录、不要授权钱包、不要转账" : "Do not log in, approve wallets, or transfer funds"}</li>
+            <li>${zh ? "核对官方域名拼写；可疑链接直接关闭" : "Verify official spelling; close suspicious links"}</li>
+            <li>${zh ? "可一键填入下方扫描框做规则检测" : "Fill into the scanner below for rule-based checks"}</li>
+          </ul>
+          <button class="btn-open" type="button" id="domainFillScan">${zh ? "填入扫描框并检测" : "Fill scanner & analyze"}</button>
+        </div>`;
+      openModal("detailModal");
+      const fill = document.getElementById("domainFillScan");
+      if (fill) {
+        fill.onclick = () => {
+          closeModal("detailModal");
+          switchTab("tool");
+          document.getElementById("scanInput").value = "https://" + d.domain;
+          runScan();
+        };
+      }
     }
 
     function renderAll() {
@@ -2724,6 +2795,7 @@
           </div>
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           <h4 class="article-h">${zh ? "快报内容" : "Bulletin"}</h4>
           <p>${tField(a.text, currentLang)}</p>
           <p style="font-size:12px;color:var(--text-sub)">${zh
@@ -2782,7 +2854,7 @@
       document.getElementById("detailTitle").textContent = tField(c.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};position:relative;overflow:hidden">
-          ${safeImg(c.img, c.category, "width:100%;height:100%;object-fit:cover")}
+          ${safeImg(c.img, c.category, "width:100%;height:100%;object-fit:cover", true)}
           <div class="shade"></div>
           <div>
             <div class="poster-headline" style="font-size:18px">${c.category}</div>
@@ -2795,6 +2867,7 @@
           <span class="meta-pill">${c.category}</span>
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           <h4 class="article-h">${zh ? "发生了什么" : "What happened"}</h4>
           <p>${tField(c.summary, currentLang)}</p>
           <h4 class="article-h">${zh ? "骗子怎么说" : "What scammers say"}</h4>
@@ -2833,6 +2906,7 @@
           ${h.hours ? `<span class="meta-pill">${h.hours}</span>` : ""}
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           <h4 class="article-h">${dict.hotline_when || (zh ? "适合什么情况" : "Best for")}</h4>
           <p>${tField(h.when || { "zh-CN": "官方求助", en: "Official help" }, currentLang)}</p>
           <h4 class="article-h">${dict.hotline_prepare || (zh ? "报案前请准备" : "Prepare before reporting")}</h4>
@@ -2867,6 +2941,7 @@
           </div>
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           <h4 class="article-h">${zh ? "区域情报速览" : "Regional intel overview"}</h4>
           <p>${tField(r.brief || r.focus, currentLang)}</p>
 
@@ -2926,7 +3001,7 @@
       document.getElementById("detailTitle").textContent = tField(g.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${g.color};position:relative;overflow:hidden">
-          ${safeImg(g.img, tField(g.title, currentLang), "width:100%;height:100%;object-fit:cover")}
+          ${safeImg(g.img, tField(g.title, currentLang), "width:100%;height:100%;object-fit:cover", true)}
           <div class="shade"></div>
           <div>
             <div style="font-size:40px;margin-bottom:8px">${g.icon}</div>
@@ -2934,6 +3009,7 @@
           </div>
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           <p>${tField(g.summary, currentLang)}</p>
           ${tField(g.body, currentLang).split("\n").filter(Boolean).map(p => `<p>${p}</p>`).join("")}
         </div>
@@ -2963,7 +3039,7 @@
       document.getElementById("detailTitle").textContent = tField(m.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${GRADIENTS[(id - 1) % GRADIENTS.length]};height:320px;position:relative;overflow:hidden">
-          ${safeImg(m.img, tField(m.title, currentLang), "width:100%;height:100%;object-fit:cover")}
+          ${safeImg(m.img, tField(m.title, currentLang), "width:100%;height:100%;object-fit:cover", true)}
           <div class="shade"></div>
           <div>
             <div class="poster-headline">${tField(m.title, currentLang)}</div>
@@ -2972,6 +3048,7 @@
           </div>
         </div>
         <div class="detail-content">
+          ${contentLangBanner()}
           ${hasCase ? `
             <h4 class="article-h">${zh ? "案例速览" : "Case snapshot"}</h4>
             <p>${tField(m.summary, currentLang)}</p>
@@ -3173,6 +3250,7 @@
       else if (t.dataset.rankIdx != null) { e.preventDefault(); openRanking(Number(t.dataset.rankIdx)); }
       else if (t.dataset.hotlineIdx != null) { e.preventDefault(); openHotline(Number(t.dataset.hotlineIdx)); }
       else if (t.dataset.alertIdx != null) { e.preventDefault(); openAlert(Number(t.dataset.alertIdx)); }
+      else if (t.dataset.domain) { e.preventDefault(); openDomain(t.dataset.domain); }
     });
 
     document.getElementById("samplePrompts").addEventListener("click", e => {
@@ -3199,10 +3277,7 @@
     document.getElementById("domainList").addEventListener("click", e => {
       const row = e.target.closest("[data-domain]");
       if (!row) return;
-      const domain = row.dataset.domain;
-      document.getElementById("scanInput").value = "https://" + domain;
-      showToast(ui().domain_use || "Filled into scanner");
-      document.getElementById("scanInput").scrollIntoView({ behavior: "smooth", block: "center" });
+      openDomain(row.dataset.domain);
     });
 
     document.getElementById("searchInput").addEventListener("input", e => {
