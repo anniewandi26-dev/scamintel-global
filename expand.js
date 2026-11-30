@@ -547,9 +547,172 @@
     var gi = [IMG.laptop, IMG.phone, IMG.voice, IMG.crypto, IMG.police, IMG.news];
     g.img = gi[i % gi.length];
   });
+  function enrichRegion(id, o) {
+    var r = (window.SI_REGIONS || []).find(function (x) { return x.id === id; });
+    if (!r) return;
+    Object.keys(o).forEach(function (k) { r[k] = o[k]; });
+  }
+
+  enrichRegion("na", {
+    continent: "North America",
+    loss: T("约 $12.5B（FTC 2024 举报口径）", "~$12.5B (FTC 2024 reported)"),
+    brief: T(
+      "北美以美国 FTC 与加拿大 CAFC 数据最完整。2024 年美国消费者举报欺诈损失约 125 亿美元，投资类（含加密与假券商）居首，其次是各类冒充（政府、亲属、技术支持）。短信钓鱼常用“快递欠费/E-ZPass”小额诱饵盗卡并绑 Apple Pay。长辈群体易中“孙子急救/律师保密汇款”。",
+      "North America is best tracked via FTC (US) and CAFC (Canada). U.S. 2024 reported fraud losses hit about $12.5B—investment (incl. crypto/clone brokers) leads, then imposters. Smishing often uses tiny USPS/E-ZPass fees to steal cards and bind Apple Pay. Elders are hit with grandparent/lawyer secrecy scripts."
+    ),
+    threats: [
+      T("投资/加密假平台与保本高息", "Investment/crypto fake platforms & guaranteed yield"),
+      T("政府/IRS/亲属冒充索要礼品卡或加密", "Gov/IRS/family imposters demanding gift cards/crypto"),
+      T("快递与高速欠费短信钓鱼", "Parcel & toll-fee smishing"),
+      T("假远程工作支票与设备费", "Fake remote-job checks & equipment fees")
+    ],
+    countries: [
+      { flag: "🇺🇸", name: T("美国", "USA"), loss: "$12.5B", note: T("FTC：投资居首；ReportFraud.ftc.gov / IC3", "FTC: investment leads; ReportFraud.ftc.gov / IC3") },
+      { flag: "🇨🇦", name: T("加拿大", "Canada"), loss: "C$638M+", note: T("CAFC：投资与冒充高发；1-888-495-8501", "CAFC: investment & imposters; 1-888-495-8501") },
+      { flag: "🇲🇽", name: T("墨西哥", "Mexico"), loss: "—", note: T("钓鱼与假客服常见；Condusef 可咨询", "Phishing & fake support common; Condusef") }
+    ],
+    defense: T(
+      "大额投资独立核牌照；快递欠费只走官网；挂断后打卡背电话；家庭设安全暗号防“子女求救”。",
+      "Verify licenses independently; track parcels on official sites; hang up and dial the number on your card; set a family safe word."
+    ),
+    help: T("美国 FTC / FBI IC3；加拿大 CAFC；先打银行止付。", "US FTC / FBI IC3; Canada CAFC; freeze with your bank first.")
+  });
+
+  enrichRegion("eu", {
+    continent: "Europe",
+    loss: T("英国支付欺诈约 £1.17B（UK Finance 2024）", "UK payment fraud ~£1.17B (UK Finance 2024)"),
+    brief: T(
+      "欧洲突出“授权推送支付（APP）欺诈”：受害人被骗主动转账。英国冒充银行要转“安全账户”、发票改道、CEO 欺诈仍高发。欧盟多国同步出现 SIM 劫持截获 OTP、假警察/海关电话。北欧中小企业易中供应商改账号邮件。",
+      "Europe’s standout risk is Authorized Push Payment (APP) fraud—victims send money themselves. UK safe-account bank spoofs, invoice redirects, and CEO fraud remain high. SIM-swap OTP theft and fake police/customs calls appear across the EU. Nordic SMEs are hit by supplier bank-change emails."
+    ),
+    threats: [
+      T("银行冒充“安全账户”转账", "Bank spoof ‘safe account’ wires"),
+      T("APP 授权推送支付欺诈", "Authorized Push Payment fraud"),
+      T("CEO/BEC 与发票改道", "CEO/BEC & invoice redirect"),
+      T("SIM 卡劫持盗刷", "SIM-swap account drains")
+    ],
+    countries: [
+      { flag: "🇬🇧", name: T("英国", "United Kingdom"), loss: "£1.17B", note: T("Action Fraud 0300 123 2040；注意 Confirmation of Payee", "Action Fraud 0300 123 2040; heed Confirmation of Payee") },
+      { flag: "🇩🇪", name: T("德国", "Germany"), loss: "—", note: T("CEO 欺诈与钓鱼邮件；报警 110", "CEO fraud & phishing; police 110") },
+      { flag: "🇫🇷", name: T("法国", "France"), loss: "—", note: T("银行冒充与网购诈骗；报警 17", "Bank spoofs & shopping fraud; police 17") },
+      { flag: "🇳🇱", name: T("荷兰", "Netherlands"), loss: "—", note: T("假客服；fraudehelpdesk.nl", "Fake helpdesks; fraudehelpdesk.nl") }
+    ],
+    defense: T(
+      "改收款账户必须回拨已知号码；启用收款人确认提示；不向来电者转“安全账户”。",
+      "Callback any payee change on known numbers; use Confirmation of Payee; never wire to a cold-call ‘safe account’."
+    ),
+    help: T("英国 Action Fraud；各国报警号；欧盟消费者保护入口。", "UK Action Fraud; national police lines; EU consumer portals.")
+  });
+
+  enrichRegion("sea", {
+    continent: "Southeast Asia",
+    loss: T("新加坡约 S$1.11B；马来西亚网骗约 RM1.57B", "Singapore ~S$1.11B; Malaysia online ~RM1.57B"),
+    brief: T(
+      "东南亚是恶意 APK 与杀猪盘重灾区。聊天传来的“贷款/兼职/援助”安装包常索取无障碍与短信权限，可静默盗刷。新加坡、马来西亚、泰国、印尼、菲律宾均见假投资 App、刷单兼职与跨境通话中心引流。官方推广 ScamShield 等拦截工具。",
+      "Southeast Asia is a hotspot for malware APKs and pig-butchering. Chat-sent ‘loan/job/aid’ APKs often grab Accessibility/SMS rights for silent drains. Singapore, Malaysia, Thailand, Indonesia, and the Philippines see fake investment apps, task jobs, and cross-border call-center funnels. Officials push tools like ScamShield."
+    ),
+    threats: [
+      T("聊天侧载 APK 木马", "Chat-sideloaded APK trojans"),
+      T("杀猪盘/假投资带单", "Pig-butchering / fake investment coaching"),
+      T("刷单垫资兼职", "Task-job prepaid scams"),
+      T("假贷款 App 爆通讯录", "Fake loan apps harassing contacts")
+    ],
+    countries: [
+      { flag: "🇸🇬", name: T("新加坡", "Singapore"), loss: "S$1.11B", note: T("SPF / ScamShield；999 或 1800-733-0000", "SPF / ScamShield; 999 or 1800-733-0000") },
+      { flag: "🇲🇾", name: T("马来西亚", "Malaysia"), loss: "RM1.57B", note: T("PDRM CCID；999 / 03-2610 1559", "PDRM CCID; 999 / 03-2610 1559") },
+      { flag: "🇹🇭", name: T("泰国", "Thailand"), loss: "—", note: T("通话中心与骡子账户；191 / 1155", "Call centers & mule accounts; 191 / 1155") },
+      { flag: "🇮🇩", name: T("印尼", "Indonesia"), loss: "—", note: T("贷款 App 与钓鱼；patrolisiber.id", "Loan apps & phishing; patrolisiber.id") },
+      { flag: "🇵🇭", name: T("菲律宾", "Philippines"), loss: "—", note: T("投资与兼职骗局；PNP ACG", "Investment & job scams; PNP ACG") }
+    ],
+    defense: T(
+      "拒绝聊天 APK；只用官方商店；投资不走私信；关掉危险无障碍权限。",
+      "Refuse chat APKs; official stores only; no investing via DMs; audit Accessibility permissions."
+    ),
+    help: T("各国警察/网罪单位；新加坡 ScamShield；先冻银行账户。", "National cyber units; Singapore ScamShield; freeze banks first.")
+  });
+
+  enrichRegion("ea", {
+    continent: "Asia-Pacific",
+    loss: T("港日韩与跨境华侨社群高发；含 Arup 级深度伪造", "HK/JP/KR + diaspora hotspots; incl. Arup-scale deepfakes"),
+    brief: T(
+      "东亚与跨境华人社群常见 AI 换脸会议转账、语音克隆“亲人求救”、兼职垫资、公检法/使领馆电话恐吓。香港 Arup 案显示多人视频也可被深度伪造。日本特殊诈欺、韩国语音钓鱼（보이스피싱）长期存在。留学生易中“护照涉案保证金”。",
+      "East Asia and overseas Chinese communities see deepfake meeting wires, AI-voice ‘family emergencies’, prepaid job scams, and fake police/embassy calls. Hong Kong’s Arup case showed multi-person video can be faked. Japan’s special fraud and Korea’s voice-phishing remain persistent. Students are targeted with ‘passport case / bail’ scripts."
+    ),
+    threats: [
+      T("AI 换脸/换声企业与家庭转账", "Deepfake/voice clone corporate & family wires"),
+      T("公检法/使领馆电话恐吓", "Fake police/embassy phone threats"),
+      T("兼职刷单垫资", "Task-job deposit scams"),
+      T("二维码/快递税费钓鱼", "QR & customs-fee phishing")
+    ],
+    countries: [
+      { flag: "🇭🇰", name: T("香港", "Hong Kong"), loss: "HK$200M+", note: T("Arup 换脸案；反诈 18222", "Arup deepfake case; anti-scam 18222") },
+      { flag: "🇯🇵", name: T("日本", "Japan"), loss: "¥72.1B ref.", note: T("特殊诈欺；警察相談 #9110", "Special fraud; police consult #9110") },
+      { flag: "🇰🇷", name: T("韩国", "South Korea"), loss: "₩854B ref.", note: T("语音钓鱼；警察厅 182", "Voice-phishing; Cyber Bureau 182") },
+      { flag: "🇨🇳", name: T("中国大陆", "Mainland China"), loss: "—", note: T("国家反诈中心 96110 / App", "National Anti-Fraud 96110 / App") },
+      { flag: "🇹🇼", name: T("台湾", "Taiwan"), loss: "—", note: T("165 反诈专线", "165 anti-fraud line") }
+    ],
+    defense: T(
+      "大额带外回拨；家庭安全暗号；使领馆不会电话收保证金；拒绝垫资兼职。",
+      "Out-of-band callbacks for large wires; family safe word; embassies don’t collect bail by phone; refuse prepaid jobs."
+    ),
+    help: T("香港 18222；中国 96110；台湾 165；日韩报警咨询号。", "HK 18222; China 96110; Taiwan 165; JP/KR police consult lines.")
+  });
+
+  enrichRegion("oc", {
+    continent: "Oceania",
+    loss: T("澳洲合计约 A$2.03B（NASC 2024）", "Australia combined ~A$2.03B (NASC 2024)"),
+    brief: T(
+      "大洋洲以投资平台骗局与远程协助（假微软/电信）为主。Scamwatch 长期警示：弹窗或来电要求安装 AnyDesk 后转“安全账户”。新西兰 CERT NZ 亦提示投资与远程控制风险。身份盗用导致贷款与税务欺诈。",
+      "Oceania is driven by investment-platform scams and remote-access tech support (fake Microsoft/telco). Scamwatch repeatedly warns about AnyDesk installs then ‘safe account’ transfers. CERT NZ flags investment and remote-control risks. Identity theft fuels loan and tax fraud."
+    ),
+    threats: [
+      T("假投资/交易 App", "Fake investment/trading apps"),
+      T("远程协助转安全账户", "Remote-access safe-account wires"),
+      T("身份盗用开户借贷", "ID theft for loans/accounts"),
+      T("浪漫与加密引流", "Romance-to-crypto funnels")
+    ],
+    countries: [
+      { flag: "🇦🇺", name: T("澳大利亚", "Australia"), loss: "A$2.03B", note: T("Scamwatch / NASC；scamwatch.gov.au", "Scamwatch / NASC; scamwatch.gov.au") },
+      { flag: "🇳🇿", name: T("新西兰", "New Zealand"), loss: "$160M ≈", note: T("CERT NZ；cert.govt.nz", "CERT NZ; cert.govt.nz") }
+    ],
+    defense: T(
+      "不装弹窗远程工具；投资查牌照；中招先冻卡并报 Scamwatch。",
+      "Refuse popup remote tools; check investment licences; freeze cards and report via Scamwatch."
+    ),
+    help: T("澳洲 Scamwatch；新西兰 CERT NZ；先联系银行欺诈热线。", "Australia Scamwatch; NZ CERT NZ; bank fraud desk first.")
+  });
+
+  enrichRegion("me", {
+    continent: "Global",
+    loss: T("跨境团伙；拉美 PIX、西非 BEC、海湾高息盘并行", "Cross-border rings; LatAm PIX, West Africa BEC, Gulf yield pitches"),
+    brief: T(
+      "中东、非洲、拉美常见跨境协同：海湾社交私信推黄金/外汇高息；西非与全球 BEC/浪漫诈骗枢纽报告；巴西等国即时支付（PIX）被假客服利用不可逆转账；加密空投与假客服在多语种社群扩散。报案常需同时联系本地警察与支付机构。",
+      "MENA, Africa, and LatAm often involve cross-border rings: Gulf social DMs pushing gold/FX yield; West Africa linked to global BEC/romance hubs; Brazil’s PIX instant rails abused by fake support; crypto airdrops and fake helpdesks spread in multilingual communities. Victims usually need local police plus payment providers."
+    ),
+    threats: [
+      T("即时支付假客服（如 PIX）", "Instant-pay fake support (e.g. PIX)"),
+      T("BEC 商务邮件改账", "BEC invoice/payment redirects"),
+      T("浪漫/军事合同手续费", "Romance / military-contract fees"),
+      T("加密空投与假钱包客服", "Crypto airdrops & fake wallet support")
+    ],
+    countries: [
+      { flag: "🇧🇷", name: T("巴西", "Brazil"), loss: "R$ billions", note: T("PIX 假客服；报警 190", "PIX fake support; police 190") },
+      { flag: "🇳🇬", name: T("尼日利亚/西非", "Nigeria / W.Africa"), loss: "Cross-border", note: T("EFCC；BEC 与浪漫诈骗枢纽报告", "EFCC; BEC & romance hub reports") },
+      { flag: "🇦🇪", name: T("阿联酋/海湾", "UAE / Gulf"), loss: "—", note: T("高息黄金/外汇私信盘；报警 999", "Gold/FX yield DMs; police 999") },
+      { flag: "🇿🇦", name: T("南非", "South Africa"), loss: "—", note: T("SIM 劫持与银行欺诈；10111", "SIM-swap & banking fraud; 10111") },
+      { flag: "🇦🇷", name: T("阿根廷等拉美", "Argentina & LatAm"), loss: "—", note: T("钓鱼与假客服；当地 911", "Phishing & fake support; local 911") }
+    ],
+    defense: T(
+      "即时支付不可逆，银行不会要你先转一笔验证；拒私信投资；BEC 改账户必须二次电话确认。",
+      "Instant payments are irreversible—banks never ask outbound ‘verification’ transfers; refuse DM investing; callback any BEC payee change."
+    ),
+    help: T("本地警察 + 银行/PIX 机构止付；尼日利亚 EFCC；海湾报警号。", "Local police + bank/PIX freeze; Nigeria EFCC; Gulf emergency lines.")
+  });
+
   (window.SI_REGIONS || []).forEach(function (r) {
-    if (!r.brief) {
-      r.brief = r.tip;
+    if (!r.brief) r.brief = r.tip;
+    if (!r.continent) {
+      r.continent = r.id === "na" ? "North America" : r.id === "eu" ? "Europe" : r.id === "sea" ? "Southeast Asia" : r.id === "ea" ? "Asia-Pacific" : r.id === "oc" ? "Oceania" : "Global";
     }
   });
 
