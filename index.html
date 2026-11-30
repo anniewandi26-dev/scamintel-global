@@ -857,6 +857,65 @@
       color: #6EE7B7;
     }
 
+    .hotline-help {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(59, 130, 246, 0.1));
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .hotline-help h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--accent-cyan);
+    }
+
+    .hotline-help ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .hotline-help .warn {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #FCA5A5;
+      line-height: 1.45;
+    }
+
+    .hotline-search {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .hotline-search:focus { border-color: rgba(0, 240, 255, 0.45); }
+
+    .hotline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .hotline-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+
     .hotline-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -866,16 +925,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
+    .hotline-info { min-width: 0; flex: 1; }
     .hotline-info strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .hotline-info span { font-size: 11px; color: var(--text-muted); }
 
     .hotline-num {
       color: var(--accent-cyan);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       text-decoration: none;
+      text-align: right;
+      max-width: 42%;
+      word-break: break-all;
+      flex-shrink: 0;
+    }
+
+    .hotline-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 0 0 8px;
     }
 
     nav.bottom-nav {
@@ -1268,6 +1339,10 @@
         <div class="section-header" style="margin-top:18px">
           <div class="section-title" data-i18n="hotline_title">📞 全球主要国家/地区官方反诈求助</div>
         </div>
+        <div class="hotline-help" id="hotlineHelp"></div>
+        <input class="hotline-search" id="hotlineSearch" type="search" placeholder="搜索国家 / 热线 / 网站..." />
+        <div class="chip-row" id="hotlineChips"></div>
+        <div class="hotline-count" id="hotlineCount"></div>
         <div id="hotlineList"></div>
       </section>
 
@@ -1386,6 +1461,18 @@
         load_error: "加载错误",
         load_error_sub: "海报资源加载失败，请稍后重试。",
         load_ok: "知道了",
+        hotline_search_ph: "搜索国家 / 热线 / 网站 / App...",
+        hotline_help_title: "被骗后先做这 5 步（再打电话）",
+        hotline_help_1: "马上冻结银行卡、支付账户、加密钱包；挂失实体卡。",
+        hotline_help_2: "保存证据：短信/通话记录、转账回单、钱包地址、钓鱼链接截图。",
+        hotline_help_3: "用本页官方号码或官网报案；不要用弹窗/陌生来电里的电话。",
+        hotline_help_4: "若涉及身份信息，同步修改邮箱、社交与银行密码，开启二次验证。",
+        hotline_help_5: "通知家人防二次诈骗：任何人声称“付费就能追回赃款”都是假的。",
+        hotline_help_warn: "⚠️ 警察/银行不会要求你转“安全账户”，也不会用礼品卡/加密货币收保证金。",
+        hotline_region_all: "全部地区",
+        hotline_prepare: "报案前请准备",
+        hotline_channel: "联系方式",
+        hotline_when: "适合什么情况",
         ticker: "🚨 全球反诈预警：AI实时换脸、Web3虚假授权、伪基站快递短信正在多国高发"
       },
       "en": {
@@ -1415,6 +1502,18 @@
         load_error: "Loading error",
         load_error_sub: "Failed to load the poster. Please try again later.",
         load_ok: "OK",
+        hotline_search_ph: "Search country / hotline / website / app...",
+        hotline_help_title: "Do these 5 steps first (then call)",
+        hotline_help_1: "Freeze bank cards, payment apps, and crypto wallets immediately.",
+        hotline_help_2: "Save evidence: SMS/call logs, receipts, wallet addresses, phishing URLs.",
+        hotline_help_3: "Report via this page’s official number/site—not popup or cold-call numbers.",
+        hotline_help_4: "If ID was exposed, reset email/social/bank passwords and enable 2FA.",
+        hotline_help_5: "Warn family: anyone asking fees to ‘recover funds’ is a second scam.",
+        hotline_help_warn: "⚠️ Police/banks never ask you to move money to a ‘safe account’ or pay with gift cards/crypto.",
+        hotline_region_all: "All regions",
+        hotline_prepare: "Prepare before reporting",
+        hotline_channel: "Contact channel",
+        hotline_when: "Best for",
         ticker: "🚨 Global alert: AI deepfake calls, Web3 fake approvals, and delivery smishing are surging"
       },
       "zh-TW": {
@@ -1547,7 +1646,19 @@
     let currentLang = localStorage.getItem("si_lang") || "zh-CN";
     let caseFilter = "all";
     let mediaFilter = "all";
+    let hotlineRegion = "all";
+    let hotlineQuery = "";
     let searchQuery = "";
+
+    const HOTLINE_REGIONS = [
+      { id: "all", zh: "全部地区", en: "All regions" },
+      { id: "asia", zh: "亚洲", en: "Asia" },
+      { id: "americas", zh: "美洲", en: "Americas" },
+      { id: "europe", zh: "欧洲", en: "Europe" },
+      { id: "oceania", zh: "大洋洲", en: "Oceania" },
+      { id: "africa", zh: "非洲", en: "Africa" },
+      { id: "global", zh: "全球提示", en: "Global tips" }
+    ];
 
     function ui() {
       return UI_I18N[currentLang] || UI_I18N.en;
@@ -1837,15 +1948,78 @@
         </article>
       `).join("");
 
-      document.getElementById("hotlineList").innerHTML = HOTLINES.map((h, i) => `
+      renderHotlineHelp();
+      renderHotlineChips();
+      renderHotlines();
+    }
+
+    function renderHotlineHelp() {
+      const dict = ui();
+      const el = document.getElementById("hotlineHelp");
+      if (!el) return;
+      el.innerHTML = `
+        <h4>${dict.hotline_help_title || ""}</h4>
+        <ol>
+          <li>${dict.hotline_help_1 || ""}</li>
+          <li>${dict.hotline_help_2 || ""}</li>
+          <li>${dict.hotline_help_3 || ""}</li>
+          <li>${dict.hotline_help_4 || ""}</li>
+          <li>${dict.hotline_help_5 || ""}</li>
+        </ol>
+        <div class="warn">${dict.hotline_help_warn || ""}</div>
+      `;
+      const search = document.getElementById("hotlineSearch");
+      if (search) search.placeholder = dict.hotline_search_ph || search.placeholder;
+    }
+
+    function renderHotlineChips() {
+      const zh = currentLang.startsWith("zh");
+      const wrap = document.getElementById("hotlineChips");
+      if (!wrap) return;
+      wrap.innerHTML = HOTLINE_REGIONS.map(r => `
+        <button class="chip ${hotlineRegion === r.id ? "active" : ""}" data-hotline-region="${r.id}" type="button">
+          ${zh ? r.zh : r.en}
+        </button>
+      `).join("");
+    }
+
+    function filteredHotlines() {
+      const q = hotlineQuery.trim().toLowerCase();
+      return HOTLINES.map((h, i) => ({ h, i })).filter(({ h }) => {
+        if (hotlineRegion !== "all" && h.region !== hotlineRegion) return false;
+        if (!q) return true;
+        return (h.name + " " + h.phone + " " + h.note + " " + (h.channel || "")).toLowerCase().includes(q);
+      });
+    }
+
+    function renderHotlines() {
+      const zh = currentLang.startsWith("zh");
+      const list = filteredHotlines();
+      const count = document.getElementById("hotlineCount");
+      if (count) {
+        count.textContent = zh
+          ? `显示 ${list.length} / ${HOTLINES.length} 条官方求助渠道`
+          : `Showing ${list.length} / ${HOTLINES.length} official help channels`;
+      }
+      document.getElementById("hotlineList").innerHTML = list.map(({ h, i }) => {
+        const isWeb = /\./.test(h.phone) || /web/i.test(h.channel || "");
+        const isTip = /tip/i.test(h.channel || "");
+        const href = isTip ? "#" : (isWeb || h.phone.includes(".") ? "https://" + h.phone.replace(/^https?:\/\//, "") : "tel:" + h.phone.replace(/\s/g, ""));
+        return `
         <div class="hotline-card" data-hotline-idx="${i}">
           <div class="hotline-info">
             <strong>${h.flag} ${h.name}</strong>
-            <span>${h.note}</span>
+            <span>${h.note}${h.hours ? " · " + h.hours : ""}</span>
+            <div class="hotline-meta">
+              <span class="hotline-pill">${h.channel || (isWeb ? "Web" : "Phone")}</span>
+              ${h.region ? `<span class="hotline-pill">${h.region}</span>` : ""}
+            </div>
           </div>
-          <a class="hotline-num" href="${h.phone.includes('.') ? 'https://' + h.phone : 'tel:' + h.phone.replace(/\s/g,'')}" onclick="event.stopPropagation()">${h.phone}</a>
-        </div>
-      `).join("");
+          ${isTip
+            ? `<span class="hotline-num">${zh ? "查看提示" : "View tip"}</span>`
+            : `<a class="hotline-num" href="${href}" onclick="event.stopPropagation()">${h.phone}</a>`}
+        </div>`;
+      }).join("") || `<div class="empty-state">${zh ? "没有匹配的求助渠道" : "No matching help channels"}</div>`;
     }
 
     function renderLangGrid() {
@@ -1953,22 +2127,38 @@
     function openHotline(idx) {
       const h = HOTLINES[idx];
       if (!h) return;
+      const dict = ui();
+      const zh = currentLang.startsWith("zh");
+      const isWeb = /\./.test(h.phone);
+      const isTip = /tip/i.test(h.channel || "");
+      const href = isTip ? "" : (isWeb ? ("https://" + h.phone.replace(/^https?:\/\//, "")) : ("tel:" + h.phone.replace(/\s/g, "")));
       document.getElementById("detailTitle").textContent = h.name;
-      const href = h.phone.includes(".") ? ("https://" + h.phone) : ("tel:" + h.phone.replace(/\s/g, ""));
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:linear-gradient(135deg,#0E7490,#3B82F6)">
           <div>
             <div style="font-size:40px;margin-bottom:8px">${h.flag}</div>
             <div class="poster-headline" style="font-size:18px">${h.note}</div>
-            <div class="poster-sub">${h.phone}</div>
+            <div class="poster-sub">${h.phone}${h.hours ? " · " + h.hours : ""}</div>
           </div>
         </div>
+        <div class="detail-meta">
+          <span class="meta-pill">${h.channel || (isWeb ? "Web" : "Phone")}</span>
+          ${h.region ? `<span class="meta-pill">${h.region}</span>` : ""}
+          ${h.hours ? `<span class="meta-pill">${h.hours}</span>` : ""}
+        </div>
         <div class="detail-content">
+          <h4 class="article-h">${dict.hotline_when || (zh ? "适合什么情况" : "Best for")}</h4>
+          <p>${tField(h.when || { "zh-CN": "官方求助", en: "Official help" }, currentLang)}</p>
+          <h4 class="article-h">${dict.hotline_prepare || (zh ? "报案前请准备" : "Prepare before reporting")}</h4>
+          <p>${tField(h.prepare || { "zh-CN": "聊天截图、转账凭证、对方账号", en: "Chats, receipts, counterparty account" }, currentLang)}</p>
+          <h4 class="article-h">${dict.hotline_channel || (zh ? "联系方式" : "Contact channel")}</h4>
           <p>${tField(h.tip || { "zh-CN": "官方求助渠道", en: "Official help channel" }, currentLang)}</p>
-          <p>${currentLang.startsWith("zh")
-            ? "使用建议：先冻结银行卡/钱包，保留聊天与转账证据，再联系本页官方号码或网站。警惕任何声称“付费即可追回赃款”的二次诈骗。"
-            : "Tip: freeze cards/wallets first, keep evidence, then contact this official number/site. Beware paid 'recovery' follow-up scams."}</p>
-          <a class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${href}">${h.phone}</a>
+          <ul class="check-list">
+            <li>${zh ? "先冻结银行/支付/钱包，再联系本渠道" : "Freeze bank/payment/wallet first, then contact this channel"}</li>
+            <li>${zh ? "只用本页公布的号码或官网，不拨弹窗/短信里的电话" : "Use only this listed number/site—not popup/SMS numbers"}</li>
+            <li>${zh ? "拒绝任何“付费追回赃款”的二次诈骗" : "Refuse any paid ‘fund recovery’ follow-up scam"}</li>
+          </ul>
+          ${href ? `<a class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${href}">${isWeb ? (zh ? "打开官网报案" : "Open official site") : (zh ? "一键拨打" : "Call now")}</a>` : ""}
         </div>
       `;
       openModal("detailModal");
@@ -2165,6 +2355,19 @@
     document.getElementById("hotlineList").addEventListener("click", e => {
       const card = e.target.closest("[data-hotline-idx]");
       if (card) openHotline(Number(card.dataset.hotlineIdx));
+    });
+
+    document.getElementById("hotlineChips").addEventListener("click", e => {
+      const btn = e.target.closest("[data-hotline-region]");
+      if (!btn) return;
+      hotlineRegion = btn.dataset.hotlineRegion;
+      renderHotlineChips();
+      renderHotlines();
+    });
+
+    document.getElementById("hotlineSearch").addEventListener("input", e => {
+      hotlineQuery = e.target.value;
+      renderHotlines();
     });
 
     document.getElementById("rankingList").addEventListener("click", e => {
