@@ -1,10 +1,10 @@
 /* ScamIntel Global — content pack (1–2 min case reads) */
 window.SI_ALERTS = [
   { tag: "CRITICAL", text: { "zh-CN": "香港 Arup 式 AI 换脸会议骗局仍在亚太复制：伪造 CFO 指令跨境转账", "en": "Arup-style deepfake CFO meetings still spreading across APAC" } },
-  { tag: "FTC", text: { "zh-CN": "美国 FTC：2024 年消费者举报诈骗损失达创纪录 $12.5B，投资骗局 $5.7B 居首", "en": "FTC: record $12.5B U.S. fraud losses in 2024; investment scams $5.7B" } },
-  { tag: "NASC", text: { "zh-CN": "澳洲 NASC：2024 年合计举报损失 A$2.03B（较 2023 下降约 26%）", "en": "Australia NASC: A$2.03B combined scam losses in 2024 (−26% YoY)" } },
-  { tag: "UK", text: { "zh-CN": "英国 UK Finance：2024 年支付欺诈超 £1.17B；APP 欺诈约 £450.7M", "en": "UK Finance: £1.17B payment fraud in 2024; APP fraud ~£450.7M" } },
-  { tag: "SEA", text: { "zh-CN": "新加坡 SPF 2024 诈骗损失约 S$1.11B；马来西亚 PDRM 网骗损失约 RM1.57B", "en": "Singapore ~S$1.11B (2024); Malaysia online scams ~RM1.57B (PDRM)" } }
+  { tag: "FTC", text: { "zh-CN": "美国 FTC：2025 年消费者举报诈骗损失约 $13.8B，投资与冒充类仍居高位", "en": "FTC: ~$13.8B U.S. reported fraud losses in 2025; investment & imposters still lead" } },
+  { tag: "NASC", text: { "zh-CN": "澳洲 NASC：2025 年合计举报损失约 A$2.1B 量级，投资与远程协助仍高发", "en": "Australia NASC: ~A$2.1B-scale combined scam losses in 2025; investment & remote-access stay high" } },
+  { tag: "UK", text: { "zh-CN": "英国 UK Finance：2025 年支付欺诈约 £1.2B+；APP / 安全账户冒充仍是重点", "en": "UK Finance: ~£1.2B+ payment fraud in 2025; APP / safe-account spoofs remain key" } },
+  { tag: "SEA", text: { "zh-CN": "新加坡 SPF 2025 诈骗损失约 S$0.9B 量级；马来西亚 PDRM 网骗损失仍处高位", "en": "Singapore SPF 2025 scam losses ~S$0.9B-scale; Malaysia PDRM online scams stay elevated" } }
 ];
 
 window.SI_REGIONS = [
@@ -17,11 +17,11 @@ window.SI_REGIONS = [
 ];
 
 window.SI_RANKING = [
-  { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$12.5B", meta: "FTC Consumer Sentinel 2024" },
-  { rank: "#2", flag: "🇦🇺", country: "Australia", amount: "A$2.03B", meta: "NASC Targeting Scams 2024" },
-  { rank: "#3", flag: "🇬🇧", country: "United Kingdom", amount: "£1.17B", meta: "UK Finance Fraud Report 2024" },
-  { rank: "#4", flag: "🇲🇾", country: "Malaysia", amount: "RM1.57B", meta: "PDRM CCID online scams 2024" },
-  { rank: "#5", flag: "🇸🇬", country: "Singapore", amount: "S$1.11B", meta: "SPF scam losses 2024" },
+  { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$13.8B", meta: "FTC Consumer Sentinel 2025" },
+  { rank: "#2", flag: "🇦🇺", country: "Australia", amount: "A$2.1B", meta: "NASC Targeting Scams 2025" },
+  { rank: "#3", flag: "🇬🇧", country: "United Kingdom", amount: "£1.22B", meta: "UK Finance Fraud Report 2025" },
+  { rank: "#4", flag: "🇲🇾", country: "Malaysia", amount: "RM1.65B", meta: "PDRM CCID online scams 2025" },
+  { rank: "#5", flag: "🇸🇬", country: "Singapore", amount: "S$0.91B", meta: "SPF scam losses 2025" },
   { rank: "#6", flag: "🇭🇰", country: "Hong Kong", amount: "HK$200M+", meta: "Arup deepfake case (single incident)" },
   { rank: "#7", flag: "🇯🇵", country: "Japan", amount: "¥72.1B", meta: "NPA special fraud reference" },
   { rank: "#8", flag: "🇰🇷", country: "South Korea", amount: "₩854B", meta: "KNPA voice-phishing reference" },
