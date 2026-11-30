@@ -408,7 +408,13 @@ window.SI_MEDIA = [
   { id: 11, cat: "Embassy", title: { "zh-CN": "使领馆不会电话办案", "en": "Embassies Don't Call Cases" }, tip: { "zh-CN": "拒绝保证金转账", "en": "Refuse bail transfers" } },
   { id: 12, cat: "Tax", title: { "zh-CN": "退税短信链接不要点", "en": "Ignore Tax Refund SMS" }, tip: { "zh-CN": "走官方渠道查询", "en": "Use official portals" } },
   { id: 13, cat: "FTC", title: { "zh-CN": "美国投资骗局损失最高", "en": "U.S. Investment Scams Top Losses" }, tip: { "zh-CN": "FTC $12.5B / 2024", "en": "FTC $12.5B / 2024" } },
-  { id: 14, cat: "UK", title: { "zh-CN": "英国 APP 欺诈超四亿镑", "en": "UK APP Fraud Hundreds of Millions" }, tip: { "zh-CN": "UK Finance 数据", "en": "UK Finance data" } }
+  { id: 14, cat: "UK", title: { "zh-CN": "英国 APP 欺诈超四亿镑", "en": "UK APP Fraud Hundreds of Millions" }, tip: { "zh-CN": "UK Finance 数据", "en": "UK Finance data" } },
+  { id: 15, cat: "QR", title: { "zh-CN": "陌生收款码别扫", "en": "Don't Scan Strange QR Codes" }, tip: { "zh-CN": "贴纸覆盖真实码很常见", "en": "Sticker overlays are common" } },
+  { id: 16, cat: "SIM", title: { "zh-CN": "手机突然没信号先查换卡", "en": "No Signal? Check for SIM Swap" }, tip: { "zh-CN": "OTP 被截获会盗空账户", "en": "Stolen OTP can empty accounts" } },
+  { id: 17, cat: "Recovery", title: { "zh-CN": "付费追回赃款全是二次骗", "en": "Paid Recovery = Second Scam" }, tip: { "zh-CN": "警方不会先收费追赃", "en": "Police never charge to recover" } },
+  { id: 18, cat: "WhatsApp", title: { "zh-CN": "验证码绝不发给任何人", "en": "Never Share Your Chat OTP" }, tip: { "zh-CN": "盗号后向通讯录借钱", "en": "Hijack then borrow from contacts" } },
+  { id: 19, cat: "BEC", title: { "zh-CN": "供应商改账户必须回拨", "en": "Callback Any Supplier Bank Change" }, tip: { "zh-CN": "发票欺诈专打财务习惯", "en": "Invoice fraud targets habits" } },
+  { id: 20, cat: "Pig", title: { "zh-CN": "杀猪盘：先恋爱再带盘", "en": "Pig-Butchering: Romance then Trade" }, tip: { "zh-CN": "小盈后大额无法出金", "en": "Small wins then locked withdrawals" } }
 ];
 
 window.SI_GUIDES = [
