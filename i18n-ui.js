@@ -6,7 +6,7 @@
     stat_media: "Poster Assets",
     stat_langs: "Languages",
     rank_title: "📊 Reported Global Scam Losses",
-    rank_badge: "Official Reports",
+    rank_badge: "Latest 2025 reports",
     cases_title: "🚨 Global Scam Case Breakdown",
     media_title: "🖼️ Anti-Scam Media Kit",
     media_free: "20 shareable cards",
@@ -60,7 +60,7 @@
     "zh-CN": pack({
       search_ph: "搜索全球诈骗案例、话术、国家、类型...",
       stat_cases: "全球深度案例", stat_media: "高清防诈海报", stat_langs: "支持语言",
-      rank_title: "📊 全球官方诈骗损失参考排行", rank_badge: "权威机构报告",
+      rank_title: "📊 全球官方诈骗损失参考排行", rank_badge: "最新年报 2025",
       cases_title: "🚨 全球诈骗案例深度拆解",
       media_title: "🖼️ 全球反诈宣传素材库", media_free: "20 篇可转发",
       media_intro: "海报 + 话术卡 + 家庭群提醒，点开即可阅读完整案例要点。",
