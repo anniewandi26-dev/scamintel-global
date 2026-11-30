@@ -1337,6 +1337,26 @@
       color: #00F0FF !important;
     }
 
+    #langModal .lang-note {
+      font-size: 11px;
+      color: #67E8F9;
+      line-height: 1.45;
+      margin: 0 0 8px;
+    }
+
+    #langModal .lang-ip-btn {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.12);
+      color: #00F0FF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .detail-visual {
       width: 100%;
       height: 195px;
@@ -1523,6 +1543,7 @@
   <script src="data.js"></script>
   <script src="expand.js"></script>
   <script src="domains.js"></script>
+  <script src="i18n-ui.js"></script>
   <div id="app">
     <header>
       <div class="top-bar">
@@ -1675,6 +1696,8 @@
           <h3 data-i18n="select_lang">选择界面语言 (36种语言)</h3>
           <button class="sheet-close" type="button" data-close="langModal">✕</button>
         </div>
+        <p class="lang-note" id="langContentNote" data-i18n="content_lang_note">案例正文提供中/英；界面文字随你选择的语言切换。</p>
+        <button class="lang-ip-btn" type="button" id="followIpLangBtn" data-i18n="follow_ip_again">重新跟随 IP 语言</button>
         <div class="lang-grid" id="langGrid"></div>
       </div>
     </div>
@@ -1929,9 +1952,25 @@
       "linear-gradient(135deg,#1E1B4B 0%,#6D28D9 50%,#C4B5FD 100%)"
     ];
 
+    // Merge full UI packs so every language can be switched manually
+    if (window.SI_UI_I18N) {
+      Object.keys(window.SI_UI_I18N).forEach(code => {
+        UI_I18N[code] = Object.assign({}, UI_I18N.en || {}, window.SI_UI_I18N[code]);
+      });
+    }
+
     function tField(obj, lang) {
       if (!obj) return "";
-      return obj[lang] || obj["zh-CN"] || obj["en"] || Object.values(obj)[0] || "";
+      if (typeof obj === "string") return obj;
+      lang = lang || currentLang || "en";
+      if (obj[lang]) return obj[lang];
+      if (lang === "zh-TW" && obj["zh-CN"]) return obj["zh-CN"];
+      if (lang.startsWith("zh") && obj["zh-CN"]) return obj["zh-CN"];
+      const short = lang.slice(0, 2);
+      if (obj[short]) return obj[short];
+      // Non-Chinese UI languages: prefer English case/media body text
+      if (!lang.startsWith("zh")) return obj.en || obj["zh-CN"] || Object.values(obj)[0] || "";
+      return obj["zh-CN"] || obj.en || Object.values(obj)[0] || "";
     }
     let currentLang = localStorage.getItem("si_lang") || "en";
 
@@ -2131,11 +2170,38 @@
         const key = el.getAttribute("data-i18n");
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById("searchInput").placeholder = dict.search_ph;
+      const search = document.getElementById("searchInput");
+      if (search) search.placeholder = dict.search_ph || "";
+      const scan = document.getElementById("scanInput");
+      if (scan) scan.placeholder = currentLang.startsWith("zh")
+        ? "粘贴可疑短信 / 邮件 / 网址 / 话术..."
+        : "Paste suspicious SMS / email / URL / script...";
+      const domainSearch = document.getElementById("domainSearch");
+      if (domainSearch) domainSearch.placeholder = dict.domain_search_ph || domainSearch.placeholder;
+      const hotlineSearch = document.getElementById("hotlineSearch");
+      if (hotlineSearch) hotlineSearch.placeholder = dict.hotline_search_ph || hotlineSearch.placeholder;
       document.getElementById("langLabel").textContent =
         (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = /^(ar|he|ur|fa)/.test(currentLang) ? "rtl" : "ltr";
       renderTicker();
       renderAll();
+    }
+
+    function switchLanguage(code, manual) {
+      if (!LANGUAGES.some(l => l.code === code)) code = "en";
+      currentLang = code;
+      localStorage.setItem("si_lang", currentLang);
+      if (manual) localStorage.setItem("si_lang_manual", "1");
+      else {
+        localStorage.removeItem("si_lang_manual");
+        localStorage.setItem("si_lang_ip", currentLang);
+      }
+      closeModal("detailModal");
+      closeModal("langModal");
+      applyI18n();
+      const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
+      showToast(native);
     }
 
     function renderTicker() {
@@ -2886,13 +2952,20 @@
     document.getElementById("langGrid").addEventListener("click", e => {
       const btn = e.target.closest("[data-lang]");
       if (!btn) return;
-      currentLang = btn.dataset.lang;
-      localStorage.setItem("si_lang", currentLang);
-      localStorage.setItem("si_lang_manual", "1"); // 手动选择后不再被 IP 覆盖
+      switchLanguage(btn.dataset.lang, true);
+    });
+
+    document.getElementById("followIpLangBtn").addEventListener("click", async () => {
+      localStorage.removeItem("si_lang_manual");
+      localStorage.removeItem("si_lang_ip_toast");
       closeModal("langModal");
-      applyI18n();
-      const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-      showToast(native);
+      showToast(ui().lang_auto_ip || "IP");
+      try {
+        const lang = await detectLangByIP();
+        switchLanguage(lang, false);
+      } catch (err) {
+        switchLanguage(browserLangFallback(), false);
+      }
     });
 
     document.getElementById("caseChips").addEventListener("click", e => {
