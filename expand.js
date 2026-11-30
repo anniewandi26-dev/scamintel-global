@@ -49,11 +49,22 @@
 
   var imgById = {
     1: IMG.deepfake, 2: IMG.invest, 3: IMG.money, 4: IMG.bank, 5: IMG.phone, 6: IMG.job,
-    7: IMG.romance, 8: IMG.parcel, 9: IMG.alert, 10: IMG.voice, 11: IMG.student, 12: IMG.shop,
+    7: IMG.romance, 8: IMG.phone, 9: IMG.alert, 10: IMG.voice, 11: IMG.student, 12: IMG.job,
     13: IMG.airdrop, 14: IMG.email, 15: IMG.wedding, 16: IMG.laptop, 17: IMG.office, 18: IMG.brazil
+  };
+  var imgByCat = {
+    "AI Deepfake": IMG.deepfake, Investment: IMG.invest, "Phishing SMS": IMG.phone, Phishing: IMG.email,
+    "Malware APK": IMG.phone, "Job Scam": IMG.job, "Crypto Romance": IMG.romance, "Tech Support": IMG.alert,
+    "AI Voice": IMG.voice, Impersonation: IMG.police, "Crypto Airdrop": IMG.airdrop, Romance: IMG.romance,
+    "Broker App": IMG.laptop, BEC: IMG.office, "PIX / Banking": IMG.brazil, "IRS Imposter": IMG.tax,
+    "CEO Fraud": IMG.handshake, "QR Code": IMG.qr, "Elder Fraud": IMG.elderly, "SIM Swap": IMG.card,
+    "Fake Charity": IMG.news, "Loan Scam": IMG.money, "NFT Phishing": IMG.crypto, Employment: IMG.job,
+    "Invoice Fraud": IMG.email, "Customs Parcel": IMG.airport, "WhatsApp Hijack": IMG.social,
+    "Remote Access": IMG.vpn, "Recovery Scam": IMG.hacker, "Public Wi-Fi": IMG.city, Crypto: IMG.crypto
   };
   (window.SI_CASES || []).forEach(function (c) {
     if (imgById[c.id]) c.img = imgById[c.id];
+    else if (imgByCat[c.category]) c.img = imgByCat[c.category];
   });
 
   var extra = [
@@ -145,6 +156,58 @@
   ];
 
   window.SI_CASES = (window.SI_CASES || []).concat(extra);
+
+  // Enrich short case details so open pages feel substantial
+  (window.SI_CASES || []).forEach(function (c) {
+    var d = c.detail || {};
+    var zh = d["zh-CN"] || "";
+    var en = d.en || "";
+    if (zh.length < 180) {
+      d["zh-CN"] = zh +
+        "\n【背景补充】此类骗局在多国反复出现，往往结合公开个人信息、改号显示与社交媒体素材，让受害人觉得“对方很像官方/熟人”。" +
+        "\n【手法拆解】1. 先建立信任或制造恐慌；2. 切断你向第三方核实的意愿；3. 引导你使用难追回的支付方式。" +
+        "\n【如果已经转账】立刻联系银行/支付机构申请拦截，保存聊天记录、收款账户与交易编号，向当地反诈热线或警方报案，并提防“付费追回”二次诈骗。";
+    }
+    if (en.length < 180) {
+      d.en = en +
+        "\n[Context] These plays recur worldwide, often mixing leaked personal data, caller-ID spoofing, and public social media clips so the contact feels official or familiar." +
+        "\n[Breakdown] 1) Build trust or panic; 2) Block third-party verification; 3) Push irreversible payment rails." +
+        "\n[If you already paid] Contact your bank/payment provider to freeze funds, save chats and receipts, report to local anti-fraud/police, and ignore paid 'recovery' offers.";
+    }
+    c.detail = d;
+    c.flagsZh = c.flagsZh || ["对方制造极度紧迫或要求保密", "不让你告诉家人、柜员或同事", "要求电汇 / 加密货币 / 礼品卡 / 陌生二维码付款"];
+    c.flagsEn = c.flagsEn || ["Urgent deadline or secrecy pressure", "Told not to inform family, tellers, or colleagues", "Payment via wire, crypto, gift card, or unknown QR"];
+    c.actionsZh = c.actionsZh || ["立刻停下来，用官方公开号码/App 核实", "拒绝安装聊天传来的 APK，不给无障碍/短信权限", "若已转账：马上冻结账户并报案，提防“付费追回”二次诈骗"];
+    c.actionsEn = c.actionsEn || ["Stop and verify via official published numbers/apps", "Never install chat APKs or grant Accessibility/SMS access", "If paid: freeze accounts, report officially, ignore paid recovery offers"];
+  });
+
+  // Expand ranking board with more countries + USD index for animated bars
+  window.SI_RANKING = [
+    { rank: "#1", flag: "🇺🇸", country: "USA", amount: "$12.5B", usd: 12500, meta: "FTC Consumer Sentinel 2024", focus: "Investment, imposters, smishing" },
+    { rank: "#2", flag: "🇦🇺", country: "Australia", amount: "A$2.03B", usd: 1350, meta: "NASC Targeting Scams 2024", focus: "Investment platforms, remote access" },
+    { rank: "#3", flag: "🇬🇧", country: "United Kingdom", amount: "£1.17B", usd: 1480, meta: "UK Finance Fraud Report 2024", focus: "APP fraud, safe-account spoofs" },
+    { rank: "#4", flag: "🇲🇾", country: "Malaysia", amount: "RM1.57B", usd: 350, meta: "PDRM CCID online scams 2024", focus: "APK malware, fake investments" },
+    { rank: "#5", flag: "🇸🇬", country: "Singapore", amount: "S$1.11B", usd: 820, meta: "SPF scam losses 2024", focus: "Job tasks, investment apps, crypto" },
+    { rank: "#6", flag: "🇯🇵", country: "Japan", amount: "¥72.1B", usd: 480, meta: "NPA special fraud reference", focus: "Voice phishing, remittance fraud" },
+    { rank: "#7", flag: "🇰🇷", country: "South Korea", amount: "₩854B", usd: 620, meta: "KNPA voice-phishing reference", focus: "Voice phishing, loan scams" },
+    { rank: "#8", flag: "🇨🇦", country: "Canada", amount: "C$638M", usd: 470, meta: "CAFC reported losses ref.", focus: "Investment, romance, phishing" },
+    { rank: "#9", flag: "🇭🇰", country: "Hong Kong", amount: "HK$200M+", usd: 256, meta: "Arup deepfake case (single incident)", focus: "Deepfake meetings, investment" },
+    { rank: "#10", flag: "🇮🇳", country: "India", amount: "₹10,000Cr+", usd: 1200, meta: "Cybercrime / I4C trend ref.", focus: "OTP fraud, fake apps, investments" },
+    { rank: "#11", flag: "🇧🇷", country: "Brazil", amount: "R$ billions", usd: 900, meta: "PIX / banking fraud surge", focus: "PIX social engineering" },
+    { rank: "#12", flag: "🇩🇪", country: "Germany", amount: "€ hundreds of M", usd: 520, meta: "BKA / banking fraud reports", focus: "CEO fraud, invoice redirect" },
+    { rank: "#13", flag: "🇫🇷", country: "France", amount: "€ hundreds of M", usd: 480, meta: "Police / Perceval fraud reports", focus: "Bank spoofs, phishing" },
+    { rank: "#14", flag: "🇮🇹", country: "Italy", amount: "€ hundreds of M", usd: 390, meta: "Polizia Postale cyber reports", focus: "Phishing, fake support" },
+    { rank: "#15", flag: "🇪🇸", country: "Spain", amount: "€ hundreds of M", usd: 360, meta: "Policía Nacional cyber refs", focus: "Investment, romance" },
+    { rank: "#16", flag: "🇳🇱", country: "Netherlands", amount: "€ hundreds of M", usd: 310, meta: "Fraudehelpdesk trend refs", focus: "Bank helpdesk spoofs" },
+    { rank: "#17", flag: "🇦🇪", country: "UAE", amount: "Cross-border $", usd: 280, meta: "Police eCrime advisories", focus: "Investment / gold yield pitches" },
+    { rank: "#18", flag: "🇳🇬", country: "Nigeria / W.Africa", amount: "Cross-border", usd: 260, meta: "EFCC / BEC & romance hubs", focus: "BEC, romance, recovery scams" },
+    { rank: "#19", flag: "🇿🇦", country: "South Africa", amount: "R billions", usd: 240, meta: "SABRIC / SAPS fraud refs", focus: "SIM swap, banking fraud" },
+    { rank: "#20", flag: "🇲🇽", country: "Mexico", amount: "MXN billions", usd: 220, meta: "Condusef / cybercrime refs", focus: "Phishing, fake support" },
+    { rank: "#21", flag: "🇮🇩", country: "Indonesia", amount: "IDR trillions", usd: 210, meta: "Patroli Siber advisories", focus: "Loan apps, phishing" },
+    { rank: "#22", flag: "🇹🇭", country: "Thailand", amount: "THB billions", usd: 200, meta: "RTP cybercrime advisories", focus: "Call center / mule accounts" },
+    { rank: "#23", flag: "🇵🇭", country: "Philippines", amount: "PHP billions", usd: 190, meta: "PNP ACG advisories", focus: "Investment, job scams" },
+    { rank: "#24", flag: "🇳🇿", country: "New Zealand", amount: "NZ$ hundreds of M", usd: 160, meta: "CERT NZ scam reports", focus: "Investment, remote access" }
+  ];
 
   // Media images
   var mediaImgs = [IMG.deepfake, IMG.crypto, IMG.parcel, IMG.phone, IMG.bank, IMG.job, IMG.romance, IMG.alert, IMG.airdrop, IMG.family, IMG.student, IMG.tax, IMG.invest, IMG.money];
