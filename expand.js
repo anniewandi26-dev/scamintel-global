@@ -15,9 +15,9 @@
     remote: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80",
     smsphone: "https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&w=1200&q=80",
     police: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80",
-    student: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80",
+    student: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80",
     africa: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1200&q=80",
-    brazil: "https://images.unsplash.com/photo-1483729558449-99ef03a8a265?auto=format&fit=crop&w=1200&q=80",
+    brazil: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1200&q=80",
     server: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
     voice: "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=1200&q=80",
     email: "https://images.unsplash.com/photo-1596526131083-e8c633c948d2?auto=format&fit=crop&w=1200&q=80",
@@ -33,7 +33,7 @@
     wedding: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
     gold: "https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=1200&q=80",
     qr: "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1200&q=80",
-    vpn: "https://images.unsplash.com/photo-1558494949-ef526b064dea?auto=format&fit=crop&w=1200&q=80",
+    vpn: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",
     news: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80",
     city: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
     handshake: "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80",
@@ -218,7 +218,11 @@
   ];
 
   // Media images (topic-matched)
-  var mediaImgs = [IMG.deepfake, IMG.nft, IMG.smsphone, IMG.phone, IMG.bank, IMG.job, IMG.romance, IMG.alert, IMG.airdrop, IMG.family, IMG.student, IMG.tax, IMG.invest, IMG.money];
+  var mediaImgs = [
+    IMG.deepfake, IMG.nft, IMG.smsphone, IMG.phone, IMG.bank, IMG.job, IMG.romance, IMG.alert,
+    IMG.airdrop, IMG.family, IMG.student, IMG.tax, IMG.invest, IMG.money,
+    IMG.qr, IMG.card, IMG.hacker, IMG.social, IMG.email, IMG.romance
+  ];
   (window.SI_MEDIA || []).forEach(function (m, i) { m.img = mediaImgs[i % mediaImgs.length]; });
 
   function enrichMedia(id, o) {
@@ -543,6 +547,139 @@
     actionsEn: ["Callback any account change", "Heed Confirmation of Payee", "Delay if unsure", "Report to Action Fraud"],
     source: "UK Finance APP fraud reports / Action Fraud"
   });
+
+  enrichMedia(15, {
+    img: IMG.qr,
+    tip: T("停车码/收款码贴纸可能被掉包 · 认准官方 App 内码", "Parking/pay QR stickers can be swapped · prefer in-app codes"),
+    summary: T(
+      "公共场所贴纸覆盖真实收款码，或诱导扫描“异常登录验证”码，扫码瞬间完成盗刷或支付授权。",
+      "Stickers overlay real payment QR codes, or lure scans of fake login-verify codes that authorize payments in seconds."
+    ),
+    script: T(
+      "“扫这个码补停车费/领红包。”\n“账户异常，扫码验证即可恢复。”",
+      "'Scan to pay parking / claim the red packet.'\n'Account abnormal—scan to verify and restore.'"
+    ),
+    detail: T(
+      "【背景】多地警方通报假收款码、假停车码。金额可大可小，先小额试探再提高额度。\n\n【防护】只在官方 App 内生成/识别码；不扫来路不明贴纸；付款前核对商户名。",
+      "Background: Police warn about fake merchant and parking QR overlays.\n\nDefense: Prefer in-app official codes; never scan random stickers; check merchant name before paying."
+    ),
+    flagsZh: ["临时贴纸盖住原码", "扫码后跳陌生域名", "商户名对不上", "要求先授权支付"],
+    flagsEn: ["Fresh sticker over original code", "Odd domain after scan", "Merchant name mismatch", "Asks payment authorization first"],
+    actionsZh: ["改用 App 内付款", "小额异常立刻冻卡", "拍照留证报案", "提醒家人别扫路边码"],
+    actionsEn: ["Pay inside official apps", "Freeze card on odd tiny charges", "Photo evidence and report", "Warn family about roadside QR"],
+    source: "Police QR-code advisories"
+  });
+
+  enrichMedia(16, {
+    img: IMG.card,
+    tip: T("突然无服务+收到换卡通知=SIM 劫持风险", "Sudden no-service + SIM-change SMS = swap risk"),
+    summary: T(
+      "骗子社工运营商把号码转到新卡，截获银行 OTP，重置密码转走资金。受害人侧常表现为手机突然没信号。",
+      "Social engineers convince carriers to port your number, intercept bank OTPs, reset passwords, and drain funds. Victims often notice sudden loss of signal."
+    ),
+    script: T(
+      "（运营商侧社工）“我手机丢了，要补卡，证件号是……”\n（受害人）突然无信号，随后网银被转空。",
+      "[Carrier social eng.] 'I lost my phone—reissue the SIM, ID is…'\n[Victim] Sudden no-service, then banking emptied."
+    ),
+    detail: T(
+      "【防护】向运营商设置转移/补卡 PIN；重要账户改用 App 令牌而非短信 OTP；发现无信号立刻打运营商与银行冻结。",
+      "Defense: Set carrier port/PIN locks; prefer app tokens over SMS OTP; if signal drops, call carrier and bank freeze immediately."
+    ),
+    flagsZh: ["手机突然没信号", "未申请却收到换卡成功", "短时间内多条银行验证码", "登录地异常"],
+    flagsEn: ["Sudden no signal", "Unrequested SIM-change SMS", "Burst of bank OTPs", "Strange login locations"],
+    actionsZh: ["立刻联系运营商锁号", "银行冻卡并改密", "开启非短信二次验证", "报案并保留时间线"],
+    actionsEn: ["Lock number with carrier", "Freeze cards and reset passwords", "Enable non-SMS 2FA", "Report with a timeline"],
+    source: "Telecom / bank SIM-swap alerts"
+  });
+
+  enrichMedia(17, {
+    img: IMG.hacker,
+    tip: T("假律师/特工/链上团队收费追赃=二次诈骗", "Fake lawyer/agent/on-chain recovery fees = re-victimization"),
+    summary: T(
+      "已受害者会被“追回资产公司”联系，要求先付手续费、解冻税或 Gas。警方与正规机构不会先收费追赃。",
+      "Prior victims are contacted by fake recovery firms demanding fees, unfreeze tax, or gas. Real police never charge upfront to recover funds."
+    ),
+    script: T(
+      "“我们已冻结骗子钱包，先付手续费即可返还。”\n“国际刑警合作办案，先缴保证金。”",
+      "'We froze the scammer wallet—pay a fee to release funds.'\n'Interpol joint case—wire bail first.'"
+    ),
+    detail: T(
+      "【背景】二次收割是全球高发后续骗局。联系渠道常来自社交媒体广告或冷邮件。\n\n【做法】只走已报案的官方渠道；拒绝任何预付追回费；拉黑并举报。",
+      "Background: Recovery scams are a common second wave via ads or cold email.\n\nDo: Stick to official case channels; refuse prepaid recovery; block and report."
+    ),
+    flagsZh: ["声称能追回已损失资金", "先收费再办事", "催促保密", "无法验证执法身份"],
+    flagsEn: ["Promises to recover lost funds", "Pay first", "Secrecy pressure", "Unverifiable law-enforcement ID"],
+    actionsZh: ["拒绝付款", "核验是否本页官方热线", "保留对方话术报案", "提醒其他受害人"],
+    actionsEn: ["Refuse payment", "Verify via official hotlines here", "Save scripts and report", "Warn other victims"],
+    source: "Law-enforcement recovery-scam alerts"
+  });
+
+  enrichMedia(18, {
+    img: IMG.social,
+    tip: T("WhatsApp/社交验证码=账号钥匙 · 谁要都不给", "Chat OTPs are account keys · give to no one"),
+    summary: T(
+      "骗子骗取 6 位验证码接管 WhatsApp/Telegram，再向通讯录紧急借钱或继续诈骗亲友。",
+      "Scammers steal 6-digit codes to take over WhatsApp/Telegram, then urgently borrow from your contacts or scam relatives."
+    ),
+    script: T(
+      "“给我发验证码，我帮你关异常登录。”\n（盗号后对你朋友）“我手机坏了，先借我一笔应急。”",
+      "'Send me the code—I'll close the suspicious login.'\n[After hijack, to your friend] 'Phone broke—lend me emergency cash.'"
+    ),
+    detail: T(
+      "【防护】验证码绝不告诉任何人；开启两步验证；亲友突然借钱先打原号或视频核实。",
+      "Defense: Never share OTPs; enable two-step verification; verify sudden money asks via known number/video."
+    ),
+    flagsZh: ["陌生人索要验证码", "自称客服帮你关异常", "好友突然换新号借钱", "不给视频只发语音"],
+    flagsEn: ["Stranger asks for OTP", "Fake support closing a login", "Friend’s new number asks for money", "Voice only, no live video"],
+    actionsZh: ["拒绝发送验证码", "开启两步验证", "被盗立刻重登并通知好友", "向平台与警方报告"],
+    actionsEn: ["Refuse OTP sharing", "Turn on two-step verification", "If hijacked: reclaim account and warn contacts", "Report to platform and police"],
+    source: "WhatsApp / messaging security advisories"
+  });
+
+  enrichMedia(19, {
+    img: IMG.email,
+    tip: T("财务习惯是突破口 · 改账户必二次电话确认", "Finance habits are the hole · callback any bank-detail change"),
+    summary: T(
+      "商务邮件欺诈（BEC）与发票改道：一封“更新收款账户”邮件夹在正常账单中，会计按习惯付款即损失。",
+      "BEC / invoice redirect: a bank-change email lands amid normal invoices; habitual payment causes loss."
+    ),
+    script: T(
+      "“审计要求更新收款信息，附件是新账户。”\n“老板出差，这单今晚必须付，别打电话打扰他。”",
+      "'Audit requires updated banking—new account attached.'\n'Boss is traveling—pay tonight, don’t call him.'"
+    ),
+    detail: T(
+      "【防护】任何账户变更用已知号码回拨；双人审批；核对真实邮箱域名；设置大额延迟。",
+      "Defense: Callback known numbers for any bank change; dual approval; check real email domains; delay large wires."
+    ),
+    flagsZh: ["突然改收款账户", "强调保密与紧急", "发件显示名像熟人但域名不对", "不让电话核实"],
+    flagsEn: ["Sudden payee change", "Secrecy + urgency", "Familiar display name, wrong domain", "Blocks phone verification"],
+    actionsZh: ["暂停付款", "回拨已知财务电话", "核对域名与附件", "已付立刻银行召回"],
+    actionsEn: ["Pause payment", "Call known finance numbers", "Verify domain and attachments", "If paid: bank recall now"],
+    source: "Europol / Nordic BEC & invoice fraud alerts"
+  });
+
+  enrichMedia(20, {
+    img: IMG.romance,
+    tip: T("先恋爱后带盘=杀猪盘 · 出金受阻立刻止损", "Romance-then-trading = pig-butchering · stop when withdrawals fail"),
+    summary: T(
+      "长时间情感铺垫后，对方引导下载“稳赚”交易 App，先小额盈利建立信任，加大投入后无法出金，并继续索要解冻税。",
+      "After long romance grooming, victims are steered to ‘guaranteed’ trading apps. Small early profits build trust; larger deposits get locked behind unfreeze taxes."
+    ),
+    script: T(
+      "“我内部有额度，你先入一点看收益。”\n“系统升级，再缴一笔税就能全部提出。”",
+      "'I have an insider allocation—deposit a little and watch it grow.'\n'System upgrade—pay one tax to withdraw everything.'"
+    ),
+    detail: T(
+      "【背景】杀猪盘在多国社交与约会 App 高发，常跨境作案。\n\n【止损】未见过面不入金；出金受阻不再加钱；保留证据报案并提防二次追回骗。",
+      "Background: Pig-butchering is common on social/dating apps and often cross-border.\n\nStop-loss: no deposits before meeting IRL; never top up after blocked withdrawals; keep evidence, report, ignore recovery offers."
+    ),
+    flagsZh: ["快速亲密却拒见面", "转投资/带单话题", "前期小盈后期卡出金", "要解冻税/手续费"],
+    flagsEn: ["Fast intimacy, no meeting", "Pivots to trading tips", "Early wins then blocked cashout", "Unfreeze tax/fee asks"],
+    actionsZh: ["金钱话题立刻停", "不装对方推荐 App", "已投入立刻报案冻卡", "告知家人防二次骗"],
+    actionsEn: ["Stop at money talk", "Don’t install their app", "If invested: report and freeze", "Warn family about recovery scams"],
+    source: "Global pig-butchering / romance-investment advisories"
+  });
+
   (window.SI_GUIDES || []).forEach(function (g, i) {
     var gi = [IMG.laptop, IMG.phone, IMG.voice, IMG.crypto, IMG.police, IMG.news];
     g.img = gi[i % gi.length];
