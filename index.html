@@ -2755,6 +2755,7 @@
       const gtxUrl = function (q) {
         return "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + encodeURIComponent(sl) + "&tl=" + encodeURIComponent(tl) + "&dt=t&q=" + encodeURIComponent(q);
       };
+      // Keep translation light: one fast endpoint + short timeout (avoid page freeze)
       const endpoints = [
         async (q) => {
           const r = await fetch(gtxUrl(q));
@@ -2762,14 +2763,7 @@
           return parseGtx(await r.json());
         },
         async (q) => {
-          // CORS fallback proxy for browsers that block Google translate endpoint
-          const url = "https://api.allorigins.win/raw?url=" + encodeURIComponent(gtxUrl(q));
-          const r = await fetch(url);
-          if (!r.ok) throw new Error("gtx-proxy");
-          return parseGtx(JSON.parse(await r.text()));
-        },
-        async (q) => {
-          const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(q) + "&langpair=" + encodeURIComponent(sl + "|" + tl);
+          const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(q.slice(0, 450)) + "&langpair=" + encodeURIComponent(sl + "|" + tl);
           const r = await fetch(url);
           if (!r.ok) throw new Error("mymemory");
           const j = await r.json();
@@ -2778,8 +2772,7 @@
           return out;
         }
       ];
-      // Chunk long bodies so URL APIs stay under limits
-      const parts = raw.length > 900 ? raw.split(/\n+/).filter(Boolean) : [raw];
+      const parts = raw.length > 500 ? raw.split(/\n+/).filter(Boolean).slice(0, 6) : [raw];
       const translatedParts = [];
       let allOk = true;
       for (let i = 0; i < parts.length; i++) {
@@ -2789,7 +2782,7 @@
           try {
             const timed = Promise.race([
               endpoints[e](piece),
-              new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
+              new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2500))
             ]);
             const got = await timed;
             if (got != null && String(got).trim()) {
@@ -2802,7 +2795,6 @@
         translatedParts.push(piece);
       }
       const out = translatedParts.join("\n");
-      // Never cache failed/identical fallback as a "translation" for non-en targets
       if (allOk && out && out !== raw) return txSet(lang, raw, out);
       return out;
     }
@@ -2856,24 +2848,6 @@
       const pairSeeds = [
         "Reported figure", "How to read it", "Common local threats", "Bulletin", "What happened",
         "What scammers say", "Red flags", "Do this now", "Case snapshot", "Source / reference",
-        "Why it is listed", "What to do now", "Fill scanner & analyze", "Browse deep cases",
-        "Regional intel overview", "Top scam types", "Country / area notes", "Defense tips",
-        "Where to get help", "Related case briefs (tap to read)", "No matching cases yet",
-        "Browse all cases for this region", "Filtered cases for this region",
-        "Shareable awareness poster. Core tip: ",
-        "Paste some text first.",
-        "Local heuristic only — not an official verdict. If you already sent money, contact your bank and police now.",
-        "Do not log in, approve wallets, or transfer funds",
-        "Verify official spelling; close suspicious links",
-        "Fill into the scanner below for rule-based checks",
-        "Freeze bank/payment/wallet first, then contact this channel",
-        "Use only this listed number/site—not popup/SMS numbers",
-        "Refuse any paid ‘fund recovery’ follow-up scam",
-        "Open official site", "Call now",
-        "Usually reported complaints or member-bank stats—not total true loss.",
-        "Currency, year, and methodology differ—compare cautiously.",
-        "Under-reporting is common; real harm is usually higher.",
-        "Investment, impersonation, smishing and crypto-related fraud are common. Filter cases by region below.",
         "Language by location: "
       ];
       pairSeeds.forEach(function (s) {
@@ -2882,50 +2856,31 @@
 
       (ALERTS_DATA || []).forEach(function (a) { queueBilingualField(jobs, a.text, lang); });
       (REGIONS_DATA || []).forEach(function (r) {
-        ["name", "focus", "tip", "brief", "loss", "defense", "help"].forEach(function (k) { queueBilingualField(jobs, r[k], lang); });
-        (r.threats || []).forEach(function (t) { queueBilingualField(jobs, t, lang); });
-        (r.countries || []).forEach(function (c) {
-          queueBilingualField(jobs, c.name, lang);
-          queueBilingualField(jobs, c.note, lang);
-        });
+        ["name", "focus", "tip"].forEach(function (k) { queueBilingualField(jobs, r[k], lang); });
       });
       (CASES_DATA || []).forEach(function (c) {
         queueBilingualField(jobs, c.title, lang);
         queueBilingualField(jobs, c.summary, lang);
-        queueBilingualField(jobs, c.script, lang);
-        if (deep) queueBilingualField(jobs, c.detail, lang);
-        queueListField(jobs, c, "flagsZh", "flagsEn", lang);
-        queueListField(jobs, c, "actionsZh", "actionsEn", lang);
+        if (deep) queueBilingualField(jobs, c.script, lang);
       });
       (MEDIA_DATA || []).forEach(function (m) {
         queueBilingualField(jobs, m.title, lang);
         queueBilingualField(jobs, m.tip, lang);
-        queueBilingualField(jobs, m.summary, lang);
-        queueBilingualField(jobs, m.script, lang);
-        if (deep) queueBilingualField(jobs, m.detail, lang);
-        queueListField(jobs, m, "flagsZh", "flagsEn", lang);
-        queueListField(jobs, m, "actionsZh", "actionsEn", lang);
+        if (deep) queueBilingualField(jobs, m.summary, lang);
       });
       (GUIDES_DATA || []).forEach(function (g) {
         ["badge", "title", "summary"].forEach(function (k) { queueBilingualField(jobs, g[k], lang); });
-        if (deep) queueBilingualField(jobs, g.body, lang);
-      });
-      (HOTLINES || []).forEach(function (h) {
-        queueBilingualField(jobs, h.when, lang);
-        queueBilingualField(jobs, h.prepare, lang);
-        queueBilingualField(jobs, h.tip, lang);
-      });
-      (typeof HOTLINE_REGIONS !== "undefined" ? HOTLINE_REGIONS : []).forEach(function (r) {
-        if (r && r.en && txGet(lang, r.en) == null) jobs.push({ seed: true, lang: lang, src: r.en, sl: "en" });
       });
 
       if (!jobs.length) return;
+      // Cap work so boot never freezes the page
+      const capped = jobs.slice(0, deep ? 40 : 60);
 
-      await mapPool(jobs, 3, async function (job) {
+      await mapPool(capped, 2, async function (job) {
         if (token !== localizeToken) return;
         if (job.list) {
           const out = [];
-          for (let i = 0; i < job.srcArr.length; i++) {
+          for (let i = 0; i < Math.min(job.srcArr.length, 6); i++) {
             out.push(await translateText(job.srcArr[i], job.lang, job.sl));
           }
           job.item._lists[job.lang][job.enKey] = out;
@@ -3012,20 +2967,9 @@
     function langFromCountry(cc) {
       if (!cc) return "";
       const up = String(cc).toUpperCase();
-      // MY: official language is Malay. Prefer the user's browser language when clear
-      // (many MY users run en-US / zh-CN browsers — don't force 华语 for the whole country).
-      if (up === "MY") {
-        const nav = browserLangFallback();
-        if (nav && nav !== "en") return nav; // ms / zh-CN / ta etc. from browser
-        // en-US browser in MY → English (common); pure fallback → Malay
-        if (nav === "en") return "en";
-        return "ms";
-      }
-      if (up === "SG") {
-        const nav = browserLangFallback();
-        if (nav && nav.startsWith("zh")) return nav;
-        return "en";
-      }
+      // Malaysia mother tongue / national language = Bahasa Melayu — always ms by IP
+      if (up === "MY") return "ms";
+      if (up === "SG") return "en";
       const code = COUNTRY_TO_LANG[up];
       if (code && LANGUAGES.some(l => l.code === code)) return code;
       return "";
@@ -3269,11 +3213,13 @@
       const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
       const cc = localStorage.getItem("si_ip_cc");
       showToast(manual ? native : ((cc ? (cc + " · ") : "") + native));
-      try {
-        await localizeSiteContent(currentLang, { deep: false });
-        if (currentLang === code) applyI18n();
-        localizeSiteContent(currentLang, { deep: true });
-      } catch (e) { /* keep EN/ZH source text */ }
+      // Background only — never block UI
+      Promise.resolve()
+        .then(function () { return localizeSiteContent(currentLang, { deep: false }); })
+        .then(function () { if (currentLang === code) applyI18n(); })
+        .then(function () { return localizeSiteContent(currentLang, { deep: true }); })
+        .then(function () { if (currentLang === code) applyI18n(); })
+        .catch(function () { /* keep source text */ });
     }
 
     function renderTicker() {
@@ -4561,13 +4507,8 @@
 
     // Boot: every fresh visit follows IP (manual pick is session-only)
     (async function bootLang() {
-      // Drop legacy sticky manual / outdated MY language cache so new mapping applies
       try {
         localStorage.removeItem("si_lang_manual");
-        if ((localStorage.getItem("si_ip_cc") || "") === "MY") {
-          localStorage.removeItem("si_lang");
-          localStorage.removeItem("si_lang_ip");
-        }
       } catch (e) { /* ignore */ }
 
       let fromIp = false;
@@ -4579,23 +4520,26 @@
           currentLang = await detectLangByIP(true);
           fromIp = true;
           cc = localStorage.getItem("si_ip_cc") || "";
+          // Hard rule: Malaysia IP = Bahasa Melayu only
+          if (cc === "MY") currentLang = "ms";
         }
       } catch (e) {
-        currentLang = localStorage.getItem("si_lang_ip") || browserLangFallback();
+        currentLang = browserLangFallback();
       }
       if (!LANGUAGES.some(l => l.code === currentLang)) currentLang = "en";
       localStorage.setItem("si_lang", currentLang);
       applyI18n();
-      try {
-        await localizeSiteContent(currentLang, { deep: false });
-        applyI18n();
-        localizeSiteContent(currentLang, { deep: true });
-      } catch (e) { /* keep source language text */ }
       if (fromIp) {
         const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-        const prefix = tPair("已按地区显示：", "Language by location: ");
-        showToast(prefix + (cc ? cc + " · " : "") + native);
+        showToast((cc ? cc + " · " : "") + native);
       }
+      // Translate content in background — do not await (was freezing the page)
+      Promise.resolve()
+        .then(function () { return localizeSiteContent(currentLang, { deep: false }); })
+        .then(function () { applyI18n(); })
+        .then(function () { return localizeSiteContent(currentLang, { deep: true }); })
+        .then(function () { applyI18n(); })
+        .catch(function () { /* ignore */ });
     })();
   </script>
 </body>
