@@ -1611,14 +1611,481 @@
       color: #FCD34D;
       border: 1px solid rgba(251, 191, 36, 0.35);
     }
+
+    /* ===== Intro / 10s security briefing ===== */
+    #introOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 16px);
+      background:
+        radial-gradient(circle at 50% 0%, #0c2233 0%, #060d18 55%, #040811 100%);
+      background-image:
+        radial-gradient(circle at 50% 0%, #0c2233 0%, #060d18 55%, #040811 100%),
+        linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #introOverlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #introOverlay.hidden-boot {
+      display: none;
+    }
+
+    .intro-scanner {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 90px;
+      background: linear-gradient(to bottom, transparent, rgba(0, 240, 255, 0.12), rgba(255, 59, 92, 0.08));
+      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+      animation: introScan 4.5s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes introScan {
+      0% { transform: translateY(-100%); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(110vh); opacity: 0; }
+    }
+
+    .intro-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .intro-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .intro-brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00F0FF, #3B82F6);
+      color: #070B14;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+    }
+
+    .intro-brand strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .intro-brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .intro-crit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 59, 92, 0.14);
+      border: 1px solid rgba(255, 59, 92, 0.4);
+      font-size: 10px;
+      font-weight: 800;
+      color: #FF8A9B;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .intro-crit i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FF3B5C;
+      display: inline-block;
+      animation: introPing 1.2s ease-in-out infinite;
+    }
+
+    @keyframes introPing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .intro-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .intro-stage.hidden { display: none; }
+
+    .intro-alert-box {
+      border-radius: 16px;
+      border: 2px solid rgba(255, 59, 92, 0.85);
+      background: linear-gradient(180deg, rgba(80, 10, 24, 0.88), rgba(60, 12, 22, 0.4));
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      animation: introRedPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes introRedPulse {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(255, 59, 92, 0.32), inset 0 0 12px rgba(255, 59, 92, 0.16);
+        border-color: rgba(255, 59, 92, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(255, 59, 92, 0.65), inset 0 0 18px rgba(255, 59, 92, 0.35);
+        border-color: #FF6B84;
+      }
+    }
+
+    .intro-alert-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .intro-alert-ico {
+      width: 42px;
+      height: 42px;
+      color: #FF3B5C;
+      flex-shrink: 0;
+      animation: introIconBlink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes introIconBlink {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.82; }
+    }
+
+    .intro-alert-box h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    .intro-alert-box p {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFB0BC;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .intro-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+    .intro-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(14, 21, 37, 0.82);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+
+    .intro-card-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .intro-card-ico.red { background: rgba(255,59,92,0.14); color: #FF6B84; border-color: rgba(255,59,92,0.3); }
+    .intro-card-ico.cyan { background: rgba(0,240,255,0.12); color: #00F0FF; border-color: rgba(0,240,255,0.28); }
+    .intro-card-ico.amber { background: rgba(245,158,11,0.12); color: #FBBF24; border-color: rgba(245,158,11,0.3); }
+
+    .intro-card h2 {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .intro-card p {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .intro-enter {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 16px;
+      background: linear-gradient(90deg, #00F0FF, #3B82F6);
+      color: #070B14;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 240, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    .intro-enter:active { transform: scale(0.99); }
+
+    .intro-loading {
+      text-align: center;
+      padding: 18px 0;
+    }
+
+    .intro-radar {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-radar::before,
+    .intro-radar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 240, 255, 0.18);
+    }
+
+    .intro-radar::after {
+      border-color: transparent;
+      border-top-color: #00F0FF;
+      border-right-color: #00F0FF;
+      animation: introSpin 3s linear infinite;
+    }
+
+    @keyframes introSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .intro-radar-core {
+      position: relative;
+      z-index: 1;
+    }
+
+    .intro-radar-core strong {
+      display: block;
+      font-size: 28px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .intro-radar-core span {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .intro-loading h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .intro-status {
+      font-size: 12px;
+      color: #67E8F9;
+      margin-bottom: 16px;
+      min-height: 34px;
+      line-height: 1.4;
+    }
+
+    .intro-panel {
+      text-align: left;
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(14, 21, 37, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+    }
+
+    .intro-panel-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .intro-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .intro-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00F0FF, #3B82F6, #FF3B5C);
+      transition: width 0.1s linear;
+    }
+
+    .intro-percent {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+    }
+
+    .intro-log {
+      font-size: 11px;
+      color: #86EFAC;
+      line-height: 1.55;
+      min-height: 72px;
+      white-space: pre-wrap;
+    }
+
+    .intro-foot {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FCA5A5;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
-  <script src="data.js?v=20260330f"></script>
-  <script src="expand.js?v=20260330f"></script>
-  <script src="domains.js?v=20260330f"></script>
-  <script src="i18n-ui.js?v=20260330f"></script>
+  <script src="data.js?v=20260330g"></script>
+  <script src="expand.js?v=20260330g"></script>
+  <script src="domains.js?v=20260330g"></script>
+  <script src="i18n-ui.js?v=20260330g"></script>
   <div id="app">
+    <!-- Intro gate lives inside #app so Safari absolute overlay positions correctly -->
+    <div id="introOverlay" aria-live="polite">
+      <div class="intro-scanner" aria-hidden="true"></div>
+      <div class="intro-top">
+        <div class="intro-brand">
+          <div class="intro-brand-icon">SI</div>
+          <div>
+            <strong>ScamIntel</strong>
+            <span>Global</span>
+          </div>
+        </div>
+        <div class="intro-crit"><i></i> CRITICAL ALERT</div>
+      </div>
+
+      <div class="intro-stage" id="posterStage">
+        <div class="intro-alert-box">
+          <div class="intro-alert-row">
+            <svg class="intro-alert-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <div>
+              <h1>SCAM ALERT</h1>
+              <p>Global Anti-Fraud Warning</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="intro-cards">
+          <div class="intro-card">
+            <div class="intro-card-ico red">🎭</div>
+            <div>
+              <h2>AI Deepfake & Impersonation</h2>
+              <p>Fraudsters clone executive voices & video calls to authorize fake transfers. Always verify first.</p>
+            </div>
+          </div>
+          <div class="intro-card">
+            <div class="intro-card-ico cyan">📈</div>
+            <div>
+              <h2>Fake Investment & High Returns</h2>
+              <p>Beware of guaranteed daily profits, fake trading apps, and unsolicited crypto group invites.</p>
+            </div>
+          </div>
+          <div class="intro-card">
+            <div class="intro-card-ico amber">🔐</div>
+            <div>
+              <h2>Phishing Links & OTP Theft</h2>
+              <p>Never click unknown SMS/email links or share your OTP codes, PINs, or wallet seed phrases.</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="intro-enter" type="button" id="introEnterBtn">
+          <span>ENTER SCAMINTEL GLOBAL</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="intro-stage hidden" id="loadingStage">
+        <div class="intro-loading">
+          <div class="intro-radar">
+            <div class="intro-radar-core">
+              <strong id="countdownText">10s</strong>
+              <span>LOADING</span>
+            </div>
+          </div>
+          <h2>Initializing Global Threat Intel</h2>
+          <p class="intro-status" id="statusMessage">Establishing encrypted connection to ScamIntel servers...</p>
+          <div class="intro-panel">
+            <div class="intro-panel-label">Security Protocol</div>
+            <div class="intro-progress-track"><div class="intro-progress-fill" id="progressBar"></div></div>
+            <div class="intro-percent" id="percentText">0%</div>
+            <div class="intro-log" id="logFeed">> Verifying client integrity... [OK]</div>
+          </div>
+          <div class="intro-foot">STOP · THINK · VERIFY BEFORE YOU PAY</div>
+        </div>
+      </div>
+    </div>
+
     <header>
       <div class="top-bar">
         <div class="brand">
@@ -3304,6 +3771,82 @@
       renderCases();
       renderMedia();
     });
+
+    // Intro gate: poster → 10s loading → main app
+    (function setupIntroGate() {
+      const overlay = document.getElementById("introOverlay");
+      const enterBtn = document.getElementById("introEnterBtn");
+      if (!overlay || !enterBtn) return;
+
+      // Same session: skip replay after first entry
+      if (sessionStorage.getItem("si_intro_done") === "1") {
+        overlay.classList.add("hidden-boot");
+        return;
+      }
+
+      function finishIntro() {
+        sessionStorage.setItem("si_intro_done", "1");
+        overlay.classList.add("fade-out");
+        setTimeout(() => {
+          overlay.classList.add("hidden-boot");
+          overlay.remove();
+        }, 600);
+      }
+
+      function startTenSecondLoading() {
+        const poster = document.getElementById("posterStage");
+        const loading = document.getElementById("loadingStage");
+        if (poster) poster.classList.add("hidden");
+        if (loading) loading.classList.remove("hidden");
+
+        const totalDurationMs = 10000;
+        const intervalMs = 100;
+        let elapsed = 0;
+        const progressBar = document.getElementById("progressBar");
+        const percentText = document.getElementById("percentText");
+        const countdownText = document.getElementById("countdownText");
+        const statusMessage = document.getElementById("statusMessage");
+        const logFeed = document.getElementById("logFeed");
+        const logs = ["> Verifying client integrity... [OK]"];
+
+        const statusSteps = [
+          { at: 1500, msg: "Syncing 24-country fraud loss metrics...", log: "> Loading global financial crime database... [OK]" },
+          { at: 4000, msg: "Scanning AI Deepfake & impersonation alerts...", log: "> Fetching critical AI Deepfake cases... [OK]" },
+          { at: 7000, msg: "Verifying anti-phishing & OTP protection rules...", log: "> Enabling real-time threat scanner... [OK]" },
+          { at: 9000, msg: "Access granted. Entering ScamIntel Global...", log: "> Redirecting to main intelligence dashboard..." }
+        ];
+        const triggered = new Set();
+
+        const timer = setInterval(() => {
+          elapsed += intervalMs;
+          const progress = Math.min(100, Math.round((elapsed / totalDurationMs) * 100));
+          const secondsLeft = Math.max(0, Math.ceil((totalDurationMs - elapsed) / 1000));
+
+          if (progressBar) progressBar.style.width = progress + "%";
+          if (percentText) percentText.textContent = progress + "%";
+          if (countdownText) countdownText.textContent = secondsLeft + "s";
+
+          statusSteps.forEach((step, i) => {
+            if (elapsed >= step.at && !triggered.has(i)) {
+              triggered.add(i);
+              if (statusMessage) statusMessage.textContent = step.msg;
+              logs.push(step.log);
+              if (logFeed) logFeed.textContent = logs.join("\n");
+            }
+          });
+
+          if (elapsed >= totalDurationMs) {
+            clearInterval(timer);
+            if (progressBar) progressBar.style.width = "100%";
+            if (percentText) percentText.textContent = "100%";
+            if (countdownText) countdownText.textContent = "0s";
+            finishIntro();
+          }
+        }, intervalMs);
+      }
+
+      enterBtn.addEventListener("click", startTenSecondLoading);
+    })();
 
     // Boot: language follows IP geolocation (manual pick overrides)
     (async function bootLang() {
