@@ -3211,8 +3211,7 @@
       closeModal("langModal");
       applyI18n();
       const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-      const cc = localStorage.getItem("si_ip_cc");
-      showToast(manual ? native : ((cc ? (cc + " · ") : "") + native));
+      showToast(native);
       // Background only — never block UI
       Promise.resolve()
         .then(function () { return localizeSiteContent(currentLang, { deep: false }); })
@@ -4531,7 +4530,7 @@
       applyI18n();
       if (fromIp) {
         const native = (LANGUAGES.find(l => l.code === currentLang) || {}).native || currentLang;
-        showToast((cc ? cc + " · " : "") + native);
+        showToast(native);
       }
       // Translate content in background — do not await (was freezing the page)
       Promise.resolve()
