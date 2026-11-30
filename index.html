@@ -3741,10 +3741,10 @@
       }
     }
 
-    async function openCase(id) {
+    function openCase(id) {
       const c = CASES_DATA.find(x => x.id === id);
       if (!c) return;
-      try { await ensureRecordLang(c, true); } catch (e) { /* keep source */ }
+      // Never block UI on translation — open instantly with available text
       const srcLabel = tPair("数据 / 来源参考", "Source / reference");
       const detailRaw = tField(c.detail, currentLang);
       const parts = detailRaw.split("\n").filter(Boolean);
@@ -3920,10 +3920,9 @@
       }
     }
 
-    async function openGuide(id) {
+    function openGuide(id) {
       const g = GUIDES_DATA.find(x => x.id === id);
       if (!g) return;
-      try { await ensureRecordLang(g, true); } catch (e) { /* keep source */ }
       document.getElementById("detailTitle").textContent = tField(g.title, currentLang);
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-visual" style="background:${g.color};position:relative;overflow:hidden">
@@ -3943,31 +3942,9 @@
       openModal("detailModal");
     }
 
-    async function ensureRecordLang(item, deep) {
-      if (!item || !currentLang || currentLang === "en" || currentLang.startsWith("zh")) return;
-      const jobs = [];
-      ["title", "tip", "summary", "script", "badge", "body", "text", "name", "focus"].forEach(function (k) {
-        queueBilingualField(jobs, item[k], currentLang);
-      });
-      if (deep) queueBilingualField(jobs, item.detail, currentLang);
-      queueListField(jobs, item, "flagsZh", "flagsEn", currentLang);
-      queueListField(jobs, item, "actionsZh", "actionsEn", currentLang);
-      for (let i = 0; i < jobs.length; i++) {
-        const job = jobs[i];
-        if (job.list) {
-          const out = [];
-          for (let j = 0; j < job.srcArr.length; j++) out.push(await translateText(job.srcArr[j], job.lang, job.sl));
-          job.item._lists[job.lang][job.enKey] = out;
-        } else if (job.fieldObj) {
-          job.fieldObj[job.lang] = await translateText(job.src, job.lang, job.sl);
-        }
-      }
-    }
-
-    async function openMedia(id) {
+    function openMedia(id) {
       const m = MEDIA_DATA.find(x => x.id === id);
       if (!m) return;
-      try { await ensureRecordLang(m, true); } catch (e) { /* keep source */ }
       const dict = ui();
       const hasCase = !!(m.summary || m.detail || m.script);
       const flags = listLocalized(m, "flagsZh", "flagsEn");
