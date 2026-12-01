@@ -1534,7 +1534,7 @@
     #safariGate .safari-gate-card {
       position: absolute;
       left: 50%;
-      top: calc(50% + 3cm);
+      top: 50%;
       bottom: auto;
       transform: translate(-50%, -50%);
       margin: 0;
@@ -1955,16 +1955,17 @@
       50% { opacity: 0.8; transform: translateX(8%); }
     }
     .safari-gate-badge {
-      width: 36px;
-      height: 36px;
-      margin: 0 auto 8px;
-      border-radius: 10px;
+      width: auto;
+      height: auto;
+      margin: 0 auto 4px;
+      border-radius: 0;
       display: grid;
       place-items: center;
-      font-size: 18px;
-      background: linear-gradient(145deg, rgba(0, 240, 255, 0.22), rgba(255, 229, 102, 0.18));
-      border: 1px solid rgba(255, 229, 102, 0.55);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+      font-size: 16px;
+      line-height: 1;
+      background: none;
+      border: none;
+      box-shadow: none;
       position: relative;
       z-index: 1;
     }
@@ -2671,10 +2672,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260330y"></script>
-  <script src="expand.js?v=20260330y"></script>
-  <script src="domains.js?v=20260330y"></script>
-  <script src="i18n-ui.js?v=20260330y"></script>
+  <script src="data.js?v=20260330z"></script>
+  <script src="expand.js?v=20260330z"></script>
+  <script src="domains.js?v=20260330z"></script>
+  <script src="i18n-ui.js?v=20260330z"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
