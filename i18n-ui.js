@@ -59,7 +59,12 @@
     ticker: "🚨 Global alert: AI deepfake calls, Web3 fake approvals, and delivery smishing are surging",
     lang_auto_ip: "Language by location",
     content_lang_note: "Case details available in Chinese / English; UI follows your selected language.",
-    follow_ip_again: "Follow IP language again"
+    follow_ip_again: "Follow IP language again",
+    safari_gate_kicker: "Safari Recommended",
+    safari_gate_title: "Open this page in Safari",
+    safari_gate_body: "Using Safari opens ScamIntel with smoother controls and richer, more colorful visuals.",
+    safari_gate_note: "After you open this page in Safari, the site runs normally and this notice stays hidden.",
+    safari_gate_btn: "Open with Safari"
   };
 
   function pack(o) {
@@ -106,7 +111,12 @@
       ticker: "🚨 全球反诈预警：AI实时换脸、Web3虚假授权、伪基站快递短信正在多国高发",
       lang_auto_ip: "已按地区显示",
       content_lang_note: "案例正文提供中/英；界面文字随你选择的语言切换。",
-      follow_ip_again: "重新跟随 IP 语言"
+      follow_ip_again: "重新跟随 IP 语言",
+      safari_gate_kicker: "推荐 Safari",
+      safari_gate_title: "请使用 Safari 浏览器打开此页面",
+      safari_gate_body: "使用 Safari 浏览器打开此页面，操作更顺畅，也能获得更好的彩色观感。",
+      safari_gate_note: "此页面在 Safari 浏览器中打开后，网站即可正常运行，并且将此信息保持隐藏状态。",
+      safari_gate_btn: "使用 Safari 浏览器打开"
     }),
     "zh-TW": pack({
       search_ph: "搜尋全球詐騙案例、話術、國家、類型...",
@@ -143,7 +153,12 @@
       ticker: "🚨 全球反詐預警：AI即時換臉、Web3虛假授權、偽基站快遞簡訊正在多國高發",
       lang_auto_ip: "已依地區顯示",
       content_lang_note: "案例正文提供中/英；介面文字隨你選擇的語言切換。",
-      follow_ip_again: "重新跟隨 IP 語言"
+      follow_ip_again: "重新跟隨 IP 語言",
+      safari_gate_kicker: "推薦 Safari",
+      safari_gate_title: "請使用 Safari 瀏覽器開啟此頁面",
+      safari_gate_body: "使用 Safari 瀏覽器開啟此頁面，操作更順暢，也能獲得更好的彩色觀感。",
+      safari_gate_note: "此頁面在 Safari 瀏覽器中開啟後，網站即可正常運作，並且將此資訊保持隱藏狀態。",
+      safari_gate_btn: "使用 Safari 瀏覽器開啟"
     }),
     ja: pack({
       search_ph: "世界の詐欺事例・手口・国を検索...",
@@ -496,7 +511,12 @@
       hotline_channel: "Saluran", hotline_when: "Sesuai untuk",
       ticker: "🚨 Amaran: deepfake, kelulusan Web3 palsu, smishing",
       lang_auto_ip: "Bahasa ikut lokasi", content_lang_note: "Kandungan kes ZH/EN; UI ikut bahasa pilihan.",
-      follow_ip_again: "Ikut semula bahasa IP"
+      follow_ip_again: "Ikut semula bahasa IP",
+      safari_gate_kicker: "Disyorkan Safari",
+      safari_gate_title: "Buka halaman ini dalam Safari",
+      safari_gate_body: "Menggunakan Safari membuka halaman ini dengan kawalan lebih lancar dan visual berwarna yang lebih baik.",
+      safari_gate_note: "Selepas halaman ini dibuka dalam Safari, tapak boleh berjalan seperti biasa dan notis ini kekal tersembunyi.",
+      safari_gate_btn: "Buka dengan Safari"
     }),
     nl: pack({
       search_ph: "Zoek zaken, scripts, landen...",
@@ -655,6 +675,76 @@
 
   Object.keys(FORCE).forEach(function (code) {
     packs[code] = Object.assign({}, packs[code] || pack({}), FORCE[code]);
+  });
+
+  // Safari gate copy (IP language) — ensure major locales are filled
+  var SAFARI = {
+    "zh-CN": {
+      safari_gate_kicker: "推荐 Safari",
+      safari_gate_title: "请使用 Safari 浏览器打开此页面",
+      safari_gate_body: "使用 Safari 浏览器打开此页面，操作更顺畅，也能获得更好的彩色观感。",
+      safari_gate_note: "此页面在 Safari 浏览器中打开后，网站即可正常运行，并且将此信息保持隐藏状态。",
+      safari_gate_btn: "使用 Safari 浏览器打开"
+    },
+    "zh-TW": {
+      safari_gate_kicker: "推薦 Safari",
+      safari_gate_title: "請使用 Safari 瀏覽器開啟此頁面",
+      safari_gate_body: "使用 Safari 瀏覽器開啟此頁面，操作更順暢，也能獲得更好的彩色觀感。",
+      safari_gate_note: "此頁面在 Safari 瀏覽器中開啟後，網站即可正常運作，並且將此資訊保持隱藏狀態。",
+      safari_gate_btn: "使用 Safari 瀏覽器開啟"
+    },
+    ms: {
+      safari_gate_kicker: "Disyorkan Safari",
+      safari_gate_title: "Buka halaman ini dalam Safari",
+      safari_gate_body: "Menggunakan Safari membuka halaman ini dengan kawalan lebih lancar dan visual berwarna yang lebih baik.",
+      safari_gate_note: "Selepas halaman ini dibuka dalam Safari, tapak boleh berjalan seperti biasa dan notis ini kekal tersembunyi.",
+      safari_gate_btn: "Buka dengan Safari"
+    },
+    ja: {
+      safari_gate_kicker: "Safari推奨",
+      safari_gate_title: "Safariでこのページを開いてください",
+      safari_gate_body: "Safariで開くと操作がスムーズになり、より鮮やかな表示になります。",
+      safari_gate_note: "Safariで開いた後はサイトが正常に動作し、この案内は表示されません。",
+      safari_gate_btn: "Safariで開く"
+    },
+    ko: {
+      safari_gate_kicker: "Safari 권장",
+      safari_gate_title: "Safari에서 이 페이지를 여세요",
+      safari_gate_body: "Safari로 열면 조작이 더 원활하고 색감도 더 선명합니다.",
+      safari_gate_note: "Safari에서 연 뒤에는 사이트가 정상 작동하며 이 안내는 숨겨집니다.",
+      safari_gate_btn: "Safari로 열기"
+    },
+    id: {
+      safari_gate_kicker: "Disarankan Safari",
+      safari_gate_title: "Buka halaman ini di Safari",
+      safari_gate_body: "Menggunakan Safari membuat kontrol lebih mulus dan tampilan lebih berwarna.",
+      safari_gate_note: "Setelah dibuka di Safari, situs berjalan normal dan pemberitahuan ini tetap tersembunyi.",
+      safari_gate_btn: "Buka dengan Safari"
+    },
+    es: {
+      safari_gate_kicker: "Safari recomendado",
+      safari_gate_title: "Abre esta página en Safari",
+      safari_gate_body: "Usar Safari ofrece un control más fluido y una visualización más colorida.",
+      safari_gate_note: "Cuando abras esta página en Safari, el sitio funcionará con normalidad y este aviso permanecerá oculto.",
+      safari_gate_btn: "Abrir con Safari"
+    },
+    fr: {
+      safari_gate_kicker: "Safari recommandé",
+      safari_gate_title: "Ouvrez cette page dans Safari",
+      safari_gate_body: "Safari offre des contrôles plus fluides et un rendu plus coloré.",
+      safari_gate_note: "Une fois ouverte dans Safari, le site fonctionne normalement et ce message reste masqué.",
+      safari_gate_btn: "Ouvrir avec Safari"
+    },
+    de: {
+      safari_gate_kicker: "Safari empfohlen",
+      safari_gate_title: "Öffnen Sie diese Seite in Safari",
+      safari_gate_body: "Mit Safari steuern Sie flüssiger und sehen reichere Farben.",
+      safari_gate_note: "Nach dem Öffnen in Safari läuft die Seite normal und dieser Hinweis bleibt ausgeblendet.",
+      safari_gate_btn: "Mit Safari öffnen"
+    }
+  };
+  Object.keys(SAFARI).forEach(function (code) {
+    packs[code] = Object.assign({}, packs[code] || pack({}), SAFARI[code]);
   });
 
   // Safety: every listed language exists and has non-English read_brief (except en)
