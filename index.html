@@ -1535,7 +1535,7 @@
       position: absolute;
       left: 50%;
       top: auto;
-      bottom: max(30%, calc(var(--safe-bottom) + 176px));
+      bottom: max(26%, calc(var(--safe-bottom) + 168px));
       transform: translateX(-50%);
       margin: 0;
       z-index: 3;
@@ -1597,11 +1597,12 @@
     .safari-gate-shield {
       position: absolute;
       left: 50%;
-      top: 18%;
+      top: calc(max(10px, env(safe-area-inset-top, 0px)) + 148px);
       transform: translateX(-50%);
-      width: 72px;
-      height: 84px;
-      opacity: 0.9;
+      width: 56px;
+      height: 66px;
+      opacity: 0.88;
+      z-index: 1;
     }
     .safari-gate-shield svg {
       width: 100%;
@@ -1612,13 +1613,14 @@
       position: absolute;
       left: 0;
       right: 0;
-      top: 12%;
+      top: calc(max(10px, env(safe-area-inset-top, 0px)) + 36px);
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
       padding: 0 16px;
-      opacity: 0.85;
+      opacity: 0.9;
+      z-index: 1;
     }
     .safari-gate-chip {
       font-size: 10px;
@@ -1639,15 +1641,231 @@
       border-color: rgba(255, 59, 92, 0.35);
       background: rgba(255, 59, 92, 0.1);
     }
+    .safari-gate-ticker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: max(10px, env(safe-area-inset-top, 0px));
+      height: 28px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.12);
+      background: linear-gradient(90deg, rgba(255, 59, 92, 0.12), rgba(7, 11, 20, 0.55), rgba(0, 240, 255, 0.08));
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      z-index: 1;
+    }
+    .safari-gate-ticker-track {
+      display: inline-flex;
+      gap: 28px;
+      white-space: nowrap;
+      padding: 6px 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #FDE68A;
+      animation: safariTicker 28s linear infinite;
+    }
+    .safari-gate-ticker-track span { opacity: 0.92; }
+    @keyframes safariTicker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .safari-gate-brand {
+      position: absolute;
+      left: 50%;
+      top: calc(max(10px, env(safe-area-inset-top, 0px)) + 78px);
+      transform: translateX(-50%);
+      text-align: center;
+      width: min(92vw, 380px);
+      z-index: 1;
+    }
+    .safari-gate-brand strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #F8FAFC;
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+    }
+    .safari-gate-brand em {
+      display: block;
+      margin-top: 4px;
+      font-style: normal;
+      font-size: 11px;
+      color: #94A3B8;
+    }
+    .safari-gate-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #86EFAC;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .safari-gate-live i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
+      animation: safariPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes safariPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .safari-gate-stats {
+      position: absolute;
+      left: 50%;
+      top: calc(max(10px, env(safe-area-inset-top, 0px)) + 220px);
+      transform: translateX(-50%);
+      width: min(92vw, 380px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      z-index: 1;
+    }
+    .safari-gate-stat {
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.18);
+      background: rgba(14, 21, 37, 0.48);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .safari-gate-stat b {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #67E8F9;
+      line-height: 1.1;
+    }
+    .safari-gate-stat span {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      color: #94A3B8;
+    }
+    .safari-gate-threats {
+      position: absolute;
+      left: 50%;
+      top: calc(max(10px, env(safe-area-inset-top, 0px)) + 286px);
+      transform: translateX(-50%);
+      width: min(92vw, 380px);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      z-index: 1;
+    }
+    .safari-gate-threat {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 11, 20, 0.5);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      padding: 10px;
+      min-height: 64px;
+    }
+    .safari-gate-threat .tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FCA5A5;
+      margin-bottom: 5px;
+    }
+    .safari-gate-threat .tag.ok { color: #67E8F9; }
+    .safari-gate-threat strong {
+      display: block;
+      font-size: 12px;
+      color: #F8FAFC;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+    .safari-gate-threat span {
+      font-size: 10px;
+      color: #94A3B8;
+      line-height: 1.35;
+    }
+    .safari-gate-float {
+      position: absolute;
+      max-width: 140px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      background: rgba(14, 21, 37, 0.55);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      padding: 8px 10px;
+      font-size: 10px;
+      line-height: 1.35;
+      color: #CBD5E1;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      animation: safariFloat 5.5s ease-in-out infinite;
+    }
+    .safari-gate-float strong {
+      display: block;
+      color: #F8FAFC;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .safari-gate-float.left { left: 4%; top: 46%; }
+    .safari-gate-float.right { right: 4%; top: 50%; animation-delay: -2.2s; }
+    @keyframes safariFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .safari-gate-radar-sweep {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: min(92vw, 420px);
+      height: min(92vw, 420px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(0, 240, 255, 0.14) 40deg, transparent 70deg);
+      animation: safariSpin 4.8s linear infinite;
+      opacity: 0.55;
+      mask-image: radial-gradient(circle, #000 30%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 72%);
+    }
+    .safari-gate-blips {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: min(92vw, 420px);
+      height: min(92vw, 420px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .safari-gate-blip {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF3B5C;
+      box-shadow: 0 0 10px rgba(255, 59, 92, 0.8);
+      animation: safariPulse 1.8s ease-in-out infinite;
+    }
+    .safari-gate-blip:nth-child(1) { left: 28%; top: 34%; }
+    .safari-gate-blip:nth-child(2) { left: 68%; top: 42%; background: #F59E0B; box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); animation-delay: .4s; }
+    .safari-gate-blip:nth-child(3) { left: 52%; top: 68%; background: #00F0FF; box-shadow: 0 0 10px rgba(0, 240, 255, 0.8); animation-delay: .8s; }
     .safari-gate-cards {
       position: absolute;
       left: 50%;
-      bottom: max(12%, calc(var(--safe-bottom) + 28px));
+      bottom: max(8%, calc(var(--safe-bottom) + 18px));
       width: min(92vw, 380px);
       transform: translateX(-50%);
       display: grid;
-      gap: 8px;
-      opacity: 0.72;
+      gap: 7px;
+      opacity: 0.8;
     }
     .safari-gate-mini {
       border-radius: 12px;
@@ -1655,7 +1873,7 @@
       background: rgba(14, 21, 37, 0.42);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       gap: 10px;
       align-items: flex-start;
@@ -1681,6 +1899,12 @@
       font-size: 12px;
       color: #F8FAFC;
       margin-bottom: 2px;
+    }
+    @media (max-width: 420px) {
+      .safari-gate-float { display: none; }
+      .safari-gate-threat { min-height: 58px; padding: 8px; }
+      .safari-gate-threat strong { font-size: 11px; }
+      .safari-gate-threat span { font-size: 9.5px; }
     }
     .safari-gate-card {
       position: relative;
@@ -2394,10 +2618,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260330t"></script>
-  <script src="expand.js?v=20260330t"></script>
-  <script src="domains.js?v=20260330t"></script>
-  <script src="i18n-ui.js?v=20260330t"></script>
+  <script src="data.js?v=20260330u"></script>
+  <script src="expand.js?v=20260330u"></script>
+  <script src="domains.js?v=20260330u"></script>
+  <script src="i18n-ui.js?v=20260330u"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
@@ -2662,17 +2886,75 @@
       <div class="safari-gate-scene" aria-hidden="true">
         <div class="safari-gate-grid"></div>
         <div class="safari-gate-radar"></div>
-        <div class="safari-gate-shield">
-          <svg viewBox="0 0 64 74" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M32 2L58 12V34C58 52 46 66 32 72C18 66 6 52 6 34V12L32 2Z" fill="rgba(0,240,255,0.08)" stroke="#00F0FF" stroke-width="2"/>
-            <path d="M22 36L29 43L44 26" stroke="#00F0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+        <div class="safari-gate-radar-sweep"></div>
+        <div class="safari-gate-blips">
+          <i class="safari-gate-blip"></i>
+          <i class="safari-gate-blip"></i>
+          <i class="safari-gate-blip"></i>
+        </div>
+        <div class="safari-gate-ticker">
+          <div class="safari-gate-ticker-track">
+            <span data-i18n="safari_gate_tick1">🚨 Deepfake CFO calls rising across APAC</span>
+            <span data-i18n="safari_gate_tick2">⚠️ Fake investment apps draining wallets</span>
+            <span data-i18n="safari_gate_tick3">📦 Delivery SMS phishing still surging</span>
+            <span data-i18n="safari_gate_tick4">🔐 Never share OTP / seed phrase</span>
+            <span data-i18n="safari_gate_tick1">🚨 Deepfake CFO calls rising across APAC</span>
+            <span data-i18n="safari_gate_tick2">⚠️ Fake investment apps draining wallets</span>
+            <span data-i18n="safari_gate_tick3">📦 Delivery SMS phishing still surging</span>
+            <span data-i18n="safari_gate_tick4">🔐 Never share OTP / seed phrase</span>
+          </div>
         </div>
         <div class="safari-gate-chips">
           <span class="safari-gate-chip warn" data-i18n="safari_gate_chip_alert">Scam Alert</span>
           <span class="safari-gate-chip" data-i18n="safari_gate_chip_cases">Case Intel</span>
           <span class="safari-gate-chip" data-i18n="safari_gate_chip_scan">Risk Scan</span>
           <span class="safari-gate-chip" data-i18n="safari_gate_chip_hotline">Help Hotline</span>
+        </div>
+        <div class="safari-gate-brand">
+          <strong>ScamIntel Global</strong>
+          <em data-i18n="safari_gate_brand_sub">Global anti-scam intel · cases · posters · hotlines</em>
+          <div class="safari-gate-live"><i></i><span data-i18n="safari_gate_live">Live threat desk</span></div>
+        </div>
+        <div class="safari-gate-shield">
+          <svg viewBox="0 0 64 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 2L58 12V34C58 52 46 66 32 72C18 66 6 52 6 34V12L32 2Z" fill="rgba(0,240,255,0.08)" stroke="#00F0FF" stroke-width="2"/>
+            <path d="M22 36L29 43L44 26" stroke="#00F0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="safari-gate-stats">
+          <div class="safari-gate-stat"><b>35+</b><span data-i18n="safari_gate_stat1">Case briefs</span></div>
+          <div class="safari-gate-stat"><b>100+</b><span data-i18n="safari_gate_stat2">Help channels</span></div>
+          <div class="safari-gate-stat"><b>36</b><span data-i18n="safari_gate_stat3">Languages</span></div>
+        </div>
+        <div class="safari-gate-threats">
+          <div class="safari-gate-threat">
+            <div class="tag" data-i18n="safari_gate_th1_tag">High risk</div>
+            <strong data-i18n="safari_gate_th1_t">AI deepfake calls</strong>
+            <span data-i18n="safari_gate_th1_d">Verify voice claims before any transfer</span>
+          </div>
+          <div class="safari-gate-threat">
+            <div class="tag" data-i18n="safari_gate_th2_tag">Trending</div>
+            <strong data-i18n="safari_gate_th2_t">Investment traps</strong>
+            <span data-i18n="safari_gate_th2_d">Fake returns · recovery fee scams</span>
+          </div>
+          <div class="safari-gate-threat">
+            <div class="tag ok" data-i18n="safari_gate_th3_tag">Defend</div>
+            <strong data-i18n="safari_gate_th3_t">OTP & account safety</strong>
+            <span data-i18n="safari_gate_th3_d">Banks never ask for codes by chat</span>
+          </div>
+          <div class="safari-gate-threat">
+            <div class="tag ok" data-i18n="safari_gate_th4_tag">Action</div>
+            <strong data-i18n="safari_gate_th4_t">Official hotlines</strong>
+            <span data-i18n="safari_gate_th4_d">Report via trusted channels only</span>
+          </div>
+        </div>
+        <div class="safari-gate-float left">
+          <strong data-i18n="safari_gate_float1_t">Smishing spike</strong>
+          <span data-i18n="safari_gate_float1_d">Parcel / tax / bank links</span>
+        </div>
+        <div class="safari-gate-float right">
+          <strong data-i18n="safari_gate_float2_t">Wallet drain</strong>
+          <span data-i18n="safari_gate_float2_d">Fake Web3 approvals</span>
         </div>
         <div class="safari-gate-cards">
           <div class="safari-gate-mini">
@@ -2682,6 +2964,10 @@
           <div class="safari-gate-mini">
             <b>🛡️</b>
             <span><strong data-i18n="safari_gate_mini2_t">Protect before transfer</strong><span data-i18n="safari_gate_mini2_d">Posters · guides · official channels</span></span>
+          </div>
+          <div class="safari-gate-mini">
+            <b>🔎</b>
+            <span><strong data-i18n="safari_gate_mini3_t">Scan suspicious scripts</strong><span data-i18n="safari_gate_mini3_d">SMS · email · chat · phishing URLs</span></span>
           </div>
         </div>
       </div>
