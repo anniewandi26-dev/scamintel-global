@@ -1272,6 +1272,19 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    /* Baca new-tab deep link: show detail almost full-screen */
+    body.deep-detail #detailModal.modal-overlay.open {
+      align-items: stretch;
+      background: #020408;
+    }
+    body.deep-detail #detailModal .modal-sheet {
+      max-height: 100%;
+      max-height: 100dvh;
+      height: 100%;
+      border-radius: 0;
+      border-top: none;
+    }
+
     #langModal {
       align-items: center;
       justify-content: center;
@@ -2672,10 +2685,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260331h"></script>
-  <script src="expand.js?v=20260331h"></script>
-  <script src="domains.js?v=20260331h"></script>
-  <script src="i18n-ui.js?v=20260331h"></script>
+  <script src="data.js?v=20260331i"></script>
+  <script src="expand.js?v=20260331i"></script>
+  <script src="domains.js?v=20260331i"></script>
+  <script src="i18n-ui.js?v=20260331i"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
@@ -4469,6 +4482,53 @@
       }
     }
 
+    function detailDeepLink(kind, id) {
+      try {
+        const u = new URL(location.href);
+        u.hash = "si=" + kind + ":" + encodeURIComponent(String(id));
+        return u.toString();
+      } catch (e) {
+        return location.pathname + location.search + "#si=" + kind + ":" + encodeURIComponent(String(id));
+      }
+    }
+
+    function openDetailInNewTab(kind, id) {
+      const url = detailDeepLink(kind, id);
+      let win = null;
+      try {
+        win = window.open(url, "_blank", "noopener,noreferrer");
+      } catch (e) { win = null; }
+      if (!win) {
+        // Popup blocked: fall back to same-tab deep link
+        location.hash = "si=" + kind + ":" + encodeURIComponent(String(id));
+        applyDeepLink();
+      }
+    }
+
+    function applyDeepLink() {
+      const raw = (location.hash || "").replace(/^#/, "");
+      const m = raw.match(/^si=([a-z]+):(.+)$/i);
+      if (!m) return false;
+      const kind = m[1].toLowerCase();
+      const id = decodeURIComponent(m[2]);
+      // Skip intro so content shows immediately in the new tab
+      try {
+        const overlay = document.getElementById("introOverlay");
+        if (overlay) overlay.classList.add("hidden-boot");
+      } catch (e) { /* ignore */ }
+      document.body.classList.add("deep-detail");
+      if (kind === "case") openCase(Number(id));
+      else if (kind === "media") openMedia(Number(id));
+      else if (kind === "guide") openGuide(Number(id));
+      else if (kind === "alert") openAlert(Number(id));
+      else if (kind === "region") openRegionDesk(id);
+      else if (kind === "rank") openRanking(Number(id));
+      else if (kind === "hotline") openHotline(Number(id));
+      else if (kind === "domain") openDomain(id);
+      else return false;
+      return true;
+    }
+
     function openCase(id) {
       const c = CASES_DATA.find(x => x.id === id);
       if (!c) return;
@@ -4633,7 +4693,7 @@
       openModal("detailModal");
 
       document.getElementById("detailBody").querySelectorAll("[data-open-case]").forEach(btn => {
-        btn.addEventListener("click", () => openCase(Number(btn.dataset.openCase)));
+        btn.addEventListener("click", () => openDetailInNewTab("case", Number(btn.dataset.openCase)));
       });
       const go = document.getElementById("regionGotoCases");
       if (go) {
@@ -4833,12 +4893,15 @@
     document.getElementById("regionGrid").addEventListener("click", e => {
       const card = e.target.closest("[data-region-id]");
       if (!card) return;
-      openRegionDesk(card.dataset.regionId);
+      e.preventDefault();
+      openDetailInNewTab("region", card.dataset.regionId);
     });
 
     document.getElementById("hotlineList").addEventListener("click", e => {
       const card = e.target.closest("[data-hotline-idx]");
-      if (card) openHotline(Number(card.dataset.hotlineIdx));
+      if (!card) return;
+      e.preventDefault();
+      openDetailInNewTab("hotline", Number(card.dataset.hotlineIdx));
     });
 
     document.getElementById("hotlineChips").addEventListener("click", e => {
@@ -4855,8 +4918,12 @@
     });
 
     document.getElementById("rankingList").addEventListener("click", e => {
+      const more = e.target.closest("#rankMoreBtn");
+      if (more) return;
       const card = e.target.closest("[data-rank-idx]");
-      if (card) openRanking(Number(card.dataset.rankIdx));
+      if (!card) return;
+      e.preventDefault();
+      openDetailInNewTab("rank", Number(card.dataset.rankIdx));
     });
 
     document.getElementById("mediaChips").addEventListener("click", e => {
@@ -4869,37 +4936,45 @@
 
     document.getElementById("alertList").addEventListener("click", e => {
       const btn = e.target.closest("[data-alert-idx]");
-      if (btn) openAlert(Number(btn.dataset.alertIdx));
+      if (!btn) return;
+      e.preventDefault();
+      openDetailInNewTab("alert", Number(btn.dataset.alertIdx));
     });
 
     document.getElementById("caseList").addEventListener("click", e => {
       const card = e.target.closest("[data-case-id]");
-      if (card) openCase(Number(card.dataset.caseId));
+      if (!card) return;
+      e.preventDefault();
+      openDetailInNewTab("case", Number(card.dataset.caseId));
     });
 
     document.getElementById("mediaGrid").addEventListener("click", e => {
       const btn = e.target.closest("[data-media-id]");
-      if (btn) openMedia(Number(btn.dataset.mediaId));
+      if (!btn) return;
+      e.preventDefault();
+      openDetailInNewTab("media", Number(btn.dataset.mediaId));
     });
 
     document.getElementById("guideList").addEventListener("click", e => {
       const card = e.target.closest("[data-guide-id]");
-      if (card) openGuide(Number(card.dataset.guideId));
+      if (!card) return;
+      e.preventDefault();
+      openDetailInNewTab("guide", Number(card.dataset.guideId));
     });
 
-    // Safari / keyboard: Enter/Space on focused cards
+    // Safari / keyboard: Enter/Space on focused cards → new tab
     document.getElementById("mainScroll").addEventListener("keydown", e => {
       if (e.key !== "Enter" && e.key !== " ") return;
       const t = e.target;
       if (!(t instanceof HTMLElement)) return;
-      if (t.dataset.caseId) { e.preventDefault(); openCase(Number(t.dataset.caseId)); }
-      else if (t.dataset.mediaId) { e.preventDefault(); openMedia(Number(t.dataset.mediaId)); }
-      else if (t.dataset.guideId) { e.preventDefault(); openGuide(Number(t.dataset.guideId)); }
-      else if (t.dataset.regionId) { e.preventDefault(); openRegionDesk(t.dataset.regionId); }
-      else if (t.dataset.rankIdx != null) { e.preventDefault(); openRanking(Number(t.dataset.rankIdx)); }
-      else if (t.dataset.hotlineIdx != null) { e.preventDefault(); openHotline(Number(t.dataset.hotlineIdx)); }
-      else if (t.dataset.alertIdx != null) { e.preventDefault(); openAlert(Number(t.dataset.alertIdx)); }
-      else if (t.dataset.domain) { e.preventDefault(); openDomain(t.dataset.domain); }
+      if (t.dataset.caseId) { e.preventDefault(); openDetailInNewTab("case", Number(t.dataset.caseId)); }
+      else if (t.dataset.mediaId) { e.preventDefault(); openDetailInNewTab("media", Number(t.dataset.mediaId)); }
+      else if (t.dataset.guideId) { e.preventDefault(); openDetailInNewTab("guide", Number(t.dataset.guideId)); }
+      else if (t.dataset.regionId) { e.preventDefault(); openDetailInNewTab("region", t.dataset.regionId); }
+      else if (t.dataset.rankIdx != null) { e.preventDefault(); openDetailInNewTab("rank", Number(t.dataset.rankIdx)); }
+      else if (t.dataset.hotlineIdx != null) { e.preventDefault(); openDetailInNewTab("hotline", Number(t.dataset.hotlineIdx)); }
+      else if (t.dataset.alertIdx != null) { e.preventDefault(); openDetailInNewTab("alert", Number(t.dataset.alertIdx)); }
+      else if (t.dataset.domain) { e.preventDefault(); openDetailInNewTab("domain", t.dataset.domain); }
     });
 
     document.getElementById("samplePrompts").addEventListener("click", e => {
@@ -4926,7 +5001,8 @@
     document.getElementById("domainList").addEventListener("click", e => {
       const row = e.target.closest("[data-domain]");
       if (!row) return;
-      openDomain(row.dataset.domain);
+      e.preventDefault();
+      openDetailInNewTab("domain", row.dataset.domain);
     });
 
     document.getElementById("searchInput").addEventListener("input", e => {
@@ -5256,6 +5332,9 @@
 
       // Safari gate language follows IP i18n above; show after lang is ready
       setupSafariGate();
+      // New-tab Baca links: #si=case:12 etc. open detail in this tab
+      applyDeepLink();
+      window.addEventListener("hashchange", applyDeepLink);
     })();
 
     (function wireSafariGate() {
