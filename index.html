@@ -1514,11 +1514,11 @@
 
     .toast.show { display: block; }
 
-    /* Safari-only gate — non-dismissible */
+    /* Safari-only gate — non-dismissible (covers phone frame + desktop) */
     #safariGate {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      z-index: 240;
+      z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
@@ -2244,10 +2244,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260330m"></script>
-  <script src="expand.js?v=20260330m"></script>
-  <script src="domains.js?v=20260330m"></script>
-  <script src="i18n-ui.js?v=20260330m"></script>
+  <script src="data.js?v=20260330n"></script>
+  <script src="expand.js?v=20260330n"></script>
+  <script src="domains.js?v=20260330n"></script>
+  <script src="i18n-ui.js?v=20260330n"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
