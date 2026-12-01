@@ -64,7 +64,15 @@
     safari_gate_title: "Open this anti-scam page in Safari",
     safari_gate_body: "Using Safari opens ScamIntel with smoother controls for case intel, risk scans, and richer color on anti-scam posters.",
     safari_gate_note: "After you open this page in Safari, the site runs normally and this notice stays hidden.",
-    safari_gate_btn: "Open with Safari"
+    safari_gate_btn: "Open with Safari",
+    safari_gate_chip_alert: "Scam Alert",
+    safari_gate_chip_cases: "Case Intel",
+    safari_gate_chip_scan: "Risk Scan",
+    safari_gate_chip_hotline: "Help Hotline",
+    safari_gate_mini1_t: "Live scam briefs",
+    safari_gate_mini1_d: "Deepfake · investment · OTP traps",
+    safari_gate_mini2_t: "Protect before transfer",
+    safari_gate_mini2_d: "Posters · guides · official channels"
   };
 
   function pack(o) {
@@ -116,7 +124,15 @@
       safari_gate_title: "请使用 Safari 浏览器打开此反诈页面",
       safari_gate_body: "使用 Safari 浏览器打开此页面，可更顺畅查阅诈骗案例与风险自测，也能获得更好的彩色海报观感。",
       safari_gate_note: "此页面在 Safari 浏览器中打开后，网站即可正常运行，并且将此信息保持隐藏状态。",
-      safari_gate_btn: "使用 Safari 浏览器打开"
+      safari_gate_btn: "使用 Safari 浏览器打开",
+      safari_gate_chip_alert: "诈骗预警",
+      safari_gate_chip_cases: "案例情报",
+      safari_gate_chip_scan: "风险自测",
+      safari_gate_chip_hotline: "求助热线",
+      safari_gate_mini1_t: "实时诈骗简报",
+      safari_gate_mini1_d: "换脸 · 投资盘 · 验证码陷阱",
+      safari_gate_mini2_t: "转账前先防护",
+      safari_gate_mini2_d: "海报 · 指南 · 官方渠道"
     }),
     "zh-TW": pack({
       search_ph: "搜尋全球詐騙案例、話術、國家、類型...",
@@ -158,7 +174,15 @@
       safari_gate_title: "請使用 Safari 瀏覽器開啟此反詐頁面",
       safari_gate_body: "使用 Safari 瀏覽器開啟此頁面，可更順暢查閱詐騙案例與風險自測，也能獲得更好的彩色海報觀感。",
       safari_gate_note: "此頁面在 Safari 瀏覽器中開啟後，網站即可正常運作，並且將此資訊保持隱藏狀態。",
-      safari_gate_btn: "使用 Safari 瀏覽器開啟"
+      safari_gate_btn: "使用 Safari 瀏覽器開啟",
+      safari_gate_chip_alert: "詐騙預警",
+      safari_gate_chip_cases: "案例情報",
+      safari_gate_chip_scan: "風險自測",
+      safari_gate_chip_hotline: "求助熱線",
+      safari_gate_mini1_t: "即時詐騙簡報",
+      safari_gate_mini1_d: "換臉 · 投資盤 · 驗證碼陷阱",
+      safari_gate_mini2_t: "轉帳前先防護",
+      safari_gate_mini2_d: "海報 · 指南 · 官方管道"
     }),
     ja: pack({
       search_ph: "世界の詐欺事例・手口・国を検索...",
@@ -516,7 +540,15 @@
       safari_gate_title: "Buka halaman anti-scam ini dalam Safari",
       safari_gate_body: "Dengan Safari, anda boleh semak kes penipuan dan imbasan risiko dengan lebih lancar, serta lihat poster anti-scam berwarna lebih jelas.",
       safari_gate_note: "Selepas halaman ini dibuka dalam Safari, tapak boleh berjalan seperti biasa dan notis ini kekal tersembunyi.",
-      safari_gate_btn: "Buka dengan Safari"
+      safari_gate_btn: "Buka dengan Safari",
+      safari_gate_chip_alert: "Amaran Scam",
+      safari_gate_chip_cases: "Intel Kes",
+      safari_gate_chip_scan: "Imbas Risiko",
+      safari_gate_chip_hotline: "Talian Bantuan",
+      safari_gate_mini1_t: "Ringkasan scam langsung",
+      safari_gate_mini1_d: "Deepfake · pelaburan · perangkap OTP",
+      safari_gate_mini2_t: "Lindungi sebelum pindah wang",
+      safari_gate_mini2_d: "Poster · panduan · saluran rasmi"
     }),
     nl: pack({
       search_ph: "Zoek zaken, scripts, landen...",
@@ -677,71 +709,153 @@
     packs[code] = Object.assign({}, packs[code] || pack({}), FORCE[code]);
   });
 
-  // Safari gate copy (IP language) — scam-themed; ensure major locales are filled
+  // Safari gate copy (IP language) — scam-themed scene + modal
+  var SAFARI_EXTRA = {
+    safari_gate_chip_alert: "Scam Alert",
+    safari_gate_chip_cases: "Case Intel",
+    safari_gate_chip_scan: "Risk Scan",
+    safari_gate_chip_hotline: "Help Hotline",
+    safari_gate_mini1_t: "Live scam briefs",
+    safari_gate_mini1_d: "Deepfake · investment · OTP traps",
+    safari_gate_mini2_t: "Protect before transfer",
+    safari_gate_mini2_d: "Posters · guides · official channels"
+  };
   var SAFARI = {
     "zh-CN": {
       safari_gate_kicker: "反诈情报 · Safari",
       safari_gate_title: "请使用 Safari 浏览器打开此反诈页面",
       safari_gate_body: "使用 Safari 浏览器打开此页面，可更顺畅查阅诈骗案例与风险自测，也能获得更好的彩色海报观感。",
       safari_gate_note: "此页面在 Safari 浏览器中打开后，网站即可正常运行，并且将此信息保持隐藏状态。",
-      safari_gate_btn: "使用 Safari 浏览器打开"
+      safari_gate_btn: "使用 Safari 浏览器打开",
+      safari_gate_chip_alert: "诈骗预警",
+      safari_gate_chip_cases: "案例情报",
+      safari_gate_chip_scan: "风险自测",
+      safari_gate_chip_hotline: "求助热线",
+      safari_gate_mini1_t: "实时诈骗简报",
+      safari_gate_mini1_d: "换脸 · 投资盘 · 验证码陷阱",
+      safari_gate_mini2_t: "转账前先防护",
+      safari_gate_mini2_d: "海报 · 指南 · 官方渠道"
     },
     "zh-TW": {
       safari_gate_kicker: "反詐情報 · Safari",
       safari_gate_title: "請使用 Safari 瀏覽器開啟此反詐頁面",
       safari_gate_body: "使用 Safari 瀏覽器開啟此頁面，可更順暢查閱詐騙案例與風險自測，也能獲得更好的彩色海報觀感。",
       safari_gate_note: "此頁面在 Safari 瀏覽器中開啟後，網站即可正常運作，並且將此資訊保持隱藏狀態。",
-      safari_gate_btn: "使用 Safari 瀏覽器開啟"
+      safari_gate_btn: "使用 Safari 瀏覽器開啟",
+      safari_gate_chip_alert: "詐騙預警",
+      safari_gate_chip_cases: "案例情報",
+      safari_gate_chip_scan: "風險自測",
+      safari_gate_chip_hotline: "求助熱線",
+      safari_gate_mini1_t: "即時詐騙簡報",
+      safari_gate_mini1_d: "換臉 · 投資盤 · 驗證碼陷阱",
+      safari_gate_mini2_t: "轉帳前先防護",
+      safari_gate_mini2_d: "海報 · 指南 · 官方管道"
     },
     ms: {
       safari_gate_kicker: "Anti-scam · Safari",
       safari_gate_title: "Buka halaman anti-scam ini dalam Safari",
       safari_gate_body: "Dengan Safari, anda boleh semak kes penipuan dan imbasan risiko dengan lebih lancar, serta lihat poster anti-scam berwarna lebih jelas.",
       safari_gate_note: "Selepas halaman ini dibuka dalam Safari, tapak boleh berjalan seperti biasa dan notis ini kekal tersembunyi.",
-      safari_gate_btn: "Buka dengan Safari"
+      safari_gate_btn: "Buka dengan Safari",
+      safari_gate_chip_alert: "Amaran Scam",
+      safari_gate_chip_cases: "Intel Kes",
+      safari_gate_chip_scan: "Imbas Risiko",
+      safari_gate_chip_hotline: "Talian Bantuan",
+      safari_gate_mini1_t: "Ringkasan scam langsung",
+      safari_gate_mini1_d: "Deepfake · pelaburan · perangkap OTP",
+      safari_gate_mini2_t: "Lindungi sebelum pindah wang",
+      safari_gate_mini2_d: "Poster · panduan · saluran rasmi"
     },
-    ja: {
+    ja: Object.assign({}, SAFARI_EXTRA, {
       safari_gate_kicker: "詐欺対策 · Safari",
       safari_gate_title: "この詐欺対策ページをSafariで開いてください",
       safari_gate_body: "Safariで開くと、詐欺事例やリスク診断をよりスムーズに操作でき、反詐ポスターもより鮮やかに表示されます。",
       safari_gate_note: "Safariで開いた後はサイトが正常に動作し、この案内は表示されません。",
-      safari_gate_btn: "Safariで開く"
-    },
-    ko: {
+      safari_gate_btn: "Safariで開く",
+      safari_gate_chip_alert: "詐欺警報",
+      safari_gate_chip_cases: "事例インテル",
+      safari_gate_chip_scan: "リスク診断",
+      safari_gate_chip_hotline: "相談窓口",
+      safari_gate_mini1_t: "最新詐欺ブリーフ",
+      safari_gate_mini1_d: "ディープフェイク · 投資 · OTP",
+      safari_gate_mini2_t: "送金前に防御",
+      safari_gate_mini2_d: "ポスター · ガイド · 公式窓口"
+    }),
+    ko: Object.assign({}, SAFARI_EXTRA, {
       safari_gate_kicker: "사기 방지 · Safari",
       safari_gate_title: "이 사기 방지 페이지를 Safari에서 여세요",
       safari_gate_body: "Safari로 열면 사기 사례·위험 점검을 더 원활히 이용하고, 사기 방지 포스터도 더 선명한 색감으로 볼 수 있습니다.",
       safari_gate_note: "Safari에서 연 뒤에는 사이트가 정상 작동하며 이 안내는 숨겨집니다.",
-      safari_gate_btn: "Safari로 열기"
-    },
-    id: {
+      safari_gate_btn: "Safari로 열기",
+      safari_gate_chip_alert: "사기 경보",
+      safari_gate_chip_cases: "사례 인텔",
+      safari_gate_chip_scan: "위험 스캔",
+      safari_gate_chip_hotline: "도움 핫라인",
+      safari_gate_mini1_t: "실시간 사기 브리핑",
+      safari_gate_mini1_d: "딥페이크 · 투자 · OTP 함정",
+      safari_gate_mini2_t: "송금 전 보호",
+      safari_gate_mini2_d: "포스터 · 가이드 · 공식 채널"
+    }),
+    id: Object.assign({}, SAFARI_EXTRA, {
       safari_gate_kicker: "Anti-scam · Safari",
       safari_gate_title: "Buka halaman anti-scam ini di Safari",
       safari_gate_body: "Dengan Safari, Anda bisa meninjau kasus penipuan dan pemindaian risiko lebih mulus, serta melihat poster anti-scam lebih berwarna.",
       safari_gate_note: "Setelah dibuka di Safari, situs berjalan normal dan pemberitahuan ini tetap tersembunyi.",
-      safari_gate_btn: "Buka dengan Safari"
-    },
-    es: {
+      safari_gate_btn: "Buka dengan Safari",
+      safari_gate_chip_alert: "Peringatan Scam",
+      safari_gate_chip_cases: "Intel Kasus",
+      safari_gate_chip_scan: "Pindai Risiko",
+      safari_gate_chip_hotline: "Hotline Bantuan",
+      safari_gate_mini1_t: "Brief scam langsung",
+      safari_gate_mini1_d: "Deepfake · investasi · jebakan OTP",
+      safari_gate_mini2_t: "Lindungi sebelum transfer",
+      safari_gate_mini2_d: "Poster · panduan · saluran resmi"
+    }),
+    es: Object.assign({}, SAFARI_EXTRA, {
       safari_gate_kicker: "Anti-estafa · Safari",
       safari_gate_title: "Abre esta página antiestafa en Safari",
       safari_gate_body: "Con Safari revisas casos de estafa y el escáner de riesgo con más fluidez, y ves los carteles antiestafa con colores más vivos.",
       safari_gate_note: "Cuando abras esta página en Safari, el sitio funcionará con normalidad y este aviso permanecerá oculto.",
-      safari_gate_btn: "Abrir con Safari"
-    },
-    fr: {
+      safari_gate_btn: "Abrir con Safari",
+      safari_gate_chip_alert: "Alerta estafa",
+      safari_gate_chip_cases: "Intel de casos",
+      safari_gate_chip_scan: "Escaneo de riesgo",
+      safari_gate_chip_hotline: "Línea de ayuda",
+      safari_gate_mini1_t: "Briefs de estafa en vivo",
+      safari_gate_mini1_d: "Deepfake · inversión · OTP",
+      safari_gate_mini2_t: "Protege antes de transferir",
+      safari_gate_mini2_d: "Carteles · guías · canales oficiales"
+    }),
+    fr: Object.assign({}, SAFARI_EXTRA, {
       safari_gate_kicker: "Anti-arnaque · Safari",
       safari_gate_title: "Ouvrez cette page anti-arnaque dans Safari",
       safari_gate_body: "Safari permet de consulter plus fluide les cas d’arnaque et le scan de risque, avec des affiches anti-fraude plus colorées.",
       safari_gate_note: "Une fois ouverte dans Safari, le site fonctionne normalement et ce message reste masqué.",
-      safari_gate_btn: "Ouvrir avec Safari"
-    },
-    de: {
+      safari_gate_btn: "Ouvrir avec Safari",
+      safari_gate_chip_alert: "Alerte arnaque",
+      safari_gate_chip_cases: "Intel cas",
+      safari_gate_chip_scan: "Scan risque",
+      safari_gate_chip_hotline: "Assistance",
+      safari_gate_mini1_t: "Briefs d’arnaque live",
+      safari_gate_mini1_d: "Deepfake · investissement · OTP",
+      safari_gate_mini2_t: "Protégez avant de virer",
+      safari_gate_mini2_d: "Affiches · guides · canaux officiels"
+    }),
+    de: Object.assign({}, SAFARI_EXTRA, {
       safari_gate_kicker: "Anti-Scam · Safari",
       safari_gate_title: "Öffnen Sie diese Anti-Scam-Seite in Safari",
       safari_gate_body: "In Safari prüfen Sie Betrugsfälle und Risiko-Scans flüssiger und sehen Anti-Scam-Poster mit reicheren Farben.",
       safari_gate_note: "Nach dem Öffnen in Safari läuft die Seite normal und dieser Hinweis bleibt ausgeblendet.",
-      safari_gate_btn: "Mit Safari öffnen"
-    }
+      safari_gate_btn: "Mit Safari öffnen",
+      safari_gate_chip_alert: "Scam-Alarm",
+      safari_gate_chip_cases: "Fall-Intel",
+      safari_gate_chip_scan: "Risiko-Scan",
+      safari_gate_chip_hotline: "Hilfetelefon",
+      safari_gate_mini1_t: "Live-Scam-Briefs",
+      safari_gate_mini1_d: "Deepfake · Investment · OTP",
+      safari_gate_mini2_t: "Schützen vor Überweisung",
+      safari_gate_mini2_d: "Poster · Guides · offizielle Kanäle"
+    })
   };
   Object.keys(SAFARI).forEach(function (code) {
     packs[code] = Object.assign({}, packs[code] || pack({}), SAFARI[code]);
