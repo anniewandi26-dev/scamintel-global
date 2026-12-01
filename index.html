@@ -1532,8 +1532,12 @@
     }
     #safariGate.show { display: flex; }
     #safariGate .safari-gate-card {
-      margin-top: -6vh;
-      margin-bottom: 18vh;
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      z-index: 3;
     }
     .safari-gate-scene {
       position: absolute;
@@ -2389,10 +2393,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260330q"></script>
-  <script src="expand.js?v=20260330q"></script>
-  <script src="domains.js?v=20260330q"></script>
-  <script src="i18n-ui.js?v=20260330q"></script>
+  <script src="data.js?v=20260330r"></script>
+  <script src="expand.js?v=20260330r"></script>
+  <script src="domains.js?v=20260330r"></script>
+  <script src="i18n-ui.js?v=20260330r"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
