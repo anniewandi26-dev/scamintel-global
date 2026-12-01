@@ -1514,6 +1514,93 @@
 
     .toast.show { display: block; }
 
+    /* Safari-only gate — non-dismissible */
+    #safariGate {
+      position: absolute;
+      inset: 0;
+      z-index: 240;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px calc(var(--safe-bottom) + 24px);
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 240, 255, 0.18), transparent 55%),
+        rgba(2, 4, 8, 0.96);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    #safariGate.show { display: flex; }
+    .safari-gate-card {
+      width: min(100%, 360px);
+      border-radius: 20px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: linear-gradient(165deg, rgba(14, 21, 37, 0.98), rgba(7, 11, 20, 0.98));
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.08),
+        0 0 40px rgba(0, 240, 255, 0.16),
+        0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 22px 18px 18px;
+      color: var(--text-main);
+      text-align: left;
+    }
+    .safari-gate-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #67E8F9;
+      margin-bottom: 10px;
+    }
+    .safari-gate-kicker i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+    }
+    .safari-gate-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: #F8FAFC;
+      margin-bottom: 10px;
+    }
+    .safari-gate-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #CBD5E1;
+      margin-bottom: 12px;
+    }
+    .safari-gate-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #94A3B8;
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      background: rgba(0, 240, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+    .safari-gate-btn {
+      display: block;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #041018;
+      cursor: pointer;
+      background: linear-gradient(90deg, #00F0FF 0%, #3B82F6 100%);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.28);
+    }
+    .safari-gate-btn:active { transform: scale(0.985); }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -2157,10 +2244,10 @@
 </head>
 <body>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-  <script src="data.js?v=20260330k"></script>
-  <script src="expand.js?v=20260330k"></script>
-  <script src="domains.js?v=20260330k"></script>
-  <script src="i18n-ui.js?v=20260330k"></script>
+  <script src="data.js?v=20260330m"></script>
+  <script src="expand.js?v=20260330m"></script>
+  <script src="domains.js?v=20260330m"></script>
+  <script src="i18n-ui.js?v=20260330m"></script>
   <div id="app">
     <div id="introOverlay" aria-live="polite">
       <div class="intro-bg" aria-hidden="true"></div>
@@ -2420,6 +2507,16 @@
     </div>
 
     <div class="toast" id="toast"></div>
+
+    <div id="safariGate" role="dialog" aria-modal="true" aria-labelledby="safariGateTitle">
+      <div class="safari-gate-card">
+        <div class="safari-gate-kicker"><i></i><span data-i18n="safari_gate_kicker">Safari Required</span></div>
+        <div class="safari-gate-title" id="safariGateTitle" data-i18n="safari_gate_title">Open in Safari for the best experience</div>
+        <p class="safari-gate-body" data-i18n="safari_gate_body">Using Safari opens this page with smoother controls and richer color visuals for ScamIntel.</p>
+        <p class="safari-gate-note" data-i18n="safari_gate_note">After you open this page in Safari, the site runs normally and this notice stays hidden.</p>
+        <button class="safari-gate-btn" type="button" id="safariGateOpenBtn" data-i18n="safari_gate_btn">Open with Safari</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -2543,7 +2640,12 @@
         hotline_prepare: "Prepare before reporting",
         hotline_channel: "Contact channel",
         hotline_when: "Best for",
-        ticker: "🚨 Global alert: AI deepfake calls, Web3 fake approvals, and delivery smishing are surging"
+        ticker: "🚨 Global alert: AI deepfake calls, Web3 fake approvals, and delivery smishing are surging",
+        safari_gate_kicker: "Safari Recommended",
+        safari_gate_title: "Open this page in Safari",
+        safari_gate_body: "Using Safari opens ScamIntel with smoother controls and richer, more colorful visuals.",
+        safari_gate_note: "After you open this page in Safari, the site runs normally and this notice stays hidden.",
+        safari_gate_btn: "Open with Safari"
       },
       "zh-TW": {
         search_ph: "搜尋全球詐騙案例、話術、國家、類型...",
@@ -3179,6 +3281,80 @@
       el.textContent = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function isAppleSafariBrowser() {
+      const ua = navigator.userAgent || "";
+      // Any known non-Safari / in-app browser → treat as NOT Safari
+      if (/CriOS|FxiOS|EdgiOS|Edg\/|OPR\/|Opera|Chrome\/|Chromium|Firefox\/|SamsungBrowser|UCBrowser|QQBrowser|MicroMessenger|WeChat|Weixin|Weibo|DingTalk|AlipayClient|FBAN|FBAV|Instagram|Line\/|TikTok|BytedanceWebview|Twitter|GSA\/|DuckDuckGo|Brave|Vivaldi|YaBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser/i.test(ua)) {
+        return false;
+      }
+      // Require Safari + Version token (real Safari fingerprint)
+      if (!/Safari/i.test(ua) || !/Version\//i.test(ua)) return false;
+      // iPhone / iPad / iPod Safari, or desktop Mac Safari
+      if (/iPhone|iPad|iPod/i.test(ua)) return true;
+      if (/Macintosh|Mac OS X/i.test(ua)) return true;
+      return false;
+    }
+
+    function buildSafariSchemeUrl() {
+      try {
+        const u = new URL(location.href);
+        const proto = (u.protocol === "http:") ? "http" : "https";
+        return "x-safari-" + proto + "://" + u.host + u.pathname + u.search + u.hash;
+      } catch (e) {
+        const proto = location.protocol === "http:" ? "http" : "https";
+        return "x-safari-" + proto + "://" + location.host + location.pathname + location.search + location.hash;
+      }
+    }
+
+    function openWithSafariBrowser() {
+      const scheme = buildSafariSchemeUrl();
+      // Prefer system Safari handoff (iOS / some macOS). http + https both supported.
+      try {
+        const a = document.createElement("a");
+        a.href = scheme;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          try { document.body.removeChild(a); } catch (e) { /* ignore */ }
+        }, 800);
+      } catch (e) { /* ignore */ }
+      // Fallback: navigate current context to the scheme
+      try { window.location.href = scheme; } catch (e2) { /* ignore */ }
+    }
+
+    function showSafariGate() {
+      const gate = document.getElementById("safariGate");
+      if (!gate) return;
+      gate.classList.add("show");
+      document.documentElement.style.overflow = "hidden";
+    }
+
+    function hideSafariGate() {
+      const gate = document.getElementById("safariGate");
+      if (!gate) return;
+      gate.classList.remove("show");
+    }
+
+    function setupSafariGate() {
+      // Already in Apple Safari → never show
+      if (isAppleSafariBrowser()) {
+        hideSafariGate();
+        try { localStorage.setItem("si_safari_ok", "1"); } catch (e) { /* ignore */ }
+        return;
+      }
+      // Non-Safari (any app / desktop browser): show non-dismissible gate
+      showSafariGate();
+      // iOS / iPadOS: try auto handoff to Safari once per session
+      const ua = navigator.userAgent || "";
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isAppleMobile && sessionStorage.getItem("si_safari_autotip") !== "1") {
+        sessionStorage.setItem("si_safari_autotip", "1");
+        setTimeout(openWithSafariBrowser, 250);
+      }
     }
 
     function applyI18n() {
@@ -4525,6 +4701,38 @@
         .then(function () { return localizeSiteContent(currentLang, { deep: true }); })
         .then(function () { applyI18n(); })
         .catch(function () { /* ignore */ });
+
+      // Safari gate language follows IP i18n above; show after lang is ready
+      setupSafariGate();
+    })();
+
+    (function wireSafariGate() {
+      const btn = document.getElementById("safariGateOpenBtn");
+      const gate = document.getElementById("safariGate");
+      if (btn) {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openWithSafariBrowser();
+        });
+      }
+      // Non-dismissible: block backdrop / escape style closes
+      if (gate) {
+        gate.addEventListener("click", function (e) {
+          // keep open; only the Safari button acts
+          if (e.target === gate) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (!gate || !gate.classList.contains("show")) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
     })();
   </script>
 </body>
